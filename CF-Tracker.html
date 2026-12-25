@@ -1,0 +1,2586 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>题单追踪 · Codeforces</title>
+  <style>
+:root{--paper:#fff;--bg:#f6f7fb;--ink:#182034;--muted:#707b90;--line:#e6e9f1;--accent:#594be5;--soft:#efedff;--green:#119970;--orange:#d68220;font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+[hidden]{display:none!important}
+a,button{color:inherit;text-decoration:none}
+button,select,input,textarea{font:inherit;color:inherit}
+a,button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:transparent;border:none;padding:0;white-space:nowrap}
+button:disabled{cursor:default;opacity:.45}
+button:hover:not(:disabled),a:hover{color:var(--accent)}
+button:focus-visible,a:focus-visible,select:focus-visible,.input:focus-within,textarea:focus,input.field:focus{outline:3px solid #c7c3ff;outline-offset:1px}
+svg{flex:none;vertical-align:middle}
+.ico{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1176px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.top,nav,.brand,.line,.heading,.sectionHead,.source,.source a,.sub,.metrics,.key,#legend,.pages,#pagination,footer{display:flex;align-items:center}
+.top,.heading,.sectionHead,.sub,.metrics,.key,.pages,footer{justify-content:space-between}
+.top{height:70px}
+.brand{font-size:19px;font-weight:700;gap:11px;letter-spacing:.3px}
+.brand span{border-left:1px solid #dfe2ec;padding-left:18px;margin-left:6px;color:#677187;font-size:15px;font-weight:500;letter-spacing:0}
+nav,.line{gap:13px}
+.icon{height:35px;width:35px;border-radius:7px;color:var(--muted)}
+.icon:hover,.lite:hover{background:var(--bg)}
+.icon .ico{width:20px;height:20px}
+.primary,.outline,.input,select,textarea,.field{border:1px solid #dfe3ec;border-radius:8px;background:#fff;height:39px;padding:0 13px;display:inline-flex;align-items:center;gap:9px;min-width:0}
+.outline,.primary{font-weight:500;box-shadow:0 1px 2px #17255406}
+.outline:hover{border-color:#c1baf7}
+.primary,.primary:hover:not(:disabled){background:var(--accent);color:white;border-color:var(--accent)}
+.primary:hover:not(:disabled){background:#4d40cf}
+.lite{padding:7px 9px;color:var(--muted);font-size:13px;border-radius:6px}
+.heading{gap:24px;margin:36px 0 26px}
+.headline{position:relative;min-width:0}
+h1{font-size:31px;line-height:1.25;letter-spacing:-1px}
+h1 button{letter-spacing:inherit;max-width:100%;gap:12px}
+#title,.menu button span{overflow:hidden;text-overflow:ellipsis}
+h1 svg{color:var(--muted)}
+.source{gap:13px;font-size:13px;color:var(--muted);margin-top:11px;flex-wrap:wrap;row-gap:6px}
+.source a{gap:6px}
+.source a svg:last-child{width:13px}
+.source a:not([hidden])+#range{border-left:1px solid #d9ddea;padding-left:13px}
+.menu{position:absolute;top:44px;left:0;z-index:5;width:min(338px,90vw);max-height:310px;overflow:auto;background:white;border:1px solid var(--line);box-shadow:0 10px 30px #1724451a;padding:6px;border-radius:12px}
+.menu button{justify-content:space-between;width:100%;padding:11px;border-radius:7px}
+.menu button:hover,.menu .selected{background:var(--soft);color:var(--accent)}
+.account{width:385px;flex:none}
+form{display:flex;gap:10px}
+.input{flex:1;color:#8c96aa}
+.input input{min-width:0;width:100%;background:transparent;border:none;outline:0;color:var(--ink);padding:0}
+input::placeholder,textarea::placeholder{color:#9099ac}
+.sub{margin-top:8px;color:var(--muted);font-size:12px;gap:9px}
+.sub button,#content a,#content .link,#empty button,#notice button{color:var(--accent)}
+#notice{border-radius:9px;background:#edeaff;color:#5346b7;padding:12px 16px;margin:-8px 0 20px;line-height:1.7;overflow-wrap:anywhere}
+#notice.error{background:#fff3df;color:#945518}
+.summary{display:grid;grid-template-columns:33% minmax(0,1fr);gap:20px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 5px #283f7103}
+.overview,.calendar{padding:20px 24px}
+.sectionHead{min-height:32px;gap:12px}
+h2{font-size:17px;font-weight:650;letter-spacing:.2px}
+#total,.key,.pages,footer{font-size:13px;color:var(--muted)}
+.metrics{gap:24px;margin:19px 0 6px}
+#ring{width:132px;aspect-ratio:1;border-radius:50%;padding:12px;flex:none}
+#ring div{display:flex;flex-direction:column;gap:3px;justify-content:center;align-items:center;background:white;border-radius:50%;height:100%}
+#ring strong{font-size:27px;letter-spacing:-1px}
+#ring span{color:var(--muted);font-size:12px}
+#counts{flex:1;display:grid;gap:8px}
+#counts button{justify-content:space-between;font-size:13px;color:#66718a;height:24px}
+#counts b{font-size:15px;color:var(--ink);font-weight:600}
+#counts button:hover b{color:var(--accent)}
+#counts span{display:flex;gap:8px;align-items:center}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dot,#ccd4e4);flex:none}
+select{appearance:none;padding:0 32px 0 12px;background:#fff url("data:image/svg+xml,%3Csvg width='15' height='15' viewBox='0 0 20 20' fill='none' stroke='%236c778d' stroke-width='1.6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") right 10px center no-repeat}
+#year{height:31px;font-size:13px}
+.scroll,.tableWrap{overflow-x:auto;scrollbar-width:thin}
+#grid{display:grid;grid-template-columns:25px repeat(var(--weeks),1fr);gap:3px;min-width:598px;margin:14px 0 6px;align-items:center;color:var(--muted);font-size:11px}
+#grid .month{white-space:nowrap;height:18px}
+.cell,#legend i{border-radius:2.5px;background:var(--cell,#edf0f6)}
+.cell{width:100%;height:12px;min-width:0;min-height:0}
+.cell:hover:not(:disabled),.cell.active,.cell:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.cell:disabled{opacity:1}
+.key{margin-top:10px;font-size:12px}
+#legend{gap:4px;white-space:nowrap}
+#legend i{width:12px;height:12px}
+#tip{position:fixed;transform:translate(-50%,-100%);z-index:7;pointer-events:none;background:#1e2639;color:white;border-radius:7px;padding:8px 11px;box-shadow:0 3px 10px #0001;font-size:12px;white-space:nowrap}
+.problems{margin-top:22px;overflow:hidden}
+.problems .sectionHead{padding:20px 24px 16px}
+.problems .line:first-child{gap:9px}
+.line>.ico{color:var(--accent);height:21px;width:21px}
+#result{background:var(--soft);color:var(--accent);font-size:12px;border-radius:15px;padding:3px 9px;font-weight:600}
+#random{height:35px;font-size:13px}
+.filters{padding:0 24px 18px;display:flex;align-items:center;gap:10px}
+.filters select{flex:1;max-width:145px;font-size:13px}
+.filters .input{flex:2;min-width:170px;font-size:13px}
+.filters .input,.filters select{height:37px}
+.filters select.used,#clearDay{background-color:var(--soft);color:var(--accent);border-color:#d6d1ff}
+#selection{padding:0 24px 12px}
+#clearDay{border-radius:6px;padding:4px 8px}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+th,td{padding:0 14px 0 24px;border-block:1px solid #edf0f5;height:57px}
+th{background:#f8f9fc;height:42px;font-size:13px;font-weight:500;color:#637089}
+th button{gap:4px}
+th .ico{width:14px}
+th:first-child{width:15%}
+th:nth-child(2){width:21%}
+th:nth-child(3){width:14%}
+th:nth-child(5){width:18%}
+th:last-child{width:10%;text-align:center;padding-inline:10px}
+td:last-child{text-align:center;padding-inline:10px}
+tbody tr:hover{background:#fafaff}
+td a{display:inline-flex;align-items:center;gap:7px}
+.code{font-weight:600}
+.code .ico{width:14px;color:#9ba5b8}
+.state{font-size:13px;color:#7e889d;gap:7px}
+.state .ico{width:16px}
+.state.ac,.state.manual{color:var(--green)}
+.state.tried{color:var(--orange)}
+.badge{padding:4px 9px;font-size:13px;font-weight:600;border-radius:6px;color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,white)}
+.tag{color:#59657a;font-size:12px;border-radius:5px;padding:4px 8px;background:#f1f3f8;margin:2px 5px 2px 0}
+.tagCol{white-space:normal}
+.hideTags .tagCol{display:none}
+.date{color:#68738b;font-size:13px}
+.solution{font-size:13px;color:var(--accent);gap:5px}
+.solution:hover{text-decoration:underline}
+.pages{padding:18px 24px;gap:10px}
+#pagination{gap:5px}
+#pagination button{min-width:31px;height:31px;border-radius:6px;font-size:13px}
+#pagination .current{color:white;background:var(--accent)}
+#empty{text-align:center;padding:60px 0;color:var(--muted)}
+footer{padding:23px 0 35px;font-size:12px}
+dialog{width:min(470px,92vw);border:0;border-radius:18px;box-shadow:0 20px 100px #19234533;padding:22px 26px 26px;color:var(--ink)}
+dialog::backdrop{background:#111b344d;backdrop-filter:blur(3px)}
+#content{margin-top:15px;overflow-wrap:anywhere}
+#content p{font-size:14px;color:#636d82;line-height:1.8;margin:12px 0}
+#content input,#content textarea{display:block;width:100%;margin-top:10px}
+textarea{height:135px;padding:10px;resize:vertical}
+#content .primary{width:100%;margin-top:10px}
+#content .error{color:#b34d26}
+#content h3{font-size:25px;margin:0}
+.busy svg{animation:rotate 1s linear infinite}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.summary.custom{grid-template-columns:1fr}
+.custom .metrics{justify-content:flex-start}
+.custom #counts{max-width:580px;grid-template-columns:1fr 1fr;column-gap:32px}
+.custom .tagCol,.custom th:last-child{display:none}
+.custom table td{width:50%;text-align:left;padding-left:24px}
+.custom .filters{display:flex;flex-wrap:wrap}
+@media(max-width:1090px){
+  .summary{grid-template-columns:310px minmax(0,1fr);gap:14px}
+  .overview,.calendar{padding:18px}
+  .metrics{gap:15px}
+  #ring{width:115px}
+  .filters{display:grid;grid-template-columns:repeat(6,1fr)}
+  .filters .input{grid-column:1/-1}
+  .filters select{max-width:none}
+  td,th{padding-left:14px}
+}
+@media(max-width:850px){
+  .heading{align-items:flex-start;flex-direction:column;gap:20px;margin:26px 0 18px}
+  .account{width:100%}
+  .summary{grid-template-columns:1fr}
+  .overview .metrics{gap:30px;justify-content:flex-start;margin:10px 0 0}
+  #ring{width:106px;padding:10px}
+  #counts{grid-template-columns:1fr 1fr;column-gap:30px}
+  .filters{grid-template-columns:repeat(3,1fr)}
+  .problems{margin-top:14px}
+  .problems .sectionHead{padding:16px}
+  .filters{padding:0 16px 16px}
+}
+@media(max-width:620px){
+  .top{height:60px}
+  .brand{font-size:17px;gap:7px}
+  .brand svg{width:29px}
+  .brand span,#showTags span,.line>.ico{display:none}
+  .heading{margin-top:22px}
+  nav,.line{gap:6px}
+  h1{font-size:26px}
+  h2{font-size:16px}
+  .source{font-size:12px}
+  .source a:not([hidden])+#range{padding:0;border:none;width:100%}
+  .overview,.calendar{padding:14px 16px}
+  .overview .metrics{gap:24px}
+  #counts{grid-template-columns:1fr;gap:4px}
+  .filters{gap:7px}
+  .filters select{font-size:12px;padding-left:8px;padding-right:20px;background-position:right 4px center;width:100%}
+  .key{font-size:11px}
+  .outline,.primary,.input{padding:0 10px;font-size:13px;gap:6px}
+  #random{padding:0 8px}
+  #random .ico{display:none}
+  .tableWrap{overflow:visible}
+  table,tbody{display:block}
+  thead{display:block;padding:8px 16px;background:#f8f9fc}
+  thead tr{display:flex;justify-content:space-between}
+  th,th:first-child,th:nth-child(2),th:last-child{display:none}
+  th:nth-child(3),th:nth-child(5){display:block;width:auto;height:auto;padding:0;border:0}
+  tbody tr{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:9px 13px;border-top:1px solid var(--line);padding:16px}
+  td,td:last-child{display:block;border:none;height:auto;padding:0}
+  td:first-child{grid-area:1/3}
+  td:nth-child(2){grid-area:1/1}
+  td:nth-child(3){grid-area:1/2}
+  td:nth-child(4){grid-area:2/1/3/4}
+  td:nth-child(5){grid-area:3/1}
+  td:nth-child(6){grid-area:3/3;text-align:right}
+  .pages{flex-direction:column;padding:15px}
+  #pagination{gap:2px}
+  #pagination button{min-width:29px}
+  .sub{font-size:11px}
+  #ring strong{font-size:23px}
+  .custom #counts{grid-template-columns:1fr}
+  .custom thead{display:none}
+  .custom table td{padding:0;width:auto}
+  .custom .filters .input{flex-basis:100%}
+}
+
+</style>
+  
+  
+  
+</head>
+<body>
+  <header><div class="wrap top">
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5749e7"/><path d="M9 24V14M16 24V9M23 24v-5" stroke="white" stroke-width="3.6" stroke-linecap="round"/><path d="m21 12 2.5 2.5 4.8-5" fill="none" stroke="#bcf7e0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>题单追踪<span>Codeforces</span></div>
+    <nav><button id="import" class="outline"><i data-icon="upload"></i>导入题单</button><button id="info" class="icon" aria-label="使用说明" title="使用说明"><i data-icon="info"></i></button></nav>
+  </div></header>
+  <main class="wrap">
+    <div class="heading">
+      <div class="headline">
+        <h1><button id="chooser" aria-expanded="false"><span id="title">Daily CF Problems</span><i data-icon="chevron"></i></button></h1>
+        <div id="lists" class="menu" hidden></div>
+        <div class="source"><a id="source" href="https://github.com/Yawn-Sean/Daily_CF_Problems" target="_blank" rel="noopener noreferrer"><i data-icon="github"></i> Yawn-Sean / Daily_CF_Problems <i data-icon="external"></i></a><span id="range"></span></div>
+      </div>
+      <div class="account">
+        <form id="account"><label class="input"><i data-icon="user"></i><input id="handle" aria-label="Codeforces 用户名" placeholder="Codeforces 用户名" maxlength="64" autocomplete="off" spellcheck="false" required></label>
+          <button id="sync" class="primary"><i data-icon="sync"></i><span>同步进度</span></button>
+        </form>
+        <div class="sub"><span id="identity"></span><button id="offline">导入提交记录</button></div>
+      </div>
+    </div>
+    <div role="status" id="notice" hidden></div>
+    <div class="summary">
+      <section class="card overview">
+        <div class="sectionHead"><h2>完成进度</h2><span id="total"></span></div>
+        <div class="metrics">
+          <div id="ring"><div><strong id="percent"></strong><span>完成率</span></div></div>
+          <div id="counts"></div>
+        </div>
+      </section>
+      <section class="card calendar" id="calendar">
+        <div class="sectionHead"><h2 id="calendarTitle">每日题单</h2><select id="year" aria-label="日历年份"></select></div>
+        <div class="scroll" id="calScroll"><div id="grid"></div></div>
+        <div class="key"><span id="calendarNote"></span><div id="legend"></div></div>
+      </section>
+    </div>
+    <section class="card problems">
+      <div class="sectionHead">
+        <div class="line"><i data-icon="list"></i><h2>题目列表</h2><span id="result"></span></div>
+        <div class="line">
+          <button id="showTags" class="lite" aria-pressed="true"><i data-icon="eye"></i><span>隐藏标签</span></button>
+          <button class="outline" id="random"><i data-icon="shuffle"></i>随机一题</button>
+        </div>
+      </div>
+      <div class="filters">
+        <label class="input"><i data-icon="search"></i><input type="search" id="query" placeholder="搜索题号或算法标签" aria-label="搜索题号或算法标签"></label>
+        <select id="status" aria-label="题目状态"><option value="">全部状态</option><option value="done">已通过</option><option value="tried">尝试未过</option><option value="new">未尝试</option><option value="unknown">待确认</option><option value="todo">全部未完成</option></select>
+        <select id="type" aria-label="题库"><option value="">全部题库</option><option value="cf">普通题库</option><option value="gym">Gym</option></select>
+        <select id="rating" aria-label="难度"></select>
+        <select id="tag" aria-label="算法标签"></select>
+        <select id="month" aria-label="出题月份"></select>
+        <button class="lite" id="reset">重置</button>
+      </div>
+      <div id="selection" hidden><button id="clearDay"></button></div>
+      <div class="tableWrap">
+        <table><thead><tr><th>状态</th><th>题目</th><th><button id="sortRating">难度 <i data-icon="sort"></i></button></th><th class="tagCol">算法标签</th><th><button id="sortDate">出题日期 <i data-icon="sort"></i></button></th><th>题解</th></tr></thead>
+        <tbody id="rows"></tbody></table>
+      </div>
+      <div id="empty" hidden>没有匹配的题目 <button id="clearAll">清空筛选</button></div>
+      <div class="pages"><span id="interval"></span><div id="pagination"></div></div>
+    </section>
+    <footer><span>题单追踪 · Codeforces</span><span>仅在本机保存进度</span></footer>
+  </main>
+  <dialog id="modal"><div class="sectionHead"><h2 id="modalTitle"></h2><button class="icon" id="close" aria-label="关闭"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
+  <div id="tip" hidden></div>
+  <noscript>请启用 JavaScript 后打开题单。</noscript>
+<script>
+// Generated by tools/import.mjs from Yawn-Sean/Daily_CF_Problems. Do not edit.
+const DAILY_CF = {
+  revision: "7cee334dd9bc364b9a15efe6939c5c9c495695e4",
+  tags: ["DP","binary_search","bitmask","brain_teaser","brute_force","constructive","counting","data_structures","games","geometry","graph","greedy","matrix","number_theory","probabilities","random","shortest_path","sortings","strings","trees","two_pointers"],
+  rows: [
+    ["20240226",1547,"E",1500,[17,20]],
+    ["20240226",1149,"B",2200,[0]],
+    ["20240227",1512,"E",1600,[5]],
+    ["20240227",1039,"B",2100,[1,15]],
+    ["20240228",1260,"C",1700,[13]],
+    ["20240228",1152,"D",2100,[0,19]],
+    ["20240229",1512,"G",1700,[13]],
+    ["20240229",258,"C",2000,[6,13]],
+    ["20240301",687,"A",1500,[5,10]],
+    ["20240301",1498,"E",2200,[10]],
+    ["20240302",584,"B",1500,[6]],
+    ["20240302",1936,"C",2400,[10,16]],
+    ["20240304",1185,"C2",1700,[7,11]],
+    ["20240304",1898,"D",1900,[11]],
+    ["20240305",1083,"A",1800,[0,11,19]],
+    ["20240305",1190,"D",2000,[6,7]],
+    ["20240306",1194,"D",1700,[8]],
+    ["20240306",621,"E",2000,[0,13]],
+    ["20240307",453,"A",1600,[14]],
+    ["20240307",855,"E",2200,[0,2]],
+    ["20240308",1185,"D",1700,[4]],
+    ["20240308",895,"D",2100,[6]],
+    ["20240309",1025,"B",1600,[4,13]],
+    ["20240309",1231,"E",2200,[5,11]],
+    ["20240311",780,"B",1600,[1]],
+    ["20240311",576,"B",2100,[5,10,19]],
+    ["20240312",1098,"A",1600,[5]],
+    ["20240312",226,"D",2100,[5]],
+    ["20240313",827,"A",1700,[7,11]],
+    ["20240313",166,"B",2100,[1,9]],
+    ["20240314",788,"A",1600,[0,11]],
+    ["20240314",1599,"H",2100,[5]],
+    ["20240315",660,"D",1900,[6,9]],
+    ["20240315",1076,"E",1900,[7,19]],
+    ["20240316",263,"D",1800,[5,10]],
+    ["20240316",665,"D",1800,[5,13]],
+    ["20240318",772,"B",1800,[9]],
+    ["20240318",863,"D",1800,[7,10]],
+    ["20240319",773,"A",1700,[13]],
+    ["20240319",1878,"F",1900,[13]],
+    ["20240320",375,"A",1600,[5,13]],
+    ["20240320",571,"B",2000,[0,11]],
+    ["20240321",913,"C",1600,[11]],
+    ["20240321",491,"B",2100,[11]],
+    ["20240322",566,"F",1500,[0,13]],
+    ["20240322",1153,"E",2200,[1]],
+    ["20240323",908,"C",1500,[9]],
+    ["20240323",1526,"E",2400,[6,18]],
+    ["20240325",963,"A",1800,[6]],
+    ["20240325",986,"B",1800,[3]],
+    ["20240326",1413,"D",1700,[7,11]],
+    ["20240326",1012,"B",1900,[10]],
+    ["20240327",924,"B",1600,[20]],
+    ["20240327",1142,"B",2000,[7,11]],
+    ["20240328",891,"A",1500,[11]],
+    ["20240328",1163,"D",2100,[0,18]],
+    ["20240329",1045,"I",1600,[2,6]],
+    ["20240329",743,"E",2200,[0,2]],
+    ["20240330",1027,"D",1700,[10,11]],
+    ["20240330",744,"C",2400,[0,2]],
+    ["20240401",1016,"D",1800,[3,5]],
+    ["20240401",1220,"D",1900,[10,13]],
+    ["20240402",1148,"D",1800,[5,11]],
+    ["20240402",739,"B",1900,[1,19]],
+    ["20240403",457,"A",1700,[3]],
+    ["20240403",870,"D",2000,[2,3,4]],
+    ["20240404",1468,"F",1700,[6,9]],
+    ["20240404",852,"B",2000,[0]],
+    ["20240405",444,"A",1600,[3]],
+    ["20240405",1158,"C",2100,[5,7,11]],
+    ["20240406",822,"C",1600,[7,11]],
+    ["20240406",946,"E",2200,[2,11]],
+    ["20240408",492,"D",1800,[1]],
+    ["20240408",226,"B",1900,[5,17]],
+    ["20240409",301,"A",1800,[5]],
+    ["20240409",613,"B",1900,[1,11]],
+    ["20240410",439,"D",1700,[11]],
+    ["20240410",1102,"F",2000,[0,2]],
+    ["20240411",1592,"C",1700,[0,2,19]],
+    ["20240411",1903,"E",2000,[3,8,13]],
+    ["20240412",916,"C",1600,[5,10]],
+    ["20240412",540,"E",2100,[6,7]],
+    ["20240413",830,"B",1600,[7]],
+    ["20240413",1201,"D",2100,[0,11]],
+    ["20240415",933,"A",1800,[0]],
+    ["20240415",1912,"A",1900,[11,17]],
+    ["20240416",623,"A",1800,[10]],
+    ["20240416",558,"C",1900,[2,11]],
+    ["20240417",1578,"H",1700,[7]],
+    ["20240417",863,"E",2000,[11,17]],
+    ["20240418",1310,"A",1700,[7,11]],
+    ["20240418",1010,"D",2000,[0,19]],
+    ["20240419",1878,"D",1600,[7]],
+    ["20240419",662,"B",2100,[10]],
+    ["20240420",1031,"C",1600,[5]],
+    ["20240420",1615,"D",2200,[2,10,19]],
+    ["20240422",645,"D",1800,[1,10]],
+    ["20240422",1200,"D",1900,[7]],
+    ["20240423",922,"D",1800,[6,17]],
+    ["20240423",500,"D",1900,[6,19]],
+    ["20240424",765,"D",1700,[5,10]],
+    ["20240424",749,"D",2000,[1,11]],
+    ["20240425",1114,"C",1700,[13]],
+    ["20240425",526,"C",2000,[11]],
+    ["20240426",1029,"C",1600,[7]],
+    ["20240426",1525,"E",2100,[6,14]],
+    ["20240427",573,"B",1600,[11]],
+    ["20240427",567,"E",2200,[10,15,16]],
+    ["20240429",1267,"J",1800,[4,13]],
+    ["20240429",1270,"D",1900,[3]],
+    ["20240430",747,"D",1800,[11]],
+    ["20240430",1817,"B",1900,[5,10]],
+    ["20240501",631,"C",1700,[7,20]],
+    ["20240501",386,"C",2000,[6]],
+    ["20240502",1168,"A",1700,[1,11]],
+    ["20240502",954,"E",2000,[3,11]],
+    ["20240503",1163,"B2",1600,[7]],
+    ["20240503",1146,"D",2100,[10]],
+    ["20240504",1175,"C",1600,[11]],
+    ["20240504",1575,"L",2100,[0,3,7]],
+    ["20240506",989,"C",1800,[5]],
+    ["20240506",1569,"D",1900,[6]],
+    ["20240507",1129,"A2",1800,[11]],
+    ["20240507",1644,"E",1900,[3,11]],
+    ["20240508",1102,"E",1700,[6,7]],
+    ["20240508",721,"D",2000,[11]],
+    ["20240509",1019,"A",1700,[11,17]],
+    ["20240509",720,"A",2000,[11]],
+    ["20240510",1609,"D",1600,[10,11]],
+    ["20240510",859,"D",2100,[0,14]],
+    ["20240511",1028,"C",1600,[7]],
+    ["20240511",852,"F",2200,[3,13]],
+    ["20240513",799,"C",1800,[7,11]],
+    ["20240513",1029,"D",1900,[6,7]],
+    ["20240514",914,"C",1800,[0]],
+    ["20240514",965,"D",1900,[3,11]],
+    ["20240515",954,"C",1700,[5]],
+    ["20240515",490,"E",2000,[11]],
+    ["20240516",960,"C",1700,[5]],
+    ["20240516",1219,"G",2000,[11]],
+    ["20240517",1025,"C",1600,[3]],
+    ["20240517",909,"D",2100,[3,7]],
+    ["20240518",1056,"D",1600,[0,11,19]],
+    ["20240518",1575,"H",2200,[0,18]],
+    ["20240520",917,"A",1800,[6]],
+    ["20240520",335,"B",1900,[0,3]],
+    ["20240521",533,"E",1800,[11,18]],
+    ["20240521",420,"C",1900,[6]],
+    ["20240522",1132,"C",1700,[7]],
+    ["20240522",314,"C",2000,[0,7]],
+    ["20240523",900,"C",1700,[7]],
+    ["20240523",501,"D",2000,[6,7]],
+    ["20240524",1095,"D",1600,[10]],
+    ["20240524",301,"B",2100,[10,16]],
+    ["20240525",962,"D",1600,[7]],
+    ["20240525",894,"E",2100,[0,10]],
+    ["20240527",1954,"D",1800,[0,11]],
+    ["20240527",835,"D",1900,[0]],
+    ["20240528",869,"C",1800,[3,6]],
+    ["20240528",1168,"B",1900,[3,6]],
+    ["20240529",1148,"C",1700,[5]],
+    ["20240529",609,"D",2000,[1,11]],
+    ["20240530",1217,"C",1700,[6]],
+    ["20240530",1083,"B",2000,[6]],
+    ["20240531",1671,"D",1600,[3]],
+    ["20240531",960,"D",2100,[3,7]],
+    ["20240601",1498,"C",1600,[0]],
+    ["20240601",802,"K",2100,[0,19]],
+    ["20240603",802,"B",1800,[7,11]],
+    ["20240603",862,"C",1900,[5]],
+    ["20240604",1949,"I",1800,[9,10]],
+    ["20240604",1133,"F2",1900,[5,10]],
+    ["20240605",1579,"E2",1700,[7,11]],
+    ["20240605",1209,"G1",2000,[11]],
+    ["20240606",1561,"D1",1700,[0,13]],
+    ["20240606",1619,"G",2000,[7,10]],
+    ["20240607",1461,"D",1600,[1,7]],
+    ["20240607",551,"D",2100,[0,2]],
+    ["20240608",1056,"B",1600,[6]],
+    ["20240608",1575,"K",2200,[6]],
+    ["20240610",1286,"B",1800,[5,19]],
+    ["20240610",524,"C",1900,[7]],
+    ["20240611",725,"D",1800,[7,11]],
+    ["20240611",893,"D",1900,[0,11]],
+    ["20240612",1153,"C",1700,[11]],
+    ["20240612",666,"B",2000,[10,11]],
+    ["20240613",1292,"B",1700,[11]],
+    ["20240613",958,"C2",2000,[0]],
+    ["20240614",1615,"C",1600,[3]],
+    ["20240614",992,"D",2100,[3]],
+    ["20240615",1282,"B2",1600,[0,11]],
+    ["20240615",811,"D",2100,[3,10]],
+    ["20240617",1249,"D2",1800,[7,11]],
+    ["20240617",535,"D",1900,[18]],
+    ["20240618",33,"B",1800,[16]],
+    ["20240618",819,"B",1900,[6,7]],
+    ["20240619",1051,"D",1700,[0]],
+    ["20240619",317,"B",2000,[3]],
+    ["20240620",678,"D",1700,[13]],
+    ["20240620",131,"F",2000,[6]],
+    ["20240621",1151,"D",1600,[11]],
+    ["20240621",242,"D",2100,[3,5]],
+    ["20240622",1033,"C",1600,[0,8]],
+    ["20240622",1468,"A",2200,[0,7]],
+    ["20240624",336,"C",1800,[2,11]],
+    ["20240624",535,"C",1900,[1,11]],
+    ["20240625",863,"C",1800,[10]],
+    ["20240625",1032,"D",1900,[9]],
+    ["20240626",833,"A",1700,[13]],
+    ["20240626",1009,"E",2000,[6,14]],
+    ["20240627",1085,"D",1700,[3,11]],
+    ["20240627",366,"D",2000,[1,10,20]],
+    ["20240628",1321,"C",1600,[11]],
+    ["20240628",74,"C",2100,[10,13]],
+    ["20240629",1196,"D2",1600,[20]],
+    ["20240629",804,"C",2200,[5,11]],
+    ["20240701",1833,"G",1800,[0,19]],
+    ["20240701",476,"D",1900,[5,13]],
+    ["20240702",1442,"B",1800,[6,7]],
+    ["20240702",999,"D",1900,[11]],
+    ["20240703",739,"A",1700,[5]],
+    ["20240703",522,"D",2000,[7]],
+    ["20240704",1672,"D",1700,[3,11]],
+    ["20240704",899,"E",2000,[7]],
+    ["20240705",570,"C",1600,[3]],
+    ["20240705",103,"D",2100,[3,7]],
+    ["20240706",231,"C",1600,[1,17,20]],
+    ["20240706",1023,"E",2100,[5,11]],
+    ["20240708",1195,"D2",1800,[]],
+    ["20240708",1585,"D",1900,[3,7,17]],
+    ["20240709",1138,"B",1800,[3]],
+    ["20240709",111,"B",1900,[7,13]],
+    ["20240710",489,"D",1700,[6,10]],
+    ["20240710",1060,"E",2000,[10,19]],
+    ["20240711",1131,"F",1700,[7,10]],
+    ["20240711",611,"D",2000,[0,7,18]],
+    ["20240712",992,"B",1600,[13]],
+    ["20240712",754,"D",2100,[7,11]],
+    ["20240713",1059,"C",1600,[0,5,11]],
+    ["20240713",432,"E",2300,[5,10,11]],
+    ["20240715",671,"A",1800,[0,11]],
+    ["20240715",597,"C",1900,[0,7]],
+    ["20240716",442,"B",1800,[11,14]],
+    ["20240716",1157,"D",1900,[5]],
+    ["20240717",1594,"D",1700,[10]],
+    ["20240717",243,"B",2000,[5,10]],
+    ["20240718",622,"C",1700,[7]],
+    ["20240718",156,"C",2000,[0]],
+    ["20240719",1243,"B2",1600,[5,11]],
+    ["20240719",190,"E",2100,[10]],
+    ["20240720",954,"D",1600,[10,16]],
+    ["20240720",425,"B",2100,[2,3]],
+    ["20240722",1119,"D",1800,[1,7]],
+    ["20240722",1172,"B",1900,[6,19]],
+    ["20240723",351,"A",1800,[3]],
+    ["20240723",792,"D",1900,[2,19]],
+    ["20240724",798,"C",1700,[11,13]],
+    ["20240724",367,"C",2000,[10,11]],
+    ["20240725",1023,"D",1700,[5,7]],
+    ["20240725",886,"D",2000,[5,10,11]],
+    ["20240726",1660,"E",1600,[3,11]],
+    ["20240726",231,"E",2100,[10,19]],
+    ["20240727",814,"C",1600,[3,20]],
+    ["20240727",713,"B",2200,[1,3]],
+    ["20240729",513,"B2",1800,[3,5,11]],
+    ["20240729",1105,"D",1900,[10]],
+    ["20240730",626,"D",1800,[6,14]],
+    ["20240730",1163,"C2",1900,[6]],
+    ["20240731",1041,"D",1700,[11,20]],
+    ["20240731",916,"B",2000,[2,5,11]],
+    ["20240801",1329,"B",1700,[2,3,6]],
+    ["20240801",196,"B",2000,[3,10]],
+    ["20240802",888,"D",1600,[6]],
+    ["20240802",269,"C",2100,[3,10]],
+    ["20240803",835,"C",1600,[7,13]],
+    ["20240803",538,"F",2200,[4,7,13]],
+    ["20240805",1468,"J",1800,[10,11]],
+    ["20240805",961,"E",1900,[6,7]],
+    ["20240806",1177,"B",1800,[6]],
+    ["20240806",832,"D",1900,[19]],
+    ["20240807",578,"B",1700,[2,11]],
+    ["20240807",689,"E",2000,[6,7]],
+    ["20240808",729,"D",1700,[11]],
+    ["20240808",557,"D",2000,[6,10]],
+    ["20240809",476,"C",1600,[13]],
+    ["20240809",575,"F",2100,[0,11]],
+    ["20240810",949,"A",1600,[11]],
+    ["20240810",731,"E",2200,[0,3,8]],
+    ["20240812",1090,"D",1800,[5]],
+    ["20240812",724,"D",1900,[5,11]],
+    ["20240813",822,"D",1800,[0,11,13]],
+    ["20240813",722,"D",1900,[7,11]],
+    ["20240814",578,"A",1700,[3,11]],
+    ["20240814",1092,"E",2000,[11,19]],
+    ["20240815",464,"A",1700,[3,11]],
+    ["20240815",862,"D",2000,[1,3]],
+    ["20240816",1252,"C",1600,[7,13]],
+    ["20240816",441,"D",2100,[10,11]],
+    ["20240817",993,"A",1600,[9]],
+    ["20240817",1039,"C",2200,[6,7,10]],
+    ["20240819",827,"B",1800,[5,11]],
+    ["20240819",622,"D",1900,[3,5]],
+    ["20240820",1076,"D",1800,[10,16]],
+    ["20240820",1600,"E",1900,[3,8]],
+    ["20240821",1644,"D",1700,[3,6]],
+    ["20240821",681,"D",2000,[3,19]],
+    ["20240822",689,"C",1700,[1,6]],
+    ["20240822",360,"B",2000,[0,1]],
+    ["20240823",878,"A",1600,[2,5]],
+    ["20240823",1184,"A2",2100,[13]],
+    ["20240824",849,"B",1600,[3,9]],
+    ["20240824",431,"E",2200,[7,11]],
+    ["20240826",432,"C",1800,[5]],
+    ["20240826",1147,"B",1900,[13]],
+    ["20240827",1290,"B",1800,[3,5]],
+    ["20240827",1237,"C2",1900,[5,17]],
+    ["20240828",1278,"C",1700,[7,20]],
+    ["20240828",1019,"B",2000,[1,3]],
+    ["20240829",850,"A",1700,[3]],
+    ["20240829",248,"C",2000,[9]],
+    ["20240830",768,"B",1600,[2]],
+    ["20240830",1176,"F",2100,[0]],
+    ["20240831",847,"B",1600,[1,7]],
+    ["20240831",1673,"F",2400,[2,5]],
+    ["20240902",117,"B",1800,[11,13]],
+    ["20240902",1055,"C",1900,[11,13]],
+    ["20240903",873,"D",1800,[5]],
+    ["20240903",1031,"D",1900,[0,11]],
+    ["20240904",449,"A",1700,[11,13]],
+    ["20240904",494,"B",2000,[0,18]],
+    ["20240905",769,"D",1700,[2,6]],
+    ["20240905",353,"D",2000,[0]],
+    ["20240906",593,"B",1600,[3,17]],
+    ["20240906",838,"B",2100,[7,19]],
+    ["20240907",858,"D",1600,[7]],
+    ["20240907",870,"E",2300,[6,10]],
+    ["20240909",551,"B",1800,[4]],
+    ["20240909",1017,"D",1900,[2,6,7]],
+    ["20240910",913,"D",1800,[7,11]],
+    ["20240910",744,"B",1900,[2,3]],
+    ["20240911",644,"B",1700,[7]],
+    ["20240911",314,"B",2000,[6,11]],
+    ["20240912",1267,"E",1700,[4,11]],
+    ["20240912",1061,"D",2000,[7,11]],
+    ["20240913",735,"C",1600,[0,3,11]],
+    ["20240913",336,"D",2100,[3,6]],
+    ["20240914",682,"C",1600,[0,19]],
+    ["20240914",1065,"E",2300,[3,6]],
+    ["20240916",641,"C",1800,[4,7]],
+    ["20240916",1063,"C",1900,[3,5]],
+    ["20240917",433,"C",1800,[11,17]],
+    ["20240917",729,"E",1900,[11]],
+    ["20240918",1279,"D",1700,[6,14]],
+    ["20240918",340,"E",2000,[0,6]],
+    ["20240919",281,"B",1700,[4]],
+    ["20240919",309,"A",2000,[1,6,14,20]],
+    ["20240920",615,"B",1600,[0,11]],
+    ["20240920",852,"C",2100,[11,17]],
+    ["20240921",1082,"B",1600,[20]],
+    ["20240921",413,"E",2200,[0,7]],
+    ["20240923",1073,"C",1800,[1,5,20]],
+    ["20240923",1648,"C",1900,[6]],
+    ["20240924",436,"C",1800,[5,19]],
+    ["20240924",731,"F",1900,[13]],
+    ["20240925",1210,"B",1700,[2,4,11]],
+    ["20240925",761,"E",2000,[5]],
+    ["20240926",895,"B",1700,[1,6,13]],
+    ["20240926",975,"D",2000,[6,7]],
+    ["20240927",416,"C",1600,[7,11,17]],
+    ["20240927",900,"E",2100,[0]],
+    ["20240928",429,"B",1600,[0,11]],
+    ["20240928",1679,"E",2400,[0,2]],
+    ["20240930",946,"D",1800,[0,11]],
+    ["20240930",935,"D",1900,[14]],
+    ["20241001",363,"D",1800,[1,11]],
+    ["20241001",1677,"C",1900,[10,11]],
+    ["20241002",990,"D",1700,[5,10]],
+    ["20241002",803,"E",2000,[0]],
+    ["20241003",1472,"E",1700,[11,17]],
+    ["20241003",1131,"D",2000,[0,10]],
+    ["20241004",922,"C",1600,[13]],
+    ["20241004",748,"E",2100,[11]],
+    ["20241005",731,"C",1600,[10,11]],
+    ["20241005",558,"D",2300,[7]],
+    ["20241007",325,"B",1800,[1,6]],
+    ["20241007",865,"B",1900,[11,17]],
+    ["20241008",1227,"D2",1800,[1,7]],
+    ["20241008",1482,"D",1900,[7]],
+    ["20241009",1280,"A",1700,[4,6]],
+    ["20241009",1320,"C",2000,[7,11]],
+    ["20241010",756,"A",1700,[5,10]],
+    ["20241010",999,"F",2000,[0]],
+    ["20241011",847,"H",1600,[11]],
+    ["20241011",799,"D",2100,[4,10,13]],
+    ["20241012",1082,"C",1600,[4,11]],
+    ["20241012",809,"B",2200,[1]],
+    ["20241014",257,"C",1800,[9,17]],
+    ["20241014",417,"D",1900,[0,2,11]],
+    ["20241015",743,"D",1800,[0,11,19]],
+    ["20241015",757,"C",1900,[6,7]],
+    ["20241016",1118,"E",1700,[5]],
+    ["20241016",641,"E",2000,[7]],
+    ["20241017",1009,"C",1700,[11]],
+    ["20241017",178,"C3",2000,[7]],
+    ["20241018",424,"C",1600,[2,3]],
+    ["20241018",268,"E",2100,[11,14,17]],
+    ["20241019",405,"C",1600,[3,13]],
+    ["20241019",255,"E",2200,[8,17,20]],
+    ["20241021",487,"A",1800,[4]],
+    ["20241021",811,"C",1900,[0]],
+    ["20241022",238,"B",1800,[11]],
+    ["20241022",550,"D",1900,[5,10]],
+    ["20241023",818,"D",1700,[4,7]],
+    ["20241023",412,"D",2000,[5,10]],
+    ["20241024",305,"B",1700,[13]],
+    ["20241024",195,"E",2000,[7,10]],
+    ["20241025",407,"B",1600,[0,7]],
+    ["20241025",1005,"F",2100,[5,10,16]],
+    ["20241026",712,"C",1600,[3,11]],
+    ["20241026",645,"E",2200,[0,11]],
+    ["20241028",1252,"H",1800,[11,17]],
+    ["20241028",1043,"E",1900,[11,17]],
+    ["20241029",358,"D",1800,[0]],
+    ["20241029",613,"A",1900,[9]],
+    ["20241030",621,"C",1700,[14]],
+    ["20241030",515,"D",2000,[5,10]],
+    ["20241031",590,"A",1700,[3]],
+    ["20241031",659,"F",2000,[10,17]],
+    ["20241101",992,"C",1600,[2,3]],
+    ["20241101",295,"C",2100,[0]],
+    ["20241102",1062,"C",1600,[7,11]],
+    ["20241102",868,"D",2200,[2,3]],
+    ["20241104",1016,"C",1800,[0,3,7]],
+    ["20241104",599,"D",1900,[4,6]],
+    ["20241105",1067,"B",1800,[10,19]],
+    ["20241105",982,"D",1900,[7,10]],
+    ["20241106",575,"D",1700,[5]],
+    ["20241106",1280,"C",2000,[11,19]],
+    ["20241107",1254,"A",1700,[5]],
+    ["20241107",814,"D",2000,[0,11,19]],
+    ["20241108",1027,"C",1600,[11]],
+    ["20241108",587,"B",2100,[0,17]],
+    ["20241109",979,"C",1600,[19]],
+    ["20241109",1650,"F",2200,[0,11]],
+    ["20241111",1280,"B",1800,[3,4]],
+    ["20241111",846,"D",1900,[1,7]],
+    ["20241112",847,"E",1800,[1,11]],
+    ["20241112",682,"D",1900,[0]],
+    ["20241113",1204,"C",1700,[10,11,16]],
+    ["20241113",963,"B",2000,[5]],
+    ["20241114",1580,"A",1700,[7,11]],
+    ["20241114",164,"B",2000,[7,20]],
+    ["20241115",353,"C",1600,[2,11]],
+    ["20241115",163,"C",2100,[3,7]],
+    ["20241116",430,"A",1600,[5]],
+    ["20241116",932,"D",2200,[7,19]],
+    ["20241118",610,"C",1800,[5]],
+    ["20241118",717,"D",1900,[0,8]],
+    ["20241119",201,"B",1800,[3]],
+    ["20241119",372,"B",1900,[7]],
+    ["20241120",507,"C",1700,[19]],
+    ["20241120",137,"E",2000,[7,11]],
+    ["20241121",1068,"C",1700,[5]],
+    ["20241121",533,"B",2000,[0,19],"cf533c"],
+    ["20241122",873,"C",1600,[4,7]],
+    ["20241122",215,"E",2100,[0,6]],
+    ["20241123",337,"C",1600,[11]],
+    ["20241123",441,"E",2400,[0,2]],
+    ["20241125",700,"B",1800,[19]],
+    ["20241125",566,"D",1900,[7,10]],
+    ["20241126",174,"C",1800,[5]],
+    ["20241126",223,"C",1900,[6]],
+    ["20241127",288,"C",1700,[2,5,11]],
+    ["20241127",1612,"E",2000,[4,11,17]],
+    ["20241128",398,"B",1700,[0,14]],
+    ["20241128",119,"C",2000,[0]],
+    ["20241129",364,"A",1600,[4,6,7]],
+    ["20241129",1387,"A",2100,[10,11]],
+    ["20241130",319,"A",1600,[0,2,6]],
+    ["20241130",369,"D",2200,[0,3]],
+    ["20241202",396,"B",1800,[3,13]],
+    ["20241202",362,"C",1900,[6,7]],
+    ["20241203",883,"H",1800,[5]],
+    ["20241203",229,"C",1900,[3,6]],
+    ["20241204",297,"A",1700,[5]],
+    ["20241204",126,"C",2000,[5,7]],
+    ["20241205",698,"B",1700,[10]],
+    ["20241205",228,"C",2000,[0]],
+    ["20241206",250,"C",1600,[6,11]],
+    ["20241206",209,"B",2100,[3,5]],
+    ["20241207",1523,"C",1600,[5,7,11]],
+    ["20241207",639,"C",2200,[2]],
+    ["20241209",185,"B",1800,[1]],
+    ["20241209",356,"B",1900,[6,13]],
+    ["20241210",234,"F",1800,[0]],
+    ["20241210",257,"D",1900,[3,5,11]],
+    ["20241211",1219,"C",1700,[5,11]],
+    ["20241211",671,"B",2000,[1]],
+    ["20241212",1142,"A",1700,[4,13]],
+    ["20241212",1090,"I",2000,[11]],
+    ["20241213",86,"A",1600,[3]],
+    ["20241213",542,"F",2100,[0,11]],
+    ["20241214",848,"A",1600,[5,6]],
+    ["20241214",404,"E",2200,[1,11]],
+    ["20241216",95,"B",1800,[5,11]],
+    ["20241216",331,"B2",1900,[7]],
+    ["20241217",538,"D",1800,[4,11]],
+    ["20241217",818,"E",1900,[6,7,20]],
+    ["20241218",479,"D",1700,[1,4,5,7,20]],
+    ["20241218",896,"B",2000,[5,11]],
+    ["20241219",1056,"C",1700,[8,11]],
+    ["20241219",82,"D",2000,[0,3]],
+    ["20241220",297,"B",1600,[5,11]],
+    ["20241220",165,"D",2100,[7,19]],
+    ["20241221",980,"B",1600,[3,5]],
+    ["20241221",507,"D",2200,[0]],
+    ["20241223",77,"B",1800,[14]],
+    ["20241223",134,"B",1900,[13]],
+    ["20241224",142,"B",1800,[5]],
+    ["20241224",228,"E",1900,[10]],
+    ["20241225",938,"C",1700,[13]],
+    ["20241225",755,"D",2000,[7]],
+    ["20241226",1042,"C",1700,[5,11]],
+    ["20241226",1610,"D",2000,[6,13]],
+    ["20241227",1223,"C",1600,[1,11]],
+    ["20241227",276,"E",2100,[7,19]],
+    ["20241228",323,"A",1600,[5,10]],
+    ["20241228",306,"D",2300,[5,9]],
+    ["20241230",51,"C",1800,[1,17,20]],
+    ["20241230",327,"D",1900,[5,10]],
+    ["20241231",1575,"D",1800,[0,4,13]],
+    ["20241231",1260,"D",1900,[1,7,11]],
+    ["20250101",769,"C",1700,[10,11,16]],
+    ["20250101",2045,"B",2000,[5,13]],
+    ["20250102",581,"D",1700,[4]],
+    ["20250102",33,"D",2000,[9,19]],
+    ["20250103",725,"C",1600,[5]],
+    ["20250103",65,"C",2100,[1,3,9]],
+    ["20250104",704,"A",1600,[7]],
+    ["20250104",629,"E",2300,[0,14,19]],
+    ["20250106",663,"A",1800,[5,11]],
+    ["20250106",250,"D",1900,[1,9,20]],
+    ["20250107",846,"B",1800,[0,11,17]],
+    ["20250107",959,"D",1900,[5,13]],
+    ["20250108",789,"B",1700,[4]],
+    ["20250108",43,"D",2000,[5]],
+    ["20250109",360,"A",1700,[5,11]],
+    ["20250109",629,"C",2000,[0]],
+    ["20250110",340,"C",1600,[14]],
+    ["20250110",286,"C",2100,[3,5]],
+    ["20250111",231,"D",1600,[4,9]],
+    ["20250111",115,"C",2200,[3,6]],
+    ["20250113",1136,"D",1800,[11]],
+    ["20250113",1463,"D",1900,[1,11]],
+    ["20250114",733,"C",1800,[4,5]],
+    ["20250114",1044,"B",1900,[3,5,19]],
+    ["20250115",1043,"D",1700,[4,6,20]],
+    ["20250115",1090,"L",2000,[3,11]],
+    ["20250116",831,"C",1700,[4,7]],
+    ["20250116",1057,"C",2000,[0,17]],
+    ["20250117",1482,"C",1600,[3,5]],
+    ["20250117",1725,"F",2100,[3,7,17]],
+    ["20250118",1722,"E",1600,[7]],
+    ["20250118",534,"F",2400,[0,2]],
+    ["20250120",182,"E",1800,[0]],
+    ["20250120",1912,"D",1900,[13]],
+    ["20250121",180,"E",1800,[1,11]],
+    ["20250121",553,"B",1900,[5,6,10,11]],
+    ["20250122",1044,"A",1700,[1,20]],
+    ["20250122",615,"C",2000,[0,7,11]],
+    ["20250123",1032,"C",1700,[0]],
+    ["20250123",1157,"F",2000,[5,11]],
+    ["20250124",753,"B",1600,[3,4]],
+    ["20250124",466,"E",2100,[7,19]],
+    ["20250125",518,"A",1600,[5]],
+    ["20250125",416,"D",2400,[4,11]],
+    ["20250127",167,"B",1800,[0]],
+    ["20250127",374,"C",1900,[10]],
+    ["20250128",853,"B",1800,[7,11]],
+    ["20250128",717,"E",1900,[5,10]],
+    ["20250129",931,"C",1700,[4]],
+    ["20250129",1214,"E",2000,[5,19]],
+    ["20250130",1257,"D",1700,[11]],
+    ["20250130",427,"E",2000,[7,11]],
+    ["20250131",1281,"B",1600,[11]],
+    ["20250131",748,"D",2100,[11,18]],
+    ["20250201",1137,"A",1600,[17]],
+    ["20250201",1070,"I",2400,[10]],
+    ["20250203",1109,"B",1800,[5,18]],
+    ["20250203",457,"B",1900,[11]],
+    ["20250204",730,"A",1800,[5,11]],
+    ["20250204",1012,"C",1900,[0]],
+    ["20250205",924,"C",1700,[0,7,11]],
+    ["20250205",382,"B",2000,[3]],
+    ["20250206",627,"B",1700,[7]],
+    ["20250206",1183,"G",2000,[11]],
+    ["20250207",1017,"C",1600,[5]],
+    ["20250207",1028,"D",2100,[6,7]],
+    ["20250208",1452,"D",1600,[0,6]],
+    ["20250208",627,"C",2200,[7,11]],
+    ["20250210",1082,"D",1800,[11,19]],
+    ["20250210",630,"E",1900,[6]],
+    ["20250211",979,"B",1800,[5,11]],
+    ["20250211",1184,"E1",1900,[1,10]],
+    ["20250212",518,"D",1700,[0,14]],
+    ["20250212",758,"D",2000,[11]],
+    ["20250213",729,"C",1700,[1,11]],
+    ["20250213",237,"E",2000,[10]],
+    ["20250214",939,"D",1600,[10]],
+    ["20250214",520,"D",2100,[7,11]],
+    ["20250215",660,"C",1600,[20]],
+    ["20250215",1282,"E",2400,[5,10]],
+    ["20250217",772,"A",1800,[1,11,17]],
+    ["20250217",700,"A",1900,[3]],
+    ["20250218",190,"B",1800,[9]],
+    ["20250218",1141,"G",1900,[5,19]],
+    ["20250219",540,"B",1700,[5,11]],
+    ["20250219",855,"C",2000,[0,19]],
+    ["20250220",1227,"C",1700,[5]],
+    ["20250220",263,"C",2000,[5,10]],
+    ["20250221",643,"B",1600,[5,10]],
+    ["20250221",1510,"D",2100,[0,13]],
+    ["20250222",1036,"B",1600,[5,11]],
+    ["20250222",1227,"E",2200,[1,7]],
+    ["20250224",222,"C",1800,[13]],
+    ["20250224",1689,"D",1900,[11]],
+    ["20250225",592,"C",1800,[13]],
+    ["20250225",930,"C",1900,[3,7]],
+    ["20250226",1320,"B",1700,[10,16]],
+    ["20250226",374,"A",2000,[11]],
+    ["20250227",923,"A",1700,[11,13]],
+    ["20250227",1599,"C",2000,[14]],
+    ["20250228",1468,"K",1600,[3,4]],
+    ["20250228",1267,"K",2100,[6]],
+    ["20250301",1238,"C",1600,[0,11]],
+    ["20250301",1225,"E",2200,[0]],
+    ["20250303",958,"F2",1800,[20]],
+    ["20250303",803,"D",1900,[1,11]],
+    ["20250304",923,"C",1800,[7,11]],
+    ["20250304",1611,"E2",1900,[11,19]],
+    ["20250305",439,"C",1700,[5]],
+    ["20250305",187,"C",2000,[10,16]],
+    ["20250306",1340,"B",1700,[0,11]],
+    ["20250306",2052,"J",2000,[1,11]],
+    ["20250307",1875,"D",1600,[0]],
+    ["20250307",1866,"H",2100,[6]],
+    ["20250308",756,"B",1600,[0,20]],
+    ["20250308",1080,"E",2400,[18]],
+    ["20250310",675,"D",1800,[1,7]],
+    ["20250310",909,"E",1900,[10,11]],
+    ["20250311",123,"B",1800,[3,11]],
+    ["20250311",342,"C",1900,[9,11]],
+    ["20250312",1906,"M",1700,[3,11]],
+    ["20250312",542,"C",2000,[10,13]],
+    ["20250313",980,"C",1700,[11]],
+    ["20250313",193,"B",2000,[4]],
+    ["20250314",733,"D",1600,[7,11]],
+    ["20250314",342,"D",2100,[0,2,6]],
+    ["20250315",595,"B",1600,[6,13]],
+    ["20250315",305,"D",2200,[3,6,10]],
+    ["20250317",883,"K",1800,[11]],
+    ["20250317",1977,"C",1900,[11,13]],
+    ["20250318",1955,"F",1800,[11]],
+    ["20250318",848,"B",1900,[3,17]],
+    ["20250319",1850,"H",1700,[10]],
+    ["20250319",2041,"M",2000,[7,11,20]],
+    ["20250320",910,"C",1700,[11,17]],
+    ["20250320",1956,"D",2000,[0,5]],
+    ["20250321",214,"B",1600,[4,11,13]],
+    ["20250321",590,"B",2100,[1,9]],
+    ["20250322",617,"C",1600,[4,11]],
+    ["20250322",332,"C",2200,[11,17]],
+    ["20250324",404,"C",1800,[5,10,16,19]],
+    ["20250324",1089,"F",1900,[5,13]],
+    ["20250325",638,"C",1800,[5,10,19]],
+    ["20250325",488,"B",1900,[3,5]],
+    ["20250326",718,"A",1700,[11]],
+    ["20250326",291,"E",2000,[18,19]],
+    ["20250327",1202,"B",1700,[3,10,16]],
+    ["20250327",1951,"D",2000,[3,5]],
+    ["20250328",930,"B",1600,[3,4,8,11,14]],
+    ["20250328",1906,"J",2100,[0,10]],
+    ["20250329",380,"A",1600,[1,4]],
+    ["20250329",757,"D",2200,[0,2]],
+    ["20250331",255,"D",1800,[1,6]],
+    ["20250331",847,"I",1900,[4,10]],
+    ["20250401",691,"C",1800,[4]],
+    ["20250401",336,"B",1900,[6,9]],
+    ["20250402",766,"C",1700,[0]],
+    ["20250402",1090,"K",2000,[3,7]],
+    ["20250403",405,"D",1700,[3,5]],
+    ["20250403",911,"E",2000,[5,7,11]],
+    ["20250404",1530,"D",1600,[5,10,14,15]],
+    ["20250404",386,"D",2100,[10,16]],
+    ["20250405",715,"A",1600,[5,13]],
+    ["20250405",1090,"E",2300,[10]],
+    ["20250407",83,"B",1800,[1]],
+    ["20250407",1938,"C",1900,[2,5]],
+    ["20250408",727,"D",1800,[11]],
+    ["20250408",412,"E",1900,[6]],
+    ["20250409",442,"A",1700,[2,4]],
+    ["20250409",29,"D",2000,[11,19]],
+    ["20250410",925,"B",1700,[11]],
+    ["20250410",413,"D",2000,[0]],
+    ["20250411",272,"D",1600,[6]],
+    ["20250411",212,"C",2100,[0]],
+    ["20250412",605,"A",1600,[0,3,11]],
+    ["20250412",1089,"A",2200,[0,10]],
+    ["20250414",630,"M",1800,[4,13]],
+    ["20250414",258,"B",1900,[0]],
+    ["20250415",187,"B",1800,[0,16]],
+    ["20250415",353,"B",1900,[5,11]],
+    ["20250416",813,"C",1700,[8,11,19]],
+    ["20250416",509,"C",2000,[11]],
+    ["20250417",1835,"A",1700,[4,6]],
+    ["20250417",676,"D",2000,[10,16]],
+    ["20250418",603,"A",1600,[0,3]],
+    ["20250418",1938,"J",2100,[11,16]],
+    ["20250419",317,"A",1600,[3,4,11]],
+    ["20250419",200,"A",2400,[4,7]],
+    ["20250421",87,"B",1800,[7]],
+    ["20250421",1277,"D",1900,[7,11]],
+    ["20250422",847,"C",1800,[5]],
+    ["20250422",490,"D",1900,[11,13]],
+    ["20250423",1092,"C",1700,[4,7,18]],
+    ["20250423",818,"C",2000,[7,11]],
+    ["20250424",1468,"D",1700,[1,11,17]],
+    ["20250424",234,"H",2000,[11]],
+    ["20250425",793,"B",1600,[3]],
+    ["20250425",362,"D",2100,[11]],
+    ["20250426",616,"C",1600,[7,10]],
+    ["20250426",593,"C",2200,[3,5]],
+    ["20250428",845,"D",1800,[7]],
+    ["20250428",1423,"B",1900,[1,10]],
+    ["20250429",690,"E1",1800,[3]],
+    ["20250429",367,"B",1900,[7,20]],
+    ["20250430",269,"B",1700,[0,11]],
+    ["20250430",2073,"J",2000,[0]],
+    ["20250501",617,"D",1700,[3,4]],
+    ["20250501",433,"D",2000,[0,11]],
+    ["20250502",375,"B",1600,[11,17]],
+    ["20250502",631,"D",2100,[18]],
+    ["20250503",599,"C",1600,[17]],
+    ["20250503",679,"C",2400,[7,10]],
+    ["20250505",89,"A",1800,[3,11]],
+    ["20250505",685,"B",1900,[19]],
+    ["20250506",794,"C",1800,[8,11]],
+    ["20250506",653,"C",1900,[4]],
+    ["20250507",245,"C",1700,[11]],
+    ["20250507",82,"C",2000,[17,19]],
+    ["20250508",605,"B",1700,[5,10,17]],
+    ["20250508",662,"D",2000,[4,11]],
+    ["20250509",877,"C",1600,[5]],
+    ["20250509",12,"E",2100,[5]],
+    ["20250510",689,"B",1600,[10,16]],
+    ["20250510",425,"C",2300,[0,1]],
+    ["20250512",768,"C",1800,[4]],
+    ["20250512",552,"D",1900,[9]],
+    ["20250513",67,"B",1800,[5]],
+    ["20250513",208,"C",1900,[0,6,16]],
+    ["20250514",294,"B",1700,[0]],
+    ["20250514",1970,"E2",2000,[0,6]],
+    ["20250515",327,"C",1700,[6]],
+    ["20250515",109,"D",2000,[5]],
+    ["20250516",780,"C",1600,[5]],
+    ["20250516",309,"B",2100,[19,20]],
+    ["20250517",932,"C",1600,[5,10]],
+    ["20250517",1970,"E3",2200,[0,6]],
+    ["20250519",1915,"G",1800,[10,16]],
+    ["20250519",232,"B",1900,[0,6]],
+    ["20250520",141,"C",1800,[5,11,17]],
+    ["20250520",261,"B",1900,[0,6,14]],
+    ["20250521",275,"B",1700,[3,4,10]],
+    ["20250521",1080,"D",2000,[5,6,11]],
+    ["20250522",685,"A",1700,[4]],
+    ["20250522",633,"D",2000,[4,7]],
+    ["20250523",818,"B",1600,[4]],
+    ["20250523",306,"C",2100,[6]],
+    ["20250524",373,"B",1600,[6]],
+    ["20250524",582,"C",2400,[6,13]],
+    ["20250526",38,"E",1800,[0]],
+    ["20250526",109,"B",1900,[4,14]],
+    ["20250527",73,"C",1800,[0]],
+    ["20250527",195,"D",1900,[3]],
+    ["20250528",216,"D",1700,[1,17]],
+    ["20250528",1185,"E",2000,[5]],
+    ["20250529",747,"E",1700,[7]],
+    ["20250529",253,"D",2000,[6,7,20]],
+    ["20250530",440,"B",1600,[5,11]],
+    ["20250530",60,"C",2100,[10,13]],
+    ["20250531",435,"C",1600,[4]],
+    ["20250531",990,"F",2400,[5,10]],
+    ["20250602",65,"A",1800,[3]],
+    ["20250602",529,"B",1900,[11,17]],
+    ["20250603",140,"C",1800,[5,11]],
+    ["20250603",222,"D",1900,[1,11,17]],
+    ["20250604",1210,"A",1700,[3,4]],
+    ["20250604",39,"E",2000,[0,6,8]],
+    ["20250605",815,"A",1700,[5,11]],
+    ["20250605",266,"C",2100,[5]],
+    ["20250606",906,"A",1600,[2,4]],
+    ["20250606",217,"B",2100,[4,13]],
+    ["20250607",1041,"C",1600,[1,11,17]],
+    ["20250607",639,"D",2400,[7,11]],
+    ["20250609",79,"C",1800,[11]],
+    ["20250609",534,"D",1900,[5,11]],
+    ["20250610",251,"B",1800,[4,5]],
+    ["20250610",2044,"F",1900,[3,13]],
+    ["20250611",303,"B",1700,[11,13]],
+    ["20250611",228,"D",2100,[7]],
+    ["20250612",1453,"C",1700,[11]],
+    ["20250612",2057,"D",2000,[7,11]],
+    ["20250613",958,"E1",1600,[3,5]],
+    ["20250613",274,"D",2200,[5,10]],
+    ["20250614",1006,"E",1600,[10,19]],
+    ["20250614",297,"C",2400,[3,5]],
+    ["20250616",254,"C",1800,[11]],
+    ["20250616",1949,"C",1900,[7,11,19]],
+    ["20250617",2014,"E",1800,[10,16]],
+    ["20250617",138,"B",1900,[4,11]],
+    ["20250618",1889,"B",1700,[3,11,17]],
+    ["20250618",2044,"H",2100,[7]],
+    ["20250619",321,"A",1700,[4]],
+    ["20250619",575,"B",2200,[7,19]],
+    ["20250620",898,"E",1600,[11]],
+    ["20250620",183,"C",2200,[10]],
+    ["20250621",618,"C",1600,[5,9,11]],
+    ["20250621",690,"A3",2400,[3,5]],
+    ["20250623",132,"C",1800,[0]],
+    ["20250623",1887,"B",1900,[1,10,16]],
+    ["20250624",58,"C",1800,[11]],
+    ["20250624",1945,"F",1900,[7,11]],
+    ["20250625",917,"B",1700,[0,8]],
+    ["20250625",1098,"B",2100,[4,5]],
+    ["20250626",1089,"E",1700,[5]],
+    ["20250626",260,"D",2100,[5,11]],
+    ["20250627",1255,"C",1600,[5,10]],
+    ["20250627",286,"B",2200,[3]],
+    ["20250628",741,"A",1600,[10,13]],
+    ["20250628",283,"D",2400,[0,13]],
+    ["20250630",30,"C",1800,[0,17]],
+    ["20250630",137,"D",1900,[0]],
+    ["20250701",44,"D",1800,[3,4,9]],
+    ["20250701",343,"C",1900,[1,11,20]],
+    ["20250702",1810,"D",1700,[3]],
+    ["20250702",358,"C",2000,[5,11]],
+    ["20250703",625,"A",1700,[11]],
+    ["20250703",1510,"G",2000,[5,11,19]],
+    ["20250704",234,"G",1600,[2,5]],
+    ["20250704",508,"E",2200,[5,11]],
+    ["20250705",1833,"E",1600,[10,11]],
+    ["20250705",313,"E",2300,[11]],
+    ["20250707",49,"D",1800,[3,11]],
+    ["20250707",199,"B",1900,[9]],
+    ["20250708",690,"D2",1800,[6]],
+    ["20250708",746,"E",1900,[11]],
+    ["20250709",260,"C",1700,[5,11]],
+    ["20250709",859,"E",2100,[6,10]],
+    ["20250710",183,"B",1700,[9]],
+    ["20250710",35,"E",2100,[7]],
+    ["20250711",316,"B2",1600,[0,10]],
+    ["20250711",86,"B",2200,[3,5]],
+    ["20250712",305,"C",1600,[2,3,4]],
+    ["20250712",802,"L",2400,[14,19]],
+    ["20250714",45,"J",1800,[5]],
+    ["20250714",285,"D",1900,[6]],
+    ["20250715",2045,"M",1800,[4]],
+    ["20250715",1991,"D",1900,[5,13]],
+    ["20250716",223,"A",1700,[0]],
+    ["20250716",2048,"E",2000,[5,10]],
+    ["20250717",1931,"F",1700,[10]],
+    ["20250717",2045,"G",2200,[3,10]],
+    ["20250718",681,"C",1600,[5,11]],
+    ["20250718",2060,"F",2200,[0,6]],
+    ["20250719",493,"C",1600,[1,17,20]],
+    ["20250719",111,"D",2300,[0,6]],
+    ["20250721",1923,"D",1800,[1,5]],
+    ["20250721",103,"C",1900,[5]],
+    ["20250722",370,"C",1800,[5]],
+    ["20250722",1906,"E",1900,[0,5]],
+    ["20250723",1942,"C2",1700,[5,11,17]],
+    ["20250723",220,"C",2100,[7]],
+    ["20250724",207,"B3",1700,[7,11]],
+    ["20250724",847,"F",2100,[4,5,11]],
+    ["20250725",209,"A",1600,[0]],
+    ["20250725",101,"D",2300,[0,11,17]],
+    ["20250726",825,"C",1600,[11,17]],
+    ["20250726",97,"C",2400,[9,14]],
+    ["20250728",585,"A",1800,[4]],
+    ["20250728",319,"B",1900,[0,7]],
+    ["20250729",420,"B",1800,[3,7]],
+    ["20250729",223,"B",1900,[0,7,11]],
+    ["20250730",471,"C",1700,[6]],
+    ["20250730",786,"A",2000,[0,8]],
+    ["20250731",1015,"E1",1700,[4]],
+    ["20250731",18,"D",2000,[0]],
+    ["20250801",163,"A",1700,[0]],
+    ["20250801",75,"D",2000,[0]],
+    ["20250802",154,"B",1600,[7,13]],
+    ["20250802",1089,"M",2400,[5,10]],
+    ["20250804",33,"C",1800,[0]],
+    ["20250804",67,"D",1900,[3,7]],
+    ["20250805",274,"B",1800,[0,19]],
+    ["20250805",1891,"D",1900,[3,4,6]],
+    ["20250806",269,"A",1600,[11]],
+    ["20250806",406,"D",2200,[7,9,19]],
+    ["20250807",131,"E",1700,[7,17]],
+    ["20250807",1070,"C",2000,[1,7]],
+    ["20250808",856,"A",1600,[4,5]],
+    ["20250808",76,"A",2200,[10,19]],
+    ["20250809",246,"C",1600,[3,5]],
+    ["20250809",1252,"B",2300,[0,19]],
+    ["20250811",652,"C",1800,[20]],
+    ["20250811",1041,"E",1900,[5]],
+    ["20250812",991,"E",1800,[0,6]],
+    ["20250812",126,"A",1900,[4]],
+    ["20250813",1006,"D",1700,[11]],
+    ["20250813",730,"C",2100,[1,10]],
+    ["20250814",148,"C",1700,[5,11]],
+    ["20250814",1896,"E",2100,[3,7]],
+    ["20250815",283,"A",1600,[7]],
+    ["20250815",271,"E",2200,[5,13]],
+    ["20250816",518,"C",1600,[7]],
+    ["20250816",1913,"E",2400,[10]],
+    ["20250818",67,"A",1800,[11]],
+    ["20250818",1986,"F",1900,[10,19]],
+    ["20250819",1941,"F",1800,[1,11,17]],
+    ["20250819",1970,"B1",1900,[5]],
+    ["20250820",160,"C",1700,[11]],
+    ["20250820",1970,"B2",2100,[5,11]],
+    ["20250821",203,"D",1700,[9]],
+    ["20250821",1970,"D1",2100,[5,14]],
+    ["20250822",1957,"C",1600,[0]],
+    ["20250822",1238,"F",2200,[0,3,19]],
+    ["20250823",538,"C",1600,[11]],
+    ["20250823",1989,"E",2300,[0,6]],
+    ["20250825",15,"B",1800,[3]],
+    ["20250825",95,"C",1900,[10,16]],
+    ["20250826",2071,"D1",1800,[3]],
+    ["20250826",1991,"E",1900,[10]],
+    ["20250827",1948,"D",1700,[0]],
+    ["20250827",251,"C",2000,[10,13,16]],
+    ["20250828",1118,"C",1700,[4]],
+    ["20250828",201,"C",2000,[0]],
+    ["20250829",201,"A",1700,[3,5]],
+    ["20250829",2077,"C",2300,[6]],
+    ["20250830",523,"D",1600,[7]],
+    ["20250830",332,"D",2400,[3]],
+    ["20250901",778,"B",1800,[2,4]],
+    ["20250901",63,"D",1900,[5]],
+    ["20250902",145,"B",1800,[5,11]],
+    ["20250902",549,"D",1900,[7]],
+    ["20250903",164,"A",1600,[10]],
+    ["20250903",81,"D",2100,[11]],
+    ["20250904",81,"C",1700,[11,17]],
+    ["20250904",731,"D",2200,[7]],
+    ["20250905",901,"A",1500,[5]],
+    ["20250905",141,"E",2300,[5,10]],
+    ["20250906",1207,"C",1500,[0]],
+    ["20250906",141,"D",2300,[10,16]],
+    ["20250908",670,"E",1700,[4,7]],
+    ["20250908",207,"A3",2000,[5,11]],
+    ["20250909",103114,"G",1700,[2]],
+    ["20250909",103114,"H",1900,[6]],
+    ["20250910",104805,"K",1700,[3,4,10]],
+    ["20250910",104030,"F",2000,[3,18]],
+    ["20250911",101875,"A",1600,[10,13]],
+    ["20250911",101875,"G",2000,[7,9]],
+    ["20250912",100384,"H",1600,[5]],
+    ["20250912",100008,"D",2100,[0,7]],
+    ["20250913",101466,"E",1600,[1,18]],
+    ["20250913",102791,"J",1900,[0]],
+    ["20250915",102861,"I",1800,[0,19]],
+    ["20250915",102861,"K",2200,[2,3,10,13]],
+    ["20250916",106068,"H",1700,[3,4]],
+    ["20250916",105946,"A",2000,[3,6,13]],
+    ["20250917",105862,"H",1700,[6,13,14]],
+    ["20250917",105562,"M",2200,[9,14]],
+    ["20250918",104772,"D",1700,[5,13]],
+    ["20250918",105493,"C",2200,[5,9,17]],
+    ["20250919",104059,"J",1700,[0,2,4]],
+    ["20250919",104182,"C",2100,[6,7]],
+    ["20250920",105819,"D",1600,[2,10]],
+    ["20250920",105884,"C",2000,[5,9]],
+    ["20250922",105387,"G",1800,[0,6]],
+    ["20250922",105394,"D",1900,[7]],
+    ["20250923",104777,"N",1800,[2,7,11]],
+    ["20250923",104790,"K",2300,[1,3,5]],
+    ["20250924",105552,"D",1800,[9,11]],
+    ["20250924",105584,"G",2100,[0,3,5,10]],
+    ["20250925",105431,"D",1800,[0,7]],
+    ["20250925",106082,"J",2000,[10,19]],
+    ["20250926",106042,"D",1800,[8,11]],
+    ["20250926",106043,"C",2000,[7]],
+    ["20250927",106032,"J",1500,[3,7]],
+    ["20250927",105809,"C",2100,[10]],
+    ["20250929",100488,"I",1600,[5,10,11]],
+    ["20250929",100488,"K",1700,[7,11]],
+    ["20250930",100488,"B",1800,[3]],
+    ["20250930",100488,"L",2000,[7]],
+    ["20251001",105833,"K",1800,[11,16,17]],
+    ["20251001",105833,"C",1900,[0]],
+    ["20251002",105271,"B",1500,[3]],
+    ["20251002",105167,"J",1800,[6,11]],
+    ["20251003",105012,"J",1600,[0,19]],
+    ["20251003",104854,"C",2000,[4,13]],
+    ["20251004",105822,"C",1700,[5,11]],
+    ["20251004",105822,"D",1900,[5,10,11,16]],
+    ["20251006",105053,"D",1700,[3,8,13]],
+    ["20251006",105022,"G",1900,[3]],
+    ["20251007",104822,"I",1800,[13]],
+    ["20251007",106100,"F",2000,[3,7]],
+    ["20251008",104679,"E",1600,[5,10,13]],
+    ["20251008",104679,"F",1600,[2,5]],
+    ["20251009",104328,"D",1800,[0,13,19]],
+    ["20251009",104094,"B",2100,[0,10,16]],
+    ["20251010",104380,"F",1600,[5,11,17]],
+    ["20251010",104380,"R",2100,[6]],
+    ["20251011",103785,"H",1700,[3]],
+    ["20251011",103708,"L",1900,[6,7]],
+    ["20251013",103855,"H",1700,[3,6]],
+    ["20251013",103855,"M",2100,[6]],
+    ["20251014",103855,"D",1800,[4,17]],
+    ["20251014",103855,"E",2000,[3]],
+    ["20251015",102409,"J",1600,[11,20]],
+    ["20251015",102419,"D",1800,[5,10]],
+    ["20251016",104673,"A",1600,[4]],
+    ["20251016",104842,"K",2000,[5,11,19]],
+    ["20251017",104852,"4",1600,[3,7],"cf104852d"],
+    ["20251017",104072,"D",2100,[7]],
+    ["20251018",105408,"G",1500,[13]],
+    ["20251018",104848,"M",1800,[10,16]],
+    ["20251020",105129,"L",1500,[4,13]],
+    ["20251020",103886,"G",1800,[5]],
+    ["20251021",105335,"I",1900,[3]],
+    ["20251021",104848,"E",2000,[3,5,13]],
+    ["20251022",105582,"K",1700,[5,9]],
+    ["20251022",105139,"I",2200,[7,10,19]],
+    ["20251023",105582,"C",1800,[0,1]],
+    ["20251023",105582,"G",1800,[4]],
+    ["20251024",106129,"F",1600,[4]],
+    ["20251024",106132,"C",2000,[10]],
+    ["20251025",106125,"E",1600,[3,14]],
+    ["20251025",106125,"F",2100,[0,3,10]],
+    ["20251027",104873,"I",1600,[3]],
+    ["20251027",105613,"E",1900,[5]],
+    ["20251028",104535,"911.E",1700,[5,9],"cf104535e"],
+    ["20251028",104901,"K",2100,[7,20]],
+    ["20251029",104599,"I",1600,[0,19]],
+    ["20251029",106054,"B",2000,[3,6]],
+    ["20251030",104785,"K",1600,[3,5]],
+    ["20251030",104873,"C",2200,[0,6]],
+    ["20251031",106144,"F",1600,[8]],
+    ["20251031",104871,"I",2200,[2,3,19]],
+    ["20251101",106073,"F",1700,[14]],
+    ["20251101",104015,"G",2000,[6]],
+    ["20251103",101968,"B",1700,[3,6]],
+    ["20251103",106157,"E",2100,[1,9,11]],
+    ["20251104",105973,"C",1700,[2,3]],
+    ["20251104",106157,"F",2000,[10,11]],
+    ["20251105",105934,"C",1600,[11]],
+    ["20251105",106160,"A",1800,[3,14]],
+    ["20251106",105669,"B",1500,[13]],
+    ["20251106",105940,"A",2000,[0,6]],
+    ["20251107",106159,"D",1700,[18]],
+    ["20251107",106170,"K",2100,[10]],
+    ["20251108",106174,"3",1600,[1,6],"cf106174c"],
+    ["20251108",106170,"A",2100,[5,19]],
+    ["20251110",106179,"C",1200,[2,5]],
+    ["20251110",105486,"I",1800,[7,13]],
+    ["20251111",106177,"F",1700,[2,3,6]],
+    ["20251111",106179,"D",1700,[3,5]],
+    ["20251112",105478,"B",1400,[3,8]],
+    ["20251112",105962,"C",1800,[7,11]],
+    ["20251113",104671,"F",1600,[2,7]],
+    ["20251113",106185,"I",2100,[3,6,7]],
+    ["20251114",106188,"G",1700,[0]],
+    ["20251114",105214,"K",2100,[5]],
+    ["20251115",106189,"J",1700,[0]],
+    ["20251115",106189,"I",1900,[5,13]],
+    ["20251117",106191,"E",1700,[3,10]],
+    ["20251117",106191,"F",2000,[3,5,7]],
+    ["20251118",105698,"G",1800,[3,7]],
+    ["20251118",105698,"I",1900,[0,17]],
+    ["20251119",106007,"D",1600,[5,10]],
+    ["20251119",106007,"E",2000,[6,19]],
+    ["20251120",104536,"E",1600,[3]],
+    ["20251120",104936,"E",1700,[2,20]],
+    ["20251121",104604,"D",1600,[3,13]],
+    ["20251121",106178,"B",1800,[0,3]],
+    ["20251122",106107,"B",1700,[7]],
+    ["20251122",105712,"I",2300,[3,5]],
+    ["20251124",105712,"B",1700,[3,5]],
+    ["20251124",106208,"A",1800,[0,14]],
+    ["20251125",106015,"K",2000,[10,11,19]],
+    ["20251125",105561,"B",2200,[5,13]],
+    ["20251126",106197,"L",1700,[5]],
+    ["20251126",106197,"G",2000,[11]],
+    ["20251127",106197,"C",1800,[3,13]],
+    ["20251127",106197,"F",2200,[2,5]],
+    ["20251128",105314,"B",1500,[1,7,17,20]],
+    ["20251128",104479,"D",1800,[10,14]],
+    ["20251129",106017,"C",1700,[3,7,13]],
+    ["20251129",104479,"J",2000,[0,11]],
+    ["20251201",105316,"A",1500,[0,6,20]],
+    ["20251201",105668,"G",1900,[3]],
+    ["20251202",105316,"H",1600,[14]],
+    ["20251202",105316,"L",1900,[7]],
+    ["20251203",105187,"B",1700,[7]],
+    ["20251203",105056,"F",2100,[7,19]],
+    ["20251204",104493,"M",1700,[9]],
+    ["20251204",105056,"E",1700,[7]],
+    ["20251205",104511,"F",1800,[10]],
+    ["20251205",105401,"J",2200,[9,13]],
+    ["20251206",106241,"G",1800,[0]],
+    ["20251206",106241,"F",2000,[6,13]],
+    ["20251208",106035,"C",1800,[2,4]],
+    ["20251208",106039,"J",1900,[0,10],"cf106035j"],
+    ["20251209",106039,"F",1800,[10,16]],
+    ["20251209",106039,"L",1800,[0]],
+    ["20251210",106045,"D",1600,[9]],
+    ["20251210",106098,"H",2000,[1,3]],
+    ["20251211",105863,"F",1900,[3,7]],
+    ["20251211",106033,"I",2000,[6]],
+    ["20251212",105780,"D",1600,[6,10]],
+    ["20251212",105863,"G",1800,[6,14]],
+    ["20251213",105284,"C",1700,[10,14]],
+    ["20251213",105284,"J",2700,[0,2,6]],
+    ["20251215",106260,"A",1500,[14,19]],
+    ["20251215",106262,"D",2100,[17]],
+    ["20251216",105874,"E",1900,[7,13]],
+    ["20251216",105874,"G",1900,[0,6]],
+    ["20251217",105845,"F",1800,[0,13]],
+    ["20251217",105870,"A",1800,[5]],
+    ["20251218",105789,"K",1800,[4,17]],
+    ["20251218",105789,"I",2000,[7]],
+    ["20251219",105292,"A",1400,[5]],
+    ["20251219",105775,"D",2000,[5,6]],
+    ["20251220",105319,"D",1600,[2,20]],
+    ["20251220",105789,"D",2000,[10,19]],
+    ["20251222",105790,"K",1400,[13]],
+    ["20251222",105786,"I",2100,[13]],
+    ["20251223",105761,"F",1700,[0]],
+    ["20251223",105786,"J",2100,[0]],
+    ["20251224",106270,"H",1800,[11,13,17]],
+    ["20251224",106270,"E",2000,[11,17]],
+    ["20251225",106251,"G",1900,[5,13]],
+    ["20251225",106251,"H",2400,[0,6,9]],
+    ["20251226",105805,"D",1600,[7,11,17]],
+    ["20251226",105418,"A",1700,[10,16]],
+    ["20251227",105262,"G",1700,[7,18]],
+    ["20251227",105845,"A",2400,[14]],
+    ["20251229",104786,"C",1600,[0,14]],
+    ["20251229",105067,"F",1600,[2]],
+    ["20251230",106049,"G",1800,[11,13]],
+    ["20251230",106049,"E",1900,[0,4,7]],
+    ["20251231",105930,"E",1800,[13]],
+    ["20251231",105948,"H",1900,[0,6]],
+    ["20260101",106094,"C",1600,[11,13]],
+    ["20260101",106290,"H",2100,[3,7]],
+    ["20260102",104468,"M",1600,[6]],
+    ["20260102",104468,"A",1900,[10,11]],
+    ["20260103",104770,"D",1800,[5,10]],
+    ["20260103",104770,"F",1800,[5,11]],
+    ["20260105",104287,"F",1100,[13]],
+    ["20260105",104287,"H",1300,[6]],
+    ["20260106",104287,"K",1700,[0,6]],
+    ["20260106",104287,"O",2100,[3,7]],
+    ["20260107",104294,"A",1500,[4,7]],
+    ["20260107",104287,"N",1700,[0,19]],
+    ["20260108",105390,"C2",1600,[6,8]],
+    ["20260108",105755,"C",2200,[0,2]],
+    ["20260109",105811,"J",1600,[10,16]],
+    ["20260109",105633,"K",2000,[0,2]],
+    ["20260110",106296,"C",1600,[1,3,5]],
+    ["20260110",106296,"F",2000,[6]],
+    ["20260112",106298,"D",1700,[13]],
+    ["20260112",105321,"E",1900,[0,17]],
+    ["20260113",105317,"D",1700,[2,13,19]],
+    ["20260113",105317,"E",2000,[0,2,13,19]],
+    ["20260114",105018,"A",1700,[18]],
+    ["20260114",105047,"E",2400,[2,5]],
+    ["20260115",105242,"B",1600,[3,5,19]],
+    ["20260115",105364,"F",2000,[0]],
+    ["20260116",104375,"D",1400,[1,7]],
+    ["20260116",104149,"I",1700,[9]],
+    ["20260117",104064,"D",1700,[3,5,11]],
+    ["20260117",104064,"L",2100,[14]],
+    ["20260119",103575,"B",1700,[5,10]],
+    ["20260119",103483,"D",1900,[0,1]],
+    ["20260120",105813,"J",1500,[14]],
+    ["20260120",105813,"D",1800,[2,7]],
+    ["20260121",105813,"I",1800,[8]],
+    ["20260121",105813,"M",2000,[5]],
+    ["20260122",103185,"B",1700,[7],"cf103815b"],
+    ["20260122",102862,"I",1900,[1,7]],
+    ["20260123",105617,"E",1800,[7]],
+    ["20260123",105803,"C",1900,[5,13]],
+    ["20260124",105427,"A",1600,[3,13]],
+    ["20260124",105667,"B",1900,[3,7]],
+    ["20260126",105125,"B",1400,[11]],
+    ["20260126",105125,"C",1600,[11]],
+    ["20260127",105198,"F",1600,[5]],
+    ["20260127",105198,"A",1700,[2,6]],
+    ["20260128",105198,"M",1400,[5,11]],
+    ["20260128",105198,"G",1900,[5]],
+    ["20260129",105198,"K",1600,[6]],
+    ["20260129",105244,"F",1700,[0]],
+    ["20260130",102788,"K",1800,[3]],
+    ["20260130",102890,"M",1800,[11]],
+    ["20260131",104408,"B",1200,[9,11]],
+    ["20260131",104408,"C",1500,[11]],
+    ["20260202",1176,"C",1400,[11]],
+    ["20260202",104758,"D",1500,[3]],
+    ["20260203",105400,"E",1200,[3]],
+    ["20260203",105327,"K",1600,[0,5]],
+    ["20260204",105327,"B",1600,[10]],
+    ["20260204",105400,"K",1600,[7,11]],
+    ["20260205",104147,"D",1400,[8]],
+    ["20260205",104847,"E",1700,[10,17]],
+    ["20260206",106351,"K",1700,[4,13]],
+    ["20260206",104020,"L",1900,[4,14]],
+    ["20260207",103347,"J",1700,[13]],
+    ["20260207",104020,"J",2000,[1,14]],
+    ["20260209",103451,"I",1600,[2,6]],
+    ["20260209",106124,"D",2100,[3,9,17]],
+    ["20260210",102946,"D",1200,[3]],
+    ["20260210",103059,"I",1700,[5,13]],
+    ["20260211",105876,"B",1200,[2,5]],
+    ["20260211",104020,"C",1700,[0,14]],
+    ["20260212",106225,"F",1400,[3]],
+    ["20260212",106225,"C",1700,[5]],
+    ["20260213",106363,"E",1600,[6]],
+    ["20260213",106363,"F",2100,[0,6]],
+    ["20260214",104013,"C",1500,[3]],
+    ["20260214",104052,"B",1600,[11]],
+    ["20260216",2195,"D",1200,[3]],
+    ["20260216",2195,"F",1900,[0,17]],
+    ["20260217",2195,"E",1500,[0,19]],
+    ["20260217",106367,"G",1600,[7]],
+    ["20260218",106369,"D",1700,[9]],
+    ["20260218",106369,"F",1700,[1,9]],
+    ["20260219",105628,"C",1000,[13]],
+    ["20260219",105900,"M",1600,[0,10,16]],
+    ["20260220",106247,"2",1400,[5,13],"cf106247b"],
+    ["20260220",106247,"4",1600,[11,13],"cf106247d"],
+    ["20260221",104855,"D",1600,[10]],
+    ["20260221",106151,"E",1600,[0,17]],
+    ["20260223",104736,"I",1400,[6]],
+    ["20260223",104720,"K",1600,[0]],
+    ["20260224",104523,"A",1500,[1]],
+    ["20260224",104523,"D",2000,[0]],
+    ["20260225",103870,"G",1000,[2]],
+    ["20260225",103870,"K",1900,[0,14]],
+    ["20260226",103940,"A",1700,[0,10]],
+    ["20260226",103940,"L",1700,[0]],
+    ["20260227",104158,"J",1600,[7]],
+    ["20260227",104158,"K",2000,[6,19]],
+    ["20260228",2200,"E",1500,[8,13]],
+    ["20260228",2200,"F",1900,[7,11]],
+    ["20260302",106390,"B",1600,[0,19]],
+    ["20260302",106391,"B",1700,[5,13]],
+    ["20260303",104669,"L",1700,[3,13]],
+    ["20260303",106147,"B",2100,[1,3]],
+    ["20260304",104574,"E",1100,[3,4]],
+    ["20260304",103316,"J",1600,[6,7,14,17]],
+    ["20260305",106404,"H",1700,[10,16]],
+    ["20260305",106404,"J",1800,[1,3,7,11,17]],
+    ["20260306",104985,"A",1200,[17]],
+    ["20260306",105109,"C",1800,[4,20]],
+    ["20260307",102465,"E",1100,[11]],
+    ["20260307",104891,"E",1800,[7,10,11]],
+    ["20260309",106407,"A",1300,[8]],
+    ["20260309",106407,"B",1600,[0,6]],
+    ["20260310",106409,"D",1300,[4,10]],
+    ["20260310",106409,"E",2000,[7,11]],
+    ["20260311",103503,"A",1400,[1]],
+    ["20260311",103503,"B",1900,[1,3]],
+    ["20260312",105453,"E",1400,[10]],
+    ["20260312",105453,"G",1500,[0]],
+    ["20260313",106415,"F",1400,[2,3,5]],
+    ["20260313",106421,"G",1600,[7]],
+    ["20260314",102569,"J",1400,[3,4]],
+    ["20260314",102569,"D",1800,[10,11]],
+    ["20260316",106259,"D",1400,[2,11]],
+    ["20260316",106259,"A",1600,[5]],
+    ["20260317",106259,"F",1600,[6,14]],
+    ["20260317",106259,"J",1900,[4,7]],
+    ["20260318",106430,"B",1300,[4]],
+    ["20260318",106430,"H",1800,[13]],
+    ["20260319",105858,"C",1200,[11]],
+    ["20260319",105925,"J",1700,[7]],
+    ["20260320",106433,"B",1400,[11]],
+    ["20260320",106433,"D",1800,[3,11,13]],
+    ["20260321",104009,"D",1600,[10,11]],
+    ["20260321",104009,"H",1800,[0,14]],
+    ["20260323",1368,"C",1500,[5]],
+    ["20260323",103439,"N",1900,[3,11,17]],
+    ["20260324",103439,"J",1700,[3,5,20]],
+    ["20260324",102154,"C",2400,[5]],
+    ["20260325",102556,"H",1600,[13]],
+    ["20260325",102556,"I",2400,[9]],
+    ["20260326",106439,"B",1700,[5,13]],
+    ["20260326",106439,"O",1900,[13]],
+    ["20260327",106439,"N",1700,[0,6]],
+    ["20260327",106439,"M",2000,[2,13]],
+    ["20260328",102986,"G",1600,[6,14]],
+    ["20260328",106439,"F",1800,[0]],
+    ["20260330",106443,"F",1400,[6]],
+    ["20260330",106443,"D",1600,[0]],
+    ["20260331",106443,"H",1600,[3,7,17]],
+    ["20260331",106443,"G",1900,[0,2,9]],
+    ["20260401",106443,"M",1400,[7]],
+    ["20260401",106443,"I",1900,[10]],
+    ["20260402",105950,"O",1500,[10,11,16]],
+    ["20260402",105972,"M",2000,[0,2]],
+    ["20260403",105971,"E",1800,[6,10]],
+    ["20260403",102911,"C",2000,[2,8,13]],
+    ["20260404",102911,"H",1600,[3,7]],
+    ["20260404",102911,"L",2000,[3,5]],
+    ["20260406",106457,"J",1600,[1,7]],
+    ["20260406",106457,"K",1900,[10]],
+    ["20260407",106463,"B",1800,[0,6,19]],
+    ["20260407",106457,"D",2200,[3,9]],
+    ["20260408",106463,"A",1800,[7]],
+    ["20260408",106457,"F",2200,[0],"cf106463f"],
+    ["20260409",106007,"L",1700,[2,11]],
+    ["20260409",106007,"C",2100,[4]],
+    ["20260410",106394,"D",1300,[3]],
+    ["20260410",105709,"D",1600,[0]],
+    ["20260411",105709,"E",1600,[7]],
+    ["20260411",105709,"F",1600,[7]],
+    ["20260413",105979,"J",1600,[6]],
+    ["20260413",105746,"C",2100,[0,1,9,10]],
+    ["20260414",105666,"A",1700,[3,13]],
+    ["20260414",105745,"F",2200,[11,18]],
+    ["20260415",105666,"B",1800,[7,11,17]],
+    ["20260415",105745,"E",2100,[0,6]],
+    ["20260416",105791,"E",1600,[7]],
+    ["20260416",105791,"M",1600,[0]],
+    ["20260417",105501,"E",1300,[18]],
+    ["20260417",105501,"G",2000,[0,10]],
+    ["20260418",105500,"I",2000,[6]],
+    ["20260418",105500,"J",2300,[0,6]],
+    ["20260420",105446,"D",1300,[1]],
+    ["20260420",105446,"B",1700,[7]],
+    ["20260421",105264,"D",1400,[3,11]],
+    ["20260421",105264,"C",1700,[0]],
+    ["20260422",106494,"B",1500,[5,11]],
+    ["20260422",106494,"C",1600,[5,11]],
+    ["20260423",106494,"D",2000,[3,5,11]],
+    ["20260423",106494,"F",2000,[0,7]],
+    ["20260424",106495,"E",1700,[11,13]],
+    ["20260424",106495,"K",2200,[9]],
+    ["20260425",106495,"J",1000,[6]],
+    ["20260425",106495,"H",2000,[18]],
+    ["20260427",106500,"B",1300,[3,6]],
+    ["20260427",106500,"F",1900,[0,2]],
+    ["20260428",106500,"J",1400,[3,11]],
+    ["20260428",106501,"K",1800,[1,3]],
+    ["20260429",106507,"D",1600,[3]],
+    ["20260429",106501,"H",1900,[7,11]],
+    ["20260430",106507,"B",1200,[11]],
+    ["20260430",106507,"H",1900,[0,13]],
+    ["20260501",106511,"G",1200,[3]],
+    ["20260501",106511,"K",1600,[5]],
+    ["20260502",106511,"F",1100,[3]],
+    ["20260502",106511,"J",1700,[8,10,13]],
+    ["20260504",106511,"D",1100,[3]],
+    ["20260504",106511,"I",2200,[3,7,10]],
+    ["20260505",106414,"G",1400,[7]],
+    ["20260505",106414,"F",2000,[3,5]],
+    ["20260506",106414,"L",1600,[14]],
+    ["20260506",106414,"J",1800,[5]],
+    ["20260507",106414,"D",1400,[5]],
+    ["20260507",106414,"K",1900,[5]],
+    ["20260508",106414,"B",1100,[3,5]],
+    ["20260508",106259,"H",1900,[5,13]],
+    ["20260509",106414,"A",1100,[3]],
+    ["20260509",106259,"B",2100,[0,6]],
+    ["20260511",106259,"I",1000,[3]],
+    ["20260511",106414,"H",2400,[3,10]],
+    ["20260512",106164,"B",1100,[5]],
+    ["20260512",106164,"E",2200,[10,16]],
+    ["20260513",106164,"C",1300,[5]],
+    ["20260513",106164,"F",2000,[1,7]],
+    ["20260514",106052,"C",1700,[13]],
+    ["20260514",106164,"D",2400,[2,7,8]],
+    ["20260515",106164,"G",1800,[0,19]],
+    ["20260515",106164,"L",2000,[7]],
+    ["20260516",106186,"D",1600,[6,13]],
+    ["20260516",106186,"C",1700,[2,6]],
+    ["20260518",106141,"L",1600,[11]],
+    ["20260518",106531,"D",1900,[5]],
+    ["20260519",106531,"E",1700,[3]],
+    ["20260519",106531,"H",1700,[0,10]],
+    ["20260520",106527,"C",1600,[11]],
+    ["20260520",106527,"D",1800,[3]],
+    ["20260521",106523,"H",1800,[7,13]],
+    ["20260521",106507,"K",1900,[0,6]],
+    ["20260522",106094,"B",1600,[3,11]],
+    ["20260522",106540,"A",1700,[0,18]],
+    ["20260523",105532,"D",1200,[11,17]],
+    ["20260523",105505,"L",2100,[3,5]],
+    ["20260525",105437,"H",1400,[7]],
+    ["20260525",105873,"G",1900,[5,9]],
+    ["20260526",105437,"I",1700,[0,7]],
+    ["20260526",105873,"G",1800,[0,2],"cf105873h"],
+    ["20260527",105315,"H",1400,[7,17]],
+    ["20260527",105325,"B",2000,[0,10,16]],
+    ["20260528",105325,"D",1500,[3,7]],
+    ["20260528",105580,"J",1900,[10]],
+    ["20260529",105059,"F",1500,[6]],
+    ["20260529",105059,"C",1700,[3,10]],
+    ["20260530",105010,"D",1600,[8]],
+    ["20260530",104782,"D",1900,[7]],
+    ["20260601",104782,"I",1500,[6]],
+    ["20260601",106523,"M",2300,[1,3]],
+    ["20260602",106539,"D",1400,[3]],
+    ["20260602",103476,"C",2100,[5]],
+    ["20260603",103150,"C",1300,[3],"cf103510c"],
+    ["20260603",103150,"D",1700,[5],"cf103510d"],
+    ["20260604",106552,"I",1800,[10,16]],
+    ["20260604",106523,"F",2100,[3,10]],
+    ["20260605",102860,"B",1400,[20]],
+    ["20260605",102860,"L",1800,[3,7]],
+    ["20260606",104345,"B",1700,[10]],
+    ["20260606",105401,"D",1800,[5]],
+    ["20260608",102448,"D",1300,[17]],
+    ["20260608",102441,"F",1800,[0,2,14]],
+    ["20260609",102396,"E",1200,[5]],
+    ["20260609",102416,"E",1600,[5]],
+    ["20260610",104755,"F",1500,[4,5]],
+    ["20260610",105383,"C",2300,[3,5,7]],
+    ["20260611",105757,"B",1800,[5,13]],
+    ["20260611",105757,"N",1800,[3,19]],
+    ["20260612",103102,"E",1400,[6]],
+    ["20260612",105383,"L",2200,[7,10]],
+    ["20260613",103102,"B",1700,[3,8]],
+    ["20260613",103102,"I",2100,[0,3]],
+    ["20260615",105444,"K",1800,[13]],
+    ["20260615",105442,"D",1900,[3,17]],
+    ["20260616",105442,"K",1300,[10,11]],
+    ["20260616",105706,"B",2300,[0,7,19]],
+    ["20260617",101962,"C",1400,[6]],
+    ["20260617",105706,"A",1800,[7]],
+    ["20260618",105079,"G",1500,[7]],
+    ["20260618",104974,"M",2000,[6,13]],
+    ["20260619",104974,"N",1800,[6]],
+    ["20260619",104668,"L",2000,[8]],
+    ["20260620",104395,"F",1600,[14]],
+    ["20260622",106592,"C",1300,[1]],
+    ["20260622",106592,"E",2000,[7,19]],
+    ["20260623",106575,"N",1200,[11]],
+    ["20260623",106575,"B",1700,[10,16]],
+    ["20260624",106601,"K",1500,[13]],
+    ["20260624",106601,"L",1700,[13]],
+    ["20260625",106020,"H",1300,[3]],
+    ["20260625",106020,"G",2000,[0,3]],
+    ["20260626",106020,"J",1500,[3,5]],
+    ["20260626",106020,"C",2000,[3,7,13]],
+    ["20260627",106020,"M",1300,[3,6]],
+    ["20260627",106020,"K",2000,[6]],
+    ["20260629",106020,"E",1600,[10,11]],
+    ["20260629",106020,"A",2100,[5,10]],
+    ["20260630",106020,"F",1600,[8]],
+    ["20260630",106608,"H",2000,[13]],
+    ["20260701",106607,"B",1000,[3]],
+    ["20260701",106607,"A",1800,[6,10]],
+    ["20260702",106607,"E",1300,[3,9]],
+    ["20260702",106607,"K",2300,[13]],
+    ["20260703",106607,"G",1200,[5]],
+    ["20260703",106607,"F",1700,[0,2]],
+    ["20260704",104879,"C",1600,[6]],
+    ["20260704",105164,"D",1800,[6]],
+    ["20260706",103821,"D",1200,[5]],
+    ["20260706",104114,"G",1900,[3]],
+    ["20260707",103821,"M",1400,[6]],
+    ["20260707",103821,"K",1500,[6]],
+    ["20260708",103821,"A",1700,[7]],
+    ["20260708",103821,"J",1700,[6]],
+    ["20260709",106054,"J",1500,[3,5]],
+    ["20260709",106054,"M",1900,[0,6,10,16]],
+    ["20260710",106054,"C",1500,[6]],
+    ["20260710",106054,"D",2100,[7]],
+    ["20260711",102896,"C",1600,[5]],
+    ["20260711",102896,"L",2000,[7,19]],
+    ["20260713",2206,"J",1700,[7]],
+    ["20260713",103306,"B",1700,[14]],
+    ["20260714",106619,"B",1700,[11]],
+    ["20260714",103306,"H",2000,[7]],
+    ["20260715",103306,"K",1700,[6]],
+    ["20260715",103306,"A",2300,[0,2]],
+    ["20260716",106619,"L",1500,[3]],
+    ["20260716",106619,"D",1600,[2]],
+    ["20260721",106627,"G",1600,[10,16]],
+    ["20260721",106627,"K",1600,[7]],
+    ["20260722",102767,"F",1600,[13]],
+    ["20260722",102767,"G",1600,[13]],
+    ["20260723",103643,"B",1000,[4]],
+    ["20260723",103677,"L",1600,[0,2,14]],
+    ["20260724",104670,"A",1400,[3]],
+    ["20260724",103643,"M",1900,[4,7,10]],
+    ["20260725",104670,"G",1700,[9,14]],
+    ["20260725",104670,"D",1900,[10,16]],
+    ["20260727",106628,"O",1500,[3]],
+    ["20260727",106628,"D",1700,[1,3,10]],
+    ["20260728",106628,"K",1600,[3,4]],
+    ["20260728",106628,"A",1700,[7]],
+    ["20260729",106628,"J",1700,[18]],
+    ["20260729",106628,"L",2000,[13]],
+    ["20260730",106628,"F",1900,[0,7]],
+    ["20260730",106628,"N",1900,[7,19]],
+    ["20260731",106631,"D",1300,[8]],
+    ["20260731",106631,"A",1700,[3,13]],
+    ["20260801",106631,"B",1600,[3,5,18]],
+    ["20260801",106631,"I",1800,[0,8,10]],
+    ["20260803",106632,"A",1600,[5,13]],
+    ["20260803",106631,"G",2200,[0,1]],
+    ["20260804",106632,"H",1700,[7,11]],
+    ["20260804",106632,"K",2100,[3,20]],
+    ["20260805",106632,"E",1600,[3,5]],
+    ["20260805",106632,"L",1600,[7]],
+    ["20260806",106158,"B",1600,[13]],
+    ["20260806",106159,"G",1700,[17]],
+    ["20260807",105190,"J",1900,[0,13]],
+    ["20260807",105201,"F",1900,[10,18]],
+    ["20260808",105190,"B",1700,[18]],
+    ["20260808",105190,"G",1900,[0,13]],
+    ["20260810",104887,"C",1400,[3,5]],
+    ["20260810",104882,"J",2100,[3,5]],
+    ["20260811",106642,"M",1500,[6]],
+    ["20260811",106642,"K",1600,[6]],
+    ["20260812",106642,"C",1500,[20]],
+    ["20260812",106642,"J",2000,[0,7]],
+    ["20260813",106642,"E",1300,[3,5]],
+    ["20260813",106642,"D",1800,[3,5]],
+    ["20260814",106642,"B",1700,[1,3,5]],
+    ["20260814",106642,"A",2100,[0,18]],
+    ["20260815",106642,"L",1800,[3,4]],
+    ["20260815",106642,"I",2000,[7,19]],
+    ["20260817",106644,"D",1600,[3,18]],
+    ["20260817",106644,"C",1700,[10]],
+    ["20260818",106644,"H",1300,[8]],
+    ["20260818",105760,"H",1900,[5]],
+    ["20260819",105297,"D",1400,[1,9]],
+    ["20260819",104544,"A",2000,[0,13]],
+    ["20260820",104017,"E",1500,[3]],
+    ["20260820",104017,"B",2400,[3,6]],
+    ["20260821",104017,"J",1500,[4,13]],
+    ["20260821",104017,"I",2400,[0,3,7]],
+    ["20260822",102964,"E",1200,[6,14]],
+    ["20260822",104745,"P",2200,[0,7]],
+    ["20260824",106666,"E",1400,[0]],
+    ["20260824",106667,"F",1700,[9,10,16]],
+    ["20260825",102760,"D",1300,[3,5,10]],
+    ["20260825",102700,"F",1700,[10,16]],
+    ["20260826",102760,"K",1300,[5]],
+    ["20260826",102760,"E",1700,[3,10]],
+    ["20260827",106670,"K",1500,[3,5]],
+    ["20260827",103828,"L",1800,[5]],
+    ["20260828",102129,"K",1200,[3,14]],
+    ["20260828",102129,"H",2100,[14]],
+    ["20260829",106671,"C",1500,[4,7]],
+    ["20260829",102129,"A",2300,[2]],
+    ["20260831",106677,"D",1600,[3]],
+    ["20260831",102129,"D",2300,[12]],
+    ["20260901",106677,"E",1500,[3]],
+    ["20260901",106677,"F",2200,[16]],
+    ["20260902",106097,"F",1700,[1,3]],
+    ["20260902",105223,"G",1800,[2,6]],
+    ["20260903",106682,"C",1500,[0,8]],
+    ["20260903",106682,"D",2100,[3]],
+    ["20260904",106682,"N",1300,[6]],
+    ["20260904",106682,"F",2200,[10,11,16]],
+    ["20260905",106682,"L",1500,[1,7]],
+    ["20260905",106682,"E",2200,[0,8,10]],
+    ["20260907",102254,"H",1200,[13]],
+    ["20260907",102873,"F",1300,[8]],
+    ["20260908",106598,"M",1500,[3,18]],
+    ["20260908",102201,"A",2100,[3,5]],
+    ["20260909",106687,"C",1600,[3,5]],
+    ["20260909",106687,"E",1900,[10,16]],
+    ["20260910",105055,"B",1400,[8]],
+    ["20260910",102894,"F",1800,[11]],
+    ["20260911",105492,"I",1600,[0,20]],
+    ["20260911",106103,"D",1800,[0,6]],
+    ["20260912",103426,"B",1000,[6]],
+    ["20260912",103464,"C",1800,[18]],
+    ["20260914",106197,"D",1100,[3,13]],
+    ["20260914",106208,"F",1700,[10,16],"cf106280f"],
+    ["20260915",106197,"I",1000,[3]],
+    ["20260915",106197,"H",1900,[5,10]],
+    ["20260916",106706,"N",1000,[3]],
+    ["20260916",106706,"D",1600,[3]],
+    ["20260917",106706,"M",1400,[11]],
+    ["20260917",485,"E",2600,[7,10]],
+    ["20260918",106712,"F",1400,[3]],
+    ["20260918",106710,"E",1800,[6]],
+    ["20260919",104518,"F",1700,[3,10]],
+    ["20260919",104487,"L",2200,[9]],
+    ["20260921",101798,"G",1500,[11]],
+    ["20260921",105109,"D",1800,[13]],
+    ["20260922",101055,"C",1700,[1,6]],
+    ["20260922",101798,"H",2100,[10]],
+    ["20260923",101059,"B",1200,[3]],
+    ["20260923",101059,"D",2000,[7]],
+    ["20260924",106235,"A",1400,[3]],
+    ["20260924",106235,"B",2000,[0,3]],
+    ["20260925",101061,"F",1600,[0]],
+    ["20260925",106718,"C",1800,[0]],
+    ["20260926",106722,"D",1600,[3,10]],
+    ["20260926",106721,"I",1800,[9]],
+    ["20260928",101064,"F",1100,[4]],
+    ["20260928",101064,"L",2200,[0]],
+    ["20260929",100947,"C",1000,[0]],
+    ["20260929",101192,"A",2000,[7,13]],
+    ["20260930",106728,"F",1700,[10,16]],
+    ["20260930",106728,"G",2100,[7,11]],
+    ["20261001",106728,"E",1600,[3]],
+    ["20261001",106728,"C",2200,[7]],
+    ["20261002",106732,"C",1700,[11,17]],
+    ["20261002",106732,"D",1700,[0,7]],
+    ["20261003",106733,"F",1800,[1]],
+    ["20261003",106732,"F2",2100,[0,17]],
+    ["20261005",101047,"M",1600,[3,5]],
+    ["20261005",101047,"D",1800,[10,14,16]],
+    ["20261006",101047,"F",1800,[0,17]],
+    ["20261006",103627,"C",2000,[3,5]],
+    ["20261007",106744,"G",1000,[11]],
+    ["20261007",103627,"A",2100,[7]],
+    ["20261008",102319,"E",1600,[3]],
+    ["20261008",102331,"B",2000,[2,3,7]],
+    ["20261009",102307,"C",1600,[0]],
+    ["20261009",102319,"A",1800,[0]],
+    ["20261010",102307,"K",1000,[3,13]],
+    ["20261010",101879,"C",1900,[10]],
+    ["20261012",102365,"C",1400,[3,10,19]],
+    ["20261012",102365,"D",2300,[0,10,16]],
+    ["20261013",106760,"D",1400,[3,10,16]],
+    ["20261013",106760,"E",1900,[0,7]],
+    ["20261014",103414,"B",1500,[3]],
+    ["20261014",101915,"G",1700,[19]],
+    ["20261015",104012,"E",1600,[3,6]],
+    ["20261015",104012,"G",2100,[4,13]],
+    ["20261016",102829,"I",1700,[6]],
+    ["20261016",102829,"G",1800,[0]],
+    ["20261017",106764,"H",1400,[1,11]],
+    ["20261017",102829,"K",2000,[9]],
+    ["20261019",104333,"A",1500,[2,6]],
+    ["20261019",104333,"B",1900,[0,2]],
+    ["20261020",104381,"L",1700,[10,16]],
+    ["20261020",104603,"E",1700,[13]],
+    ["20261021",103577,"F",1800,[4,7]],
+    ["20261021",103577,"L",1800,[0,19]],
+    ["20261022",105122,"A",1200,[14]],
+    ["20261022",105112,"J",2200,[0,9]],
+    ["20261023",105673,"B",1200,[4]],
+    ["20261023",105477,"B",1600,[0,6]],
+    ["20261024",106646,"H",1600,[7,11]],
+    ["20261024",106646,"D",2000,[0,2,9]],
+    ["20261026",106782,"D",1600,[5]],
+    ["20261026",106782,"L",2200,[3,10]],
+    ["20261027",106785,"F",1600,[1,3]],
+    ["20261027",106785,"I",1900,[8]],
+    ["20261028",106785,"G",1200,[3]],
+    ["20261028",106785,"E",1900,[0,6]],
+    ["20261029",106782,"J",1100,[11]],
+    ["20261029",106782,"G",2000,[0,7]],
+    ["20261030",106795,"D",1500,[3,5]],
+    ["20261030",106795,"H",1900,[2,10]],
+    ["20261031",106795,"E",1300,[13]],
+    ["20261031",106795,"I",2100,[2,13]],
+    ["20261102",106788,"B",1800,[18]],
+    ["20261102",106788,"K",1800,[2,4,5]],
+    ["20261103",106603,"F",1800,[0,14]],
+    ["20261103",106788,"L",1900,[0,2]],
+    ["20261104",106603,"H",1400,[6,10,16]],
+    ["20261104",106788,"J",2300,[3,10,16]],
+    ["20261105",106806,"D",1600,[9,10,11]],
+    ["20261105",106797,"E",1900,[3,9]],
+    ["20261106",106806,"E",1600,[5,18]],
+    ["20261106",106797,"D",2100,[0,10]],
+    ["20261107",106797,"B",1500,[0,19]],
+    ["20261107",106806,"A",2100,[0]],
+    ["20261109",106611,"H",1500,[9]],
+    ["20261109",106608,"M",1900,[1,3]],
+    ["20261110",106611,"L",1700,[10]],
+    ["20261110",106611,"K",1800,[5],"cf106611lk"],
+    ["20261111",106802,"F",1600,[3,14]],
+    ["20261111",106758,"F",2300,[2,3,11]],
+    ["20261112",106356,"C",1700,[5,10]],
+    ["20261112",106356,"H",1700,[0,2]],
+    ["20261113",106821,"H",1800,[8]],
+    ["20261113",106123,"I",2100,[6,13]],
+    ["20261114",106353,"C",1800,[3,19]],
+    ["20261114",106353,"B",2200,[0,4]],
+    ["20261116",106826,"B",1800,[0,19]],
+    ["20261116",106826,"H",1800,[1,3]],
+    ["20261117",106825,"D",1800,[1,11]],
+    ["20261117",106825,"E",2000,[0,4,20]],
+    ["20261118",106796,"I",1700,[11]],
+    ["20261118",106825,"M",2000,[0,5,11]],
+    ["20261119",106368,"B",1700,[0,11]],
+    ["20261119",106368,"C",1700,[7,11]],
+    ["20261120",106368,"A",1700,[3,10,13,16]],
+    ["20261120",106368,"D",2400,[5]],
+    ["20261121",106069,"E",1400,[3,5,11]],
+    ["20261121",106249,"C",2400,[0,2,7]],
+    ["20261123",104146,"K",1400,[5]],
+    ["20261123",106840,"L",1700,[9]],
+    ["20261124",104146,"E",1800,[1,3]],
+    ["20261124",104146,"M",2100,[5]],
+    ["20261125",106841,"H",1600,[3]],
+    ["20261125",104146,"F",1800,[5]],
+    ["20261126",106841,"G",1600,[0]],
+    ["20261126",106841,"I",1900,[6,14]],
+    ["20261127",105818,"C",1500,[6]],
+    ["20261127",105846,"D",1700,[5,6]],
+    ["20261128",105141,"I",1600,[11]],
+    ["20261128",104922,"B",2300,[7]],
+    ["20261130",106849,"L",1600,[0,10,19]],
+    ["20261130",106849,"B",1700,[7,9]],
+    ["20261201",106849,"F",1300,[7]],
+    ["20261201",106849,"C",1800,[0,6]],
+    ["20261202",106849,"J",1000,[3]],
+    ["20261202",106849,"I",2200,[7,19]],
+    ["20261203",106849,"D",1100,[3]],
+    ["20261203",106849,"A",2100,[3,5]],
+    ["20261204",106416,"A",1400,[17]],
+    ["20261204",106416,"B",1700,[3,5]],
+    ["20261205",106865,"C",1900,[5,10]],
+    ["20261205",106865,"A",2200,[3,5,7]],
+    ["20261207",106874,"C",1200,[13]],
+    ["20261207",106874,"A",1800,[7,19]],
+    ["20261208",106855,"J",1200,[2,3,5]],
+    ["20261208",106855,"I",2100,[9]],
+    ["20261209",106881,"K",1600,[3,11]],
+    ["20261209",106881,"D",2200,[1,2,3]],
+    ["20261210",106881,"A",1800,[0,1]],
+    ["20261210",106881,"F",2100,[9]],
+    ["20261211",106884,"H",1500,[3,5,13]],
+    ["20261211",106881,"H",2200,[7]],
+    ["20261212",106884,"D",1700,[0]],
+    ["20261212",106885,"G",2000,[6]],
+    ["20261214",106897,"G",1600,[3]],
+    ["20261214",106897,"J",2100,[0]],
+    ["20261215",106893,"D",1700,[3,5]],
+    ["20261215",106897,"E",2100,[13]],
+    ["20261216",106825,"G",1600,[1]],
+    ["20261216",105388,"I",2300,[5,9]],
+    ["20261217",106825,"C",1800,[10,13]],
+    ["20261217",106881,"L",2100,[13,18]],
+    ["20261218",106895,"C",1400,[4]],
+    ["20261218",106905,"D",2100,[9,10,16]],
+    ["20261219",106905,"F",1600,[5]],
+    ["20261219",106905,"C",2100,[6]],
+    ["20261221",106895,"A",1200,[5,13]],
+    ["20261221",102500,"A",2000,[7]],
+    ["20261222",106884,"I",1500,[5,11]],
+    ["20261222",106881,"I",2400,[9,11]],
+    ["20261223",105712,"J",1500,[3,5]],
+    ["20261223",105672,"F",1900,[7]],
+    ["20261224",105712,"H",1500,[6]],
+    ["20261224",105712,"K",1900,[8]],
+    ["20261225",105712,"E",1600,[5]],
+    ["20261225",105698,"D",2000,[7,19]]
+  ]
+};
+
+</script>
+<script>
+/* The same helpers run in the browser and in the offline test suite. */
+const Trace = (() => {
+  const topics = {
+    DP:'动态规划', binary_search:'二分', bitmask:'位运算', brain_teaser:'思维',
+    brute_force:'暴力枚举', constructive:'构造', counting:'计数', data_structures:'数据结构',
+    games:'博弈论', geometry:'计算几何', graph:'图论', greedy:'贪心', matrix:'矩阵',
+    number_theory:'数论', probabilities:'概率', random:'随机化', shortest_path:'最短路',
+    sortings:'排序', strings:'字符串', trees:'树', two_pointers:'双指针'
+  };
+  const repository = 'https://github.com/Yawn-Sean/Daily_CF_Problems';
+  const number = id => new Intl.NumberFormat('en-US').format(id);
+  const date = d => d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6);
+  const key = (id, idx) => Number(id)+'/'+idx.toUpperCase();
+  function problem(id, idx) {
+    const gym = Number(id) >= 100000;
+    const url = 'https://codeforces.com/' + (gym ? 'gym/'+id+'/problem/' : 'problemset/problem/'+id+'/') + idx;
+    return {key:key(id,idx), code:(gym?'GYM':'CF')+id+idx, url, gym, tags:[], dates:[]};
+  }
+  function preset(data) {
+    const byKey = new Map();
+    for (const [day,id,idx,rating,tags,solution] of data.rows) {
+      const p = problem(id,idx);
+      const existing = byKey.get(p.key);
+      const folder = [day.slice(0,4),day.slice(4,6),day.slice(4)].join('/');
+      const file = solution || 'cf'+id+idx.toLowerCase();
+      p.rating = rating;
+      p.tags = [...new Set([...(existing?.tags || []), ...tags.map(i=>topics[data.tags[i]] || data.tags[i])])];
+      p.dates = [...(existing?.dates || []),date(day)];
+      p.day = date(day);
+      p.solution = solution===null ? null : repository+'/blob/main/daily_problems/'+folder+'/solution/'+file+'.md';
+      p.entries = {...existing?.entries,[p.day]:{solution:p.solution,rating}};
+      byKey.set(p.key,p);
+    }
+    return [...byKey.values()];
+  }
+  function parseList(str) {
+    const items = new Map(), errors = [];
+    let duplicates = 0;
+    str.split(/\r?\n/).forEach((raw,i) => {
+      const line = raw.trim();
+      if (!line) return;
+      const link = line.match(/https?:\/\/(?:www\.)?codeforces\.com\/(?:problemset\/problem\/(\d+)\/|(?:contest|gym)\/(\d+)\/problem\/)([a-z0-9.]+)(?=$|[?#/)\s])/i);
+      const code = line.match(/^(?:cf|gym)?\s*(\d+)\s*[-/]?\s*([a-z]+\d*)$/i);
+      const id = Number(link ? link[1] || link[2] : code?.[1]);
+      const idx = (link?.[3] || code?.[2] || '').toUpperCase();
+      if (!Number.isSafeInteger(id) || id<=0 || !/^[A-Z0-9]+(?:\.[A-Z0-9]+)*$/.test(idx)) {
+        errors.push(i+1); return;
+      }
+      const p = problem(id,idx);
+      if (items.has(p.key)) duplicates++;
+      items.set(p.key,p);
+    });
+    return {items:[...items.values()],errors,duplicates};
+  }
+  const emptyHistory = () => ({passed:[],attempted:[],pending:[],synced:0});
+  function summarize(submissions) {
+    const passed = new Set(), attempted = new Set(), pending = new Set();
+    for (const s of submissions) {
+      const id = s.problem?.contestId ?? s.contestId, idx = s.problem?.index;
+      if (!Number.isInteger(id) || !idx) continue;
+      const k = key(id,idx);
+      if (s.verdict==='OK') passed.add(k);
+      else if (!s.verdict || ['TESTING','SUBMITTED','SKIPPED','FAILED'].includes(s.verdict)) pending.add(k);
+      else attempted.add(k);
+    }
+    return {passed:[...passed],attempted:[...attempted],pending:[...pending],synced:Date.now()};
+  }
+  function classifier(history, manual) {
+    const ac = new Set(history.passed), tried = new Set(history.attempted), pending = new Set(history.pending);
+    return p => {
+      if (ac.has(p.key)) return 'ac';
+      if (manual.has(p.key)) return 'manual';
+      if (!history.synced || pending.has(p.key)) return 'unknown';
+      if (tried.has(p.key)) return 'tried';
+      // Anonymous user.status may omit Gym submissions.
+      return p.gym ? 'unknown' : 'new';
+    };
+  }
+  function api(handle) {
+    return 'https://codeforces.com/api/user.status?handle='+encodeURIComponent(handle);
+  }
+  function unpack(body, handle) {
+    if (body?.status !== 'OK' || !Array.isArray(body.result)) {
+      throw new Error(String(body?.comment || '无法识别提交记录，请提供 user.status 的完整 JSON。').slice(0,180));
+    }
+    for (const sub of body.result) {
+      const members = sub?.author?.members;
+      if (!sub?.problem?.index || !Array.isArray(members) ||
+          !members.some(m=>m.handle?.toLowerCase()===handle.toLowerCase())) {
+        throw new Error('提交记录与当前用户名不匹配，或文件内容不完整。');
+      }
+    }
+    return body.result;
+  }
+  async function historyFor(handle, request, progress, pageSize=1000) {
+    const all = new Map();
+    for (let from=1;;from+=pageSize) {
+      progress(all.size);
+      const response = await request(api(handle)+'&from='+from+'&count='+pageSize);
+      const batch = unpack(response,handle);
+      const previous = all.size;
+      for (const s of batch) {
+        if (!Number.isSafeInteger(s.id)) throw new Error('提交记录缺少编号。');
+        all.set(s.id,s);
+      }
+      if (batch.length < pageSize) return summarize(all.values());
+      if (all.size===previous) throw new Error('分页没有返回新记录，已保留上次结果。');
+    }
+  }
+  return {repository,number,problem,preset,parseList,emptyHistory,summarize,classifier,api,unpack,historyFor};
+})();
+if (typeof module !== 'undefined') module.exports = Trace;
+
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const paths = {
+  upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',
+  info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.1',
+  chevron:'m6 9 6 6 6-6', external:'M14 4h6v6m0-6L10 14m0-10H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5',
+  github:'M9 22v-3c-4 .8-4-2-6-2m12 5v-4a3.4 3.4 0 0 0-1-2.5c3.5-.4 7-1.7 7-7a5.6 5.6 0 0 0-1.5-4A5 5 0 0 0 19 1s-1.5-.4-4 1.3a14 14 0 0 0-6 0C6.5.6 5 1 5 1a5 5 0 0 0-.5 3.5A5.6 5.6 0 0 0 3 8.5c0 5.3 3.5 6.6 7 7A3.4 3.4 0 0 0 9 18',
+  user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2c0-6 16-6 16 0v2',
+  sync:'M21 4v6h-6M3 20v-6h6M4 9a8 8 0 0 1 14-3l3 4M3 14l3 4a8 8 0 0 0 14-3',
+  search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
+  list:'M9 6h12M9 12h12M9 18h12M2 5l1.5 1.5L6 4m-4 7 1.5 1.5L6 10m-4 7 1.5 1.5L6 16',
+  eye:'M2 12Q12-3 22 12 12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  shuffle:'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3',
+  sort:'M8 20V4M4 8l4-4 4 4m4-4v16m-4-4 4 4 4-4',
+  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14', x:'M6 6l12 12M6 18 18 6',
+  unknown:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9.5 9a2.5 2.5 0 1 1 4 2c-1.5 1-1.5 1.5-1.5 2.5m0 3v.1',
+  ac:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0m-14 0 3 3 5-6',
+  tried:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 7v5l3 2',
+  new:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0'
+};
+const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="'+paths[name]+'"/></svg>';
+document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+const escaped = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const count = Trace.number;
+const labels = {done:'已通过',ac:'已通过',manual:'手动通过',tried:'尝试未过',new:'未尝试',unknown:'待确认'};
+const colors = {done:'#5a4ae6',tried:'#eba750',new:'#94a4bd',unknown:'#e5e9f2'};
+const done = p => ['ac','manual'].includes(p.state);
+const preset = Trace.preset(DAILY_CF);
+const pageSize = 20;
+let page = 1, day = '', sort = 'day', ascending = false, filtered = [], problems = [];
+let calendarDays = new Map(), busy = false, nextRequest = 0;
+const storageKey = 'problem-list-trace:1:';
+function notice(message='',error=false) {
+  $('notice').hidden = !message;
+  $('notice').className = error ? 'error' : '';
+  $('notice').textContent = message;
+}
+function read(key,fallback) {
+  try { return JSON.parse(localStorage.getItem(storageKey+key)) ?? fallback; }
+  catch { notice('本机存储不可用，当前进度只能临时保留。',true); return fallback; }
+}
+function save(key,value) {
+  try { localStorage.setItem(storageKey+key,JSON.stringify(value)); }
+  catch { notice('浏览器存储不可用或空间不足，最新改动暂未保存。',true); }
+}
+const lists = read('lists',[]);
+let active = read('active',0);
+let handle = read('handle','');
+let historyData, manual;
+function profileKey() { return 'profile:'+handle.toLowerCase(); }
+function loadProfile() {
+  const profile = read(profileKey(),{});
+  historyData = profile.history || Trace.emptyHistory();
+  manual = new Set(profile.manual || []);
+  $('handle').value = handle;
+}
+function saveProfile() {
+  save('handle',handle);
+  save(profileKey(),{history:historyData,manual:[...manual]});
+}
+const inputs = ['status','type','rating','tag','month'];
+function select(id,label,values) {
+  const el = $(id);
+  el.replaceChildren(new Option(label,''));
+  for (const v of values) el.add(new Option(v,v));
+}
+function openList(index) {
+  active = lists[index-1] ? index : 0;
+  save('active',active);
+  const list = lists[active-1];
+  problems = list ? list.keys.map(k=>Trace.problem(...k.split('/'))) : preset;
+  $('title').textContent = list?.name || 'Daily CF Problems';
+  $('source').hidden = !!active;
+  $('range').textContent = active ? '自定义题单 · 保存在本机' :
+      preset[0].day.replaceAll('-','.')+' – '+preset.at(-1).day.replaceAll('-','.');
+  $('lists').innerHTML = ['Daily CF Problems',...lists.map(l=>l.name)].map((title,i)=>
+    '<button data-list="'+i+'" class="'+(active===i?'selected':'')+'"><span>'+escaped(title)+'</span>'+count(i?lists[i-1].keys.length:preset.length)+'</button>').join('');
+  document.querySelector('.summary').classList.toggle('custom',!!active);
+  $('calendar').hidden = !!active;
+  for (const id of ['tag','rating','month','showTags']) $(id).hidden = !!active;
+  $('sortDate').disabled = !!active;
+  $('sortRating').disabled = !!active;
+  $('sortDate').parentElement.hidden = !!active;
+  $('sortRating').parentElement.hidden = !!active;
+  document.querySelector('.problems').classList.toggle('custom',!!active);
+  select('rating','全部难度',[...new Set(problems.map(p=>p.rating).filter(Boolean))].sort((a,b)=>a-b));
+  select('tag','全部标签',[...new Set(problems.flatMap(p=>p.tags))].sort((a,b)=>a.localeCompare(b,'zh-CN')));
+  select('month','全部月份',[...new Set(problems.flatMap(p=>p.dates.map(d=>d.slice(0,7))))].sort().reverse());
+  sort='day'; ascending=false;
+  clearFilters();
+  update();
+}
+function update() {
+  const classify = Trace.classifier(historyData,manual);
+  const stats = {done:0,tried:0,new:0,unknown:0};
+  calendarDays.clear();
+  for (const p of problems) {
+    p.state = classify(p);
+    stats[done(p)?'done':p.state]++;
+    for (const date of p.dates) {
+      if (!calendarDays.has(date)) calendarDays.set(date,[]);
+      calendarDays.get(date).push(p);
+    }
+  }
+  const percent = 100*stats.done/problems.length;
+  $('percent').textContent = percent>0 && percent<0.1 ? '<0.1%' : +(percent.toFixed(1))+'%';
+  $('total').textContent = '共 '+count(problems.length)+' 题';
+  let offset=0;
+  $('ring').style.background='conic-gradient('+Object.keys(stats).map(s=>{
+    const start=offset;offset+=stats[s]*100/problems.length;
+    return colors[s]+' '+start+'% '+offset+'%';
+  }).join(',')+')';
+  $('counts').innerHTML=Object.keys(stats).map(s=>'<button data-state="'+s+'"><span><i class="dot" style="--dot:'+colors[s]+'"></i>'+labels[s]+'</span><b>'+count(stats[s])+'</b></button>').join('');
+  $('identity').textContent = (handle || '本地访客')+' · '+(historyData.synced?
+    new Date(historyData.synced).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 更新':'尚未同步');
+  if (!active) drawCalendar();
+  filter();
+}
+function drawCalendar() {
+  const year = Number($('year').value);
+  const synced = !!historyData.synced || manual.size>0;
+  const palette = ['#edf0f6','#dcd9ff','#b7affb','#8b7df4','#5848df'];
+  const start = Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
+  const shift=(new Date(start).getUTCDay()+6)%7;
+  const grid=$('grid');
+  const col = i=>Math.floor((i+shift)/7)+2;
+  grid.style.setProperty('--weeks',col((end-start)/86400000-1)-1);
+  $('calendarTitle').textContent = synced?'每日完成情况':'每日题单';
+  $('calendarNote').textContent = synced?'按出题日统计 · 点击查看':'点击日期查看题目';
+  $('legend').innerHTML=(synced?'未完成':'低难度')+palette.slice(1).map(c=>'<i style="--cell:'+c+'"></i>').join('')+(synced?'全通过':'高难度');
+  let html = ['一','三','五','日'].map((d,i)=>'<span style="grid-area:'+(i*2+2)+' / 1">'+d+'</span>').join('');
+  for (let i=0;start+i*86400000<end;i++) {
+    const date=new Date(start+i*86400000), iso=date.toISOString().slice(0,10);
+    const pos=col(i);
+    if (date.getDate()===1) html+='<span class="month" style="grid-area:1 / '+pos+' / 2 / span 3">'+(date.getMonth()+1)+'月</span>';
+    const arr=calendarDays.get(iso)||[], ac=arr.filter(done).length;
+    const avg=arr.reduce((v,p)=>v+p.entries[iso].rating,0)/arr.length;
+    const shade=!arr.length?0:synced?(ac===0?1:ac===arr.length?4:3):(avg<1650?1:avg<1800?2:avg<1950?3:4);
+    const tooltip=iso+'  ·  '+(synced?'已通过 '+ac+' / '+arr.length:arr.map(p=>p.entries[iso].rating).join(' / ')+' 分');
+    html+='<button class="cell '+(day===iso?'active':'')+'" style="grid-area:'+((i+shift)%7+2)+' / '+pos+';--cell:'+palette[shade]+'" '+(arr.length?'data-day="'+iso+'" aria-label="'+tooltip+'"':'disabled aria-label="无题目"')+'></button>';
+  }
+  grid.innerHTML=html;
+}
+function clearFilters() {
+  $('query').value='';
+  inputs.forEach(id=>$(id).value='');
+  day=''; page=1;
+}
+function filter() {
+  const q=$('query').value.trim().toLowerCase().replace(/\s/g,'');
+  const [state,type,rating,tag,month]=inputs.map(id=>$(id).value);
+  inputs.forEach(id=>$(id).classList.toggle('used',!!$(id).value));
+  filtered=problems.filter(p=>
+    (!day || p.dates.includes(day)) &&
+    (!state || (state==='done'?done(p):state==='todo'?!done(p):p.state===state)) &&
+    (!type || (p.gym?'gym':'cf')===type) &&
+    (!rating || p.entries[day||p.day]?.rating===Number(rating)) &&
+    (!tag || p.tags.includes(tag)) &&
+    (!month || p.dates.some(d=>d.startsWith(month))) &&
+    (!q || [p.code,p.key,...p.tags].some(t=>t.toLowerCase().includes(q)))
+  );
+  if (!active) {
+    for (const p of filtered) p.visibleDate=day || (month && p.dates.find(d=>d.startsWith(month))) || p.day;
+    filtered.sort((a,b)=> (ascending?1:-1)*(sort==='day'?a.visibleDate.localeCompare(b.visibleDate):a.entries[a.visibleDate].rating-b.entries[b.visibleDate].rating)||a.rating-b.rating);
+  }
+  $('selection').hidden=!day;
+  $('clearDay').textContent=day+'  ×';
+  $('grid').querySelector('.active')?.classList.remove('active');
+  if(day) $('grid').querySelector('[data-day="'+day+'"]')?.classList.add('active');
+  $('result').textContent=count(filtered.length);
+  $('random').disabled=!filtered.length;
+  for (const [name,field,label] of [['sortRating','rating','难度'],['sortDate','day','出题日期']]) {
+    $(name).innerHTML=label+' '+(field===sort?(ascending?'↑':'↓'):icon('sort'));
+  }
+  page=1;
+  table();
+}
+function anchor(url,css,label) {
+  return '<a href="'+escaped(url)+'" target="_blank" rel="noopener noreferrer" class="'+css+'">'+label+'</a>';
+}
+function table(){
+  const n=filtered.length, pages=Math.ceil(n/pageSize), offset=(page-1)*pageSize;
+  $('rows').innerHTML=filtered.slice(offset,offset+pageSize).map((p,i)=>{
+    const entry=p.entries?.[p.visibleDate];
+    const tone=p.rating<1200?'#64748b':p.rating<1400?'#148454':p.rating<1600?'#05898d':p.rating<1900?'#315ece':p.rating<2100?'#9647c7':p.rating<2400?'#be6806':'#d64053';
+    const action=p.state==='manual'?'撤销手动通过':p.state==='ac'?'已由 Codeforces 确认':'手动标为已通过';
+    const details=active?'':'<td><span class="badge" style="--tone:'+tone+'">'+entry.rating+'</span></td>'+
+      '<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>'+
+      '<td class="date" title="'+p.dates.join(' / ')+'">'+p.visibleDate+'</td>'+
+      '<td>'+(entry.solution?anchor(entry.solution,'solution',icon('book')+'题解'):'—')+'</td>';
+    return '<tr><td><button class="state '+p.state+'" data-i="'+(offset+i)+'" title="'+action+'" aria-label="'+p.code+' '+labels[p.state]+'，'+action+'">'+icon(done(p)?'ac':p.state)+labels[p.state]+'</button></td><td>'+anchor(p.url,'code',p.code+icon('external'))+'</td>'+details+'</tr>';
+  }).join('');
+  $('empty').hidden=n>0;
+  $('interval').textContent=n?'第 '+count(offset+1)+' – '+count(Math.min(n,offset+pageSize))+' 题，共 '+count(n)+' 题':'共 0 题';
+  let nav='<button aria-label="上一页" data-page="'+(page-1)+'" '+(page===1?'disabled':'')+'>‹</button>';
+  let last=0;
+  for(let j=1;j<=pages;j++){
+    if(j!==1 && j!==pages && Math.abs(j-page)>1)continue;
+    if(last && last+1!==j)nav+='<span>…</span>';
+    nav+='<button data-page="'+j+'" class="'+(page===j?'current':'')+'">'+j+'</button>';
+    last=j;
+  }
+  $('pagination').innerHTML=n?nav+'<button aria-label="下一页" data-page="'+(page+1)+'" '+(page===pages?'disabled':'')+'>›</button>':'';
+}
+
+function dialog(title,html) {
+  $('modalTitle').textContent=title;
+  $('content').innerHTML=html;
+  $('modal').showModal();
+}
+function closeDialog(){ $('modal').close(); }
+function validHandle(value) {
+  return /^[A-Za-z0-9_.-]{1,64}$/.test(value);
+}
+function acceptProfile(name,data) {
+  if(handle.toLowerCase()!==name.toLowerCase()) {
+    handle=name;
+    loadProfile();
+  }
+  historyData=data;
+  notice();
+  saveProfile();
+  clearFilters();
+  update();
+}
+async function request(url) {
+  const delay=Math.max(0,nextRequest-Date.now());
+  if(delay) await new Promise(resolve=>setTimeout(resolve,delay));
+  nextRequest=Date.now()+2200;
+  const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),25000);
+  try {
+    const response=await fetch(url,{signal:controller.signal,credentials:'omit'});
+    if(response.status===429)throw new Error('Codeforces 请求过于频繁，请稍后重试。');
+    return await response.json();
+  } catch(e) {
+    if(e instanceof SyntaxError || e instanceof TypeError || e.name==='AbortError')
+      throw new Error('未能读取 Codeforces。请检查网络，或点击“导入提交记录”使用官方 JSON。');
+    throw e;
+  } finally {clearTimeout(timer);}
+}
+$('account').onsubmit=async e=>{
+  e.preventDefault();
+  const name=$('handle').value.trim();
+  if(busy)return;
+  if(!validHandle(name)){notice('请输入有效的 Codeforces 用户名。',true);return;}
+  busy=true;
+  $('sync').disabled=$('handle').disabled=$('offline').disabled=true;
+  $('sync').classList.add('busy');
+  $('sync').querySelector('span').textContent='同步中';
+  try {
+    const data=await Trace.historyFor(name,request,n=>notice('正在读取 '+name+' 的公开提交，已读取 '+count(n)+' 条…'));
+    acceptProfile(name,data);
+    notice('已更新 '+name+' 的公开提交记录。未公开的 Gym 成绩可点击题目状态手动标记。');
+  } catch(err) {
+    notice('同步失败，仍显示 '+(handle||'本地访客')+' 的记录。'+err.message,true);
+  } finally {
+    busy=false;
+    $('sync').disabled=$('handle').disabled=$('offline').disabled=false;
+    $('sync').classList.remove('busy');
+    $('sync').querySelector('span').textContent='同步进度';
+  }
+};
+$('offline').onclick=()=>{
+  dialog('导入提交记录','<p>填写用户名后，打开官方接口并保存完整 JSON。仅导入自己的完整历史，分段文件会遗漏通过记录。导入将替换该账号的同步结果，保留手动标记。</p>'+
+    '<input class="field" id="localName" placeholder="Codeforces 用户名" aria-label="导入记录的用户名" maxlength="64">'+
+    '<p><a id="api" target="_blank" rel="noopener noreferrer">打开 Codeforces 官方记录 ↗</a></p>'+
+    '<input type="file" id="file" accept=".json,application/json" aria-label="提交记录 JSON 文件"><textarea id="json" placeholder="也可以直接粘贴完整 JSON"></textarea>'+
+    '<p id="jsonError" class="error"></p><button class="primary" id="apply">确认导入</button>');
+  const name=$('localName');
+  name.value=$('handle').value.trim();
+  name.oninput=()=>{if(validHandle(name.value.trim())) $('api').href=Trace.api(name.value.trim());else $('api').removeAttribute('href');};
+  name.oninput();
+  $('api').onclick=()=>{if(!$('api').hasAttribute('href'))name.focus();};
+  $('apply').onclick=async()=>{
+    const user=name.value.trim();
+    const error=$('jsonError');
+    try{
+      if(!validHandle(user))throw new Error('请先填写 Codeforces 用户名。');
+      const file=$('file').files[0];
+      const json=JSON.parse(file?await file.text():$('json').value);
+      const data=Trace.unpack(json,user);
+      if(!error.isConnected)return;
+      if(!data.length)throw new Error('记录为空，已保留原进度。');
+      acceptProfile(user,Trace.summarize(data));
+      closeDialog();
+    }catch(e){error.textContent=e instanceof SyntaxError?'请提供有效的 JSON。':e.message;}
+  };
+};
+$('import').onclick=()=>{
+  dialog('导入 Codeforces 题单','<p>每行一个题号或原题链接，支持普通题库和 Gym。新题单只保存在当前浏览器中。</p>'+
+    '<input id="name" class="field" placeholder="题单名称" maxlength="50" aria-label="题单名称">'+
+    '<textarea id="paste" placeholder="CF4A\nhttps://codeforces.com/contest/687/problem/A\nGYM105712E"></textarea>'+
+    '<p id="preview"></p><button id="create" class="primary" disabled>创建题单</button>');
+  let parsed;
+  $('paste').oninput=$('name').oninput=()=>{
+    parsed=Trace.parseList($('paste').value);
+    $('preview').textContent=parsed.items.length+' 道题 · '+parsed.duplicates+' 行重复'+(parsed.errors.length?' · 请修正第 '+parsed.errors.slice(0,8).join('、')+' 行':'');
+    $('create').disabled=!!parsed.errors.length || !parsed.items.length || !$('name').value.trim();
+  };
+  $('create').onclick=()=>{
+    lists.push({name:$('name').value.trim(),keys:parsed.items.map(p=>p.key)});
+    save('lists',lists);
+    openList(lists.length);
+    closeDialog();
+  };
+  $('name').focus();
+};
+$('info').onclick=()=>{
+  dialog('使用说明','<p>输入 Codeforces 用户名，点击同步进度。本站只向 Codeforces 查询公开提交，账号之间的手动记录相互独立。点击题目状态可标记或撤销手动通过。</p>'+
+  '<p>未同步、正在评测或 Gym 无公开记录的题目显示为待确认。进度按唯一题号计算。日历按题单发布日期展示，颜色在同步前表示平均难度，同步后表示通过比例。</p>'+
+  '<p>预设题单来自 '+anchor(Trace.repository+'/tree/'+DAILY_CF.revision,'','Yawn-Sean / Daily_CF_Problems ↗')+'。难度和标签沿用原仓库，Gym 难度为估计值。点击标题可以切换题单。</p>'+
+  '<p>进度与自定义题单存在本机，清除浏览器数据会丢失。'+(handle?'切回访客可查看未登录时的标记。':'')+'</p>'+
+  (handle?'<button class="outline" id="guest">切回访客</button>':'')+
+  (active?' <button class="outline" id="remove">删除当前自定义题单</button>':''));
+  if($('guest'))$('guest').onclick=()=>{
+    handle='';save('handle','');loadProfile();update();notice();closeDialog();
+  };
+  if($('remove'))$('remove').onclick=()=>{
+    if(!confirm('删除该自定义题单？已通过记录仍会保留。'))return;
+    lists.splice(active-1,1);save('lists',lists);openList(0);closeDialog();
+  };
+};
+$('random').onclick=()=>{
+  const pool=filtered.filter(p=>!done(p));
+  const choices=pool.length?pool:filtered;
+  if(!choices.length)return;
+  const p=choices[Math.floor(Math.random()*choices.length)];
+  dialog('随机一题','<h3>'+p.code+'</h3><p>'+labels[p.state]+(p.rating?' · 难度 '+p.rating:'')+'</p>'+
+    anchor(p.url,'primary','去 Codeforces 做题 '+icon('external')));
+};
+$('close').onclick=closeDialog;
+$('chooser').onclick=()=>{
+  $('lists').hidden=!$('lists').hidden;
+  $('chooser').setAttribute('aria-expanded',!$('lists').hidden);
+};
+function closeMenu() { $('lists').hidden=true;$('chooser').setAttribute('aria-expanded','false'); }
+document.addEventListener('click',e=>{if(!e.target.closest('.headline'))closeMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+$('lists').onclick=e=>{
+  const b=e.target.closest('[data-list]');
+  if(b){openList(+b.dataset.list);closeMenu();}
+};
+$('query').oninput=filter;
+for(const id of inputs) $(id).onchange=()=>{
+  if(id==='month' && $('month').value)day='';
+  filter();
+};
+$('counts').onclick=e=>{
+  const b=e.target.closest('[data-state]');
+  if(b){clearFilters();$('status').value=b.dataset.state;filter();}
+};
+$('showTags').onclick=()=>{
+  const hide=document.querySelector('table').classList.toggle('hideTags');
+  $('showTags').querySelector('span').textContent=hide?'显示标签':'隐藏标签';
+  $('showTags').setAttribute('aria-label',hide?'显示标签':'隐藏标签');
+  $('showTags').setAttribute('aria-pressed',!hide);
+};
+$('showTags').setAttribute('aria-label','隐藏标签');
+$('reset').onclick=$('clearAll').onclick=()=>{clearFilters();filter();};
+$('clearDay').onclick=()=>{day='';filter();};
+$('grid').onclick=e=>{
+  const date=e.target.dataset.day;
+  if(date){const old=day;clearFilters();day=old===date?'':date;filter();}
+};
+function tip(e) {
+  const el=e.target;
+  if(!el.dataset.day)return;
+  const box=el.getBoundingClientRect();
+  $('tip').textContent=el.getAttribute('aria-label');
+  $('tip').style.top=(box.top-7)+'px';
+  $('tip').style.left=Math.max(113,Math.min(innerWidth-113,box.left+box.width/2))+'px';
+  $('tip').hidden=false;
+}
+$('grid').onmouseover=$('grid').onfocusin=tip;
+$('grid').onmouseout=$('grid').onfocusout=()=>{$('tip').hidden=true;};
+$('year').onchange=()=>{day='';drawCalendar();filter();};
+$('pagination').onclick=e=>{
+  const b=e.target.closest('[data-page]');
+  if(!b || b.disabled)return;
+  page=Number(b.dataset.page);table();
+  document.querySelector('.problems').scrollIntoView({block:'start'});
+};
+for(const [id,field] of [['sortDate','day'],['sortRating','rating']]){
+  $(id).onclick=()=>{ascending=sort===field?!ascending:field==='rating';sort=field;filter();};
+}
+$('rows').onclick=e=>{
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.dataset.tag){$('tag').value=b.dataset.tag;filter();return;}
+  const p=filtered[+b.dataset.i];
+  if(!p || p.state==='ac')return;
+  if(manual.has(p.key))manual.delete(p.key);else manual.add(p.key);
+  const previous=page;
+  saveProfile();
+  update();
+  page=Math.min(previous,Math.ceil(filtered.length/pageSize)||1);table();
+};
+loadProfile();
+for(const year of [...new Set(preset.flatMap(p=>p.dates.map(d=>d.slice(0,4))))].sort().reverse()){
+  $('year').add(new Option(year+' 年',year));
+}
+openList(active);
+$('calScroll').scrollLeft=$('calScroll').scrollWidth;
+
+</script>
+</body></html>

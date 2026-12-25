@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>题单追踪 · Codeforces</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="daily.js"></script>
+  <script defer src="core.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header><div class="wrap top">
+    <div class="brand"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#5749e7"/><path d="M9 24V14M16 24V9M23 24v-5" stroke="white" stroke-width="3.6" stroke-linecap="round"/><path d="m21 12 2.5 2.5 4.8-5" fill="none" stroke="#bcf7e0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>题单追踪<span>Codeforces</span></div>
+    <nav><button id="import" class="outline"><i data-icon="upload"></i>导入题单</button><button id="info" class="icon" aria-label="使用说明" title="使用说明"><i data-icon="info"></i></button></nav>
+  </div></header>
+  <main class="wrap">
+    <div class="heading">
+      <div class="headline">
+        <h1><button id="chooser" aria-expanded="false"><span id="title">Daily CF Problems</span><i data-icon="chevron"></i></button></h1>
+        <div id="lists" class="menu" hidden></div>
+        <div class="source"><a id="source" href="https://github.com/Yawn-Sean/Daily_CF_Problems" target="_blank" rel="noopener noreferrer"><i data-icon="github"></i> Yawn-Sean / Daily_CF_Problems <i data-icon="external"></i></a><span id="range"></span></div>
+      </div>
+      <div class="account">
+        <form id="account"><label class="input"><i data-icon="user"></i><input id="handle" aria-label="Codeforces 用户名" placeholder="Codeforces 用户名" maxlength="64" autocomplete="off" spellcheck="false" required></label>
+          <button id="sync" class="primary"><i data-icon="sync"></i><span>同步进度</span></button>
+        </form>
+        <div class="sub"><span id="identity"></span><button id="offline">导入提交记录</button></div>
+      </div>
+    </div>
+    <div role="status" id="notice" hidden></div>
+    <div class="summary">
+      <section class="card overview">
+        <div class="sectionHead"><h2>完成进度</h2><span id="total"></span></div>
+        <div class="metrics">
+          <div id="ring"><div><strong id="percent"></strong><span>完成率</span></div></div>
+          <div id="counts"></div>
+        </div>
+      </section>
+      <section class="card calendar" id="calendar">
+        <div class="sectionHead"><h2 id="calendarTitle">每日题单</h2><select id="year" aria-label="日历年份"></select></div>
+        <div class="scroll" id="calScroll"><div id="grid"></div></div>
+        <div class="key"><span id="calendarNote"></span><div id="legend"></div></div>
+      </section>
+    </div>
+    <section class="card problems">
+      <div class="sectionHead">
+        <div class="line"><i data-icon="list"></i><h2>题目列表</h2><span id="result"></span></div>
+        <div class="line">
+          <button id="showTags" class="lite" aria-pressed="true"><i data-icon="eye"></i><span>隐藏标签</span></button>
+          <button class="outline" id="random"><i data-icon="shuffle"></i>随机一题</button>
+        </div>
+      </div>
+      <div class="filters">
+        <label class="input"><i data-icon="search"></i><input type="search" id="query" placeholder="搜索题号或算法标签" aria-label="搜索题号或算法标签"></label>
+        <select id="status" aria-label="题目状态"><option value="">全部状态</option><option value="done">已通过</option><option value="tried">尝试未过</option><option value="new">未尝试</option><option value="unknown">待确认</option><option value="todo">全部未完成</option></select>
+        <select id="type" aria-label="题库"><option value="">全部题库</option><option value="cf">普通题库</option><option value="gym">Gym</option></select>
+        <select id="rating" aria-label="难度"></select>
+        <select id="tag" aria-label="算法标签"></select>
+        <select id="month" aria-label="出题月份"></select>
+        <button class="lite" id="reset">重置</button>
+      </div>
+      <div id="selection" hidden><button id="clearDay"></button></div>
+      <div class="tableWrap">
+        <table><thead><tr><th>状态</th><th>题目</th><th><button id="sortRating">难度 <i data-icon="sort"></i></button></th><th class="tagCol">算法标签</th><th><button id="sortDate">出题日期 <i data-icon="sort"></i></button></th><th>题解</th></tr></thead>
+        <tbody id="rows"></tbody></table>
+      </div>
+      <div id="empty" hidden>没有匹配的题目 <button id="clearAll">清空筛选</button></div>
+      <div class="pages"><span id="interval"></span><div id="pagination"></div></div>
+    </section>
+    <footer><span>题单追踪 · Codeforces</span><span>仅在本机保存进度</span></footer>
+  </main>
+  <dialog id="modal"><div class="sectionHead"><h2 id="modalTitle"></h2><button class="icon" id="close" aria-label="关闭"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
+  <div id="tip" hidden></div>
+  <noscript>请启用 JavaScript 后打开题单。</noscript>
+</body></html>
