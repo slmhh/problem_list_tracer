@@ -1,0 +1,54 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const source=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+
+// Lightweight document double for exercising data flow. It does not test layout.
+function load(storage=new Map()) {
+  const html=source('index.html');
+  const nodes=new Map();
+  function element() {
+    return {value:'',parentElement:{},dataset:{},classList:{toggle(){},add(){},remove(){}},
+      style:{setProperty(){}},querySelector(){return null;},setAttribute(){},
+      add(option){if(!this.value)this.value=option.value;},replaceChildren(){this.value='';}};
+  }
+  for(const [,id] of html.matchAll(/\bid="([^"]+)"/g))nodes.set(id,element());
+  const get=id=>{assert.ok(nodes.has(id),'Missing element '+id);return nodes.get(id);};
+  const context=vm.createContext({
+    document:{getElementById:get,querySelectorAll(){return [];},querySelector:element,addEventListener(){}},
+    Option:class{constructor(label,value){this.value=value;}},
+    localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}
+  });
+  const run=code=>vm.runInContext(code,context);
+  for(const file of ['daily.js','core.js','app.js'])run(source(file));
+  return {get,run};
+}
+test('page initializes from local files and filters by day and topic',()=>{
+  const {get,run}=load();
+  assert.ok(get('grid').innerHTML.includes('2026-12-25'));
+  assert.equal((get('rows').innerHTML.match(/<tr>/g)||[]).length,20);
+  get('grid').onclick({target:{dataset:{day:'2026-12-25'}}});
+  assert.equal(get('result').textContent,'2');
+  assert.match(get('rows').innerHTML,/GYM105712E/);
+  get('tag').value='构造';get('tag').onchange();
+  assert.equal(get('result').textContent,'1');
+  get('reset').onclick();
+  get('query').value='CF1195D2';get('query').oninput();
+  assert.equal(get('result').textContent,'1');
+  assert.match(get('rows').innerHTML,/cf1195d2\.md/);
+  run("lists.push({name:'<example>',keys:['4/A','105712/E']});openList(1)");
+  assert.match(get('rows').innerHTML,/CF4A/);
+  assert.doesNotMatch(get('lists').innerHTML,/<example>/);
+});
+test('manual marks survive reload and remain isolated per account',()=>{
+  const storage=new Map();
+  const {run}=load(storage);
+  run("manual.add('105712/E'); saveProfile();update()");
+  const reloaded=load(storage);
+  assert.equal(reloaded.run("problems.find(p=>p.key==='105712/E').state"),'manual');
+  reloaded.run("acceptProfile('test',Trace.summarize([]))");
+  assert.equal(reloaded.run("problems.find(p=>p.key==='105712/E').state"),'unknown');
+  assert.equal(reloaded.run("problems.find(p=>p.key==='687/A').state"),'new');
+});
