@@ -90,7 +90,7 @@ const Trace = (() => {
       }
       if (!days.has(date)) days.set(date,[]);
       const p=problem(...k.split('/'));
-      const solve={code:p.code,url:p.url,name:name||p.code,rating};
+      const solve={key:p.key,code:p.code,url:p.url,name:name||p.code,rating};
       seen.set(entry,solve);
       days.get(date).push(solve);
     }

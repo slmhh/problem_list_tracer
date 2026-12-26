@@ -102,7 +102,34 @@ test('rating heatmap shows daily maximum and clickable ACs from the whole accoun
   run("acceptProfile('other',Trace.summarize([]))");
   assert.doesNotMatch(get('grid').innerHTML,/data-solved=/);
 });
-test('rating bands use the highest official rating even on mixed days',()=>{
+test('unrated Gym solves use the latest Daily CF estimate without changing saved submissions',()=>{
+  const storage=new Map(),{get,run}=load(storage);
+  const ac=(day,contestId,index,rating)=>({verdict:'OK',problem:{contestId,index,rating},
+    creationTimeSeconds:Date.UTC(2026,4,day)/1000});
+  const rows=[ac(1,105712,'E'),ac(1,4,'A',800),ac(2,105873,'G'),
+    ac(3,105712,'E',1200),ac(4,1195,'D2'),ac(4,999999,'E'),
+    ac(5,105712,'E'),ac(5,4,'B',1600),ac(6,105712,'E'),ac(6,4,'C',2400)];
+  run("acceptProfile('sample',Trace.summarize("+JSON.stringify(rows)+"))");
+  get('ratingView').onclick();
+  const grid=get('grid').innerHTML;
+  assert.match(grid,/--cell:#a2a5ff" data-solved="2026-05-01"[^>]*最高难度 1600（估）/);
+  assert.match(grid,/data-solved="2026-05-02"[^>]*最高难度 1800（估）/);
+  assert.match(grid,/--cell:#77df82" data-solved="2026-05-03"[^>]*最高难度 1200"/);
+  assert.match(grid,/data-solved="2026-05-04"[^>]*暂无评分/);
+  assert.match(grid,/data-solved="2026-05-05"[^>]*最高难度 1600"/);
+  assert.match(grid,/data-solved="2026-05-06"[^>]*最高难度 2400"/);
+  const target={dataset:{solved:'2026-05-01'},getBoundingClientRect:()=>({left:0,top:180,width:12})};
+  get('grid').onmouseover({target});
+  assert.match(get('tip').innerHTML,/--cell:#a2a5ff".*GYM105712E \(1600 · Daily CF 估分\)/);
+  get('grid').onclick({target:{dataset:{solved:'2026-05-03'}}});
+  assert.match(get('content').innerHTML,/GYM105712E \(1200\)/);
+  assert.doesNotMatch(get('content').innerHTML,/估分/);
+  const reloaded=load(storage);
+  assert.equal(reloaded.run('historyData.solves[0][3]'),null);
+  reloaded.run("lists.push({name:'Custom',keys:['4/A']});openList(1)");
+  assert.match(reloaded.get('grid').innerHTML,/data-solved="2026-05-01"[^>]*最高难度 1600（估）/);
+});
+test('rating bands use the highest available rating even on mixed days',()=>{
   const {run}=load();
   const colors=['#b9bec9','#77df82','#60d5bb','#a2a5ff','#ea83ef','#ffc176','#ff797f'];
   for(const [i,rating] of [800,1200,1400,1600,1900,2100,2400].entries()) {

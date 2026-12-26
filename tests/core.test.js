@@ -95,8 +95,8 @@ test('activity groups distinct ACs per Beijing day, preserving unscored problems
   const days=Trace.acceptedByDay(history.solves);
   assert.deepEqual([...days.keys()],['2025-12-31','2026-01-01']);
   assert.deepEqual(days.get('2026-01-01'),[
-    {code:'CF4A',name:'Watermelon',url:'https://codeforces.com/problemset/problem/4/A',rating:800},
-    {code:'GYM105712E',name:'GYM105712E',url:'https://codeforces.com/gym/105712/problem/E',rating:null}
+    {key:'4/A',code:'CF4A',name:'Watermelon',url:'https://codeforces.com/problemset/problem/4/A',rating:800},
+    {key:'105712/E',code:'GYM105712E',name:'GYM105712E',url:'https://codeforces.com/gym/105712/problem/E',rating:null}
   ]);
   assert.ok(history.passed.includes('687/D'));
 });

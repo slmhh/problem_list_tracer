@@ -2181,7 +2181,7 @@ const Trace = (() => {
       }
       if (!days.has(date)) days.set(date,[]);
       const p=problem(...k.split('/'));
-      const solve={code:p.code,url:p.url,name:name||p.code,rating};
+      const solve={key:p.key,code:p.code,url:p.url,name:name||p.code,rating};
       seen.set(entry,solve);
       days.get(date).push(solve);
     }
@@ -2327,6 +2327,9 @@ const colors = {done:'#5a4ae6',tried:'#eba750',new:'#94a4bd',unknown:'#e5e9f2'};
 const done = p => ['ac','manual'].includes(p.state);
 const progressState = p => done(p) ? 'done' : p.state;
 const preset = Trace.preset(DAILY_CF);
+// Resolve estimates from the latest catalog, keeping saved CF ratings untouched.
+const gymEstimates = new Map(preset.filter(p=>p.gym).map(p=>[p.key,p.rating]));
+const solveRating = p => p.rating ?? gymEstimates.get(p.key);
 const pageSize = 20;
 let page = 1, day = '', sort = 'day', ascending = false, filtered = [], problems = [];
 const calendarDays = new Map();
@@ -2438,8 +2441,10 @@ function ratingLegend() {
 function ratingCell(iso) {
   const solves=solvesByDay.get(iso);
   if (!solves) return {color:'#edf0f6'};
-  const max=solves.reduce((v,p)=>Math.max(v,p.rating||0),0);
-  return {color:max?band(max)[1]:unrated, label:'通过 '+solves.length+' 题 · '+(max?'最高难度 '+max:'暂无评分')};
+  const max=solves.reduce((v,p)=>Math.max(v,solveRating(p)||0),0);
+  const estimated=max && !solves.some(p=>p.rating===max);
+  const difficulty=max?'最高难度 '+max+(estimated?'（估）':''):'暂无评分';
+  return {color:max?band(max)[1]:unrated, label:'通过 '+solves.length+' 题 · '+difficulty};
 }
 const palette = ['#e5e9f1','#dcd9ff','#b7affb','#8b7df4','#5848df'];
 function listCell(iso,synced) {
@@ -2690,7 +2695,7 @@ $('info').onclick=()=>{
   (handle?'<br><button class="link" id="resync">重新全量同步 '+escaped(handle)+'</button>':'')+'</p>'+
   '<p>普通题和 Gym 使用相同规则。同步或导入成功后，没有匹配到提交记录的题目显示为「未尝试」。公开记录可能不完整，已通过的题目可手动补记。尚未同步或评测结果未确定时，未标记通过的题目显示为「待确认」。</p>'+
   '<p>题单进度按唯一题号计算。按出题日查看时，颜色在记录进度前表示平均难度，之后表示通过比例。点击格子筛选当天的题目。</p>'+
-  '<p>「CF 通过难度」按北京时间统计整个账号每天公开通过的题目。同日同题只计一次，手动标记不计入。颜色表示当天最高的官方评分，只有未评分题时显示斜纹。悬停或点击可查看原题链接。</p>'+
+  '<p>「CF 通过难度」按北京时间统计整个账号每天公开通过的题目。同日同题只计一次，手动标记不计入。颜色表示当天最高难度。每题优先使用官方评分，缺少官方评分的 Gym 题采用 Daily CF Problems 最近一次收录时的估分。当天所有题都没有可用评分时显示斜纹。悬停或点击可查看评分和原题链接。</p>'+
   '<p>预设题单来自 '+anchor(Trace.repository+'/tree/'+DAILY_CF.revision,'','Yawn-Sean / Daily_CF_Problems ↗')+'。难度和标签沿用原仓库，Gym 难度为估计值。点击标题可以切换题单。</p>'+
   '<p>进度与自定义题单存在本机，清除浏览器数据会丢失。'+(handle?'切回访客可查看未登录时的标记。':'')+'</p>'+
   (handle?'<button class="outline" id="guest">切回访客</button>':'')+
@@ -2761,8 +2766,10 @@ $('fillCalendar').onclick=()=>{
 };
 function solveLinks(iso) {
   return '<div class="solveList">'+solvesByDay.get(iso).map(p=>{
-    const color=p.rating?band(p.rating)[1]:unrated;
-    return anchor(p.url,'solve','<i style="--cell:'+color+'"></i><span>'+escaped(p.name)+' ('+(p.rating||'暂无评分')+')</span>');
+    const rating=solveRating(p);
+    const color=rating?band(rating)[1]:unrated;
+    const label=p.rating || (rating?rating+' · Daily CF 估分':'暂无评分');
+    return anchor(p.url,'solve','<i style="--cell:'+color+'"></i><span>'+escaped(p.name)+' ('+label+')</span>');
   }).join('')+'</div>';
 }
 $('grid').onclick=e=>{
