@@ -61,3 +61,103 @@ test('failure does not return a partial snapshot or accept the wrong user',async
   await assert.rejects(Trace.historyFor(user,()=>pages.shift(),()=>{},1),/limit exceeded/);
   await assert.rejects(Trace.historyFor(user,()=>first,()=>{},1),/分页/);
 });
+
+// The API uses one-based offsets and returns the highest submission ID first.
+async function sync(rows,previous,requests=[],handle=user) {
+  return Trace.historyFor(handle,url=>{
+    const params=new URL(url).searchParams;
+    const from=Number(params.get('from')), count=Number(params.get('count'));
+    requests.push([from,count]);
+    return {status:'OK',result:rows.slice(from-1,from-1+count)};
+  },()=>{},1000,previous);
+}
+function records(n) {
+  return Array.from({length:n},(_,i)=>submission(n-i,'A'+(n-i),'OK'));
+}
+function checkSummary(actual,rows) {
+  const expected=Trace.summarize(rows);
+  for (const group of ['passed','attempted','pending']) {
+    assert.deepEqual([...actual[group]].sort(),expected[group].sort());
+  }
+}
+test('first sync reads all pages, then a single short request reuses saved history',async()=>{
+  const rows=records(2200), requests=[];
+  const initial=await sync(rows,null,requests);
+  assert.deepEqual(requests,[[1,1000],[1001,1000],[2001,1000]]);
+  assert.equal(initial.checkpoint.added,null);
+  const saved=JSON.parse(JSON.stringify(initial));
+  const unchanged=await sync(rows,saved,requests,'sample');
+  assert.deepEqual(requests.slice(3),[[1,50]]);
+  assert.equal(unchanged.checkpoint.added,0);
+  checkSummary(unchanged,rows);
+  const added=[submission(2300,'E','OK',105712),submission(2260,'Z','WRONG_ANSWER'),...rows];
+  const next=await sync(added,unchanged,requests);
+  assert.deepEqual(requests.slice(4),[[1,50]]);
+  assert.equal(next.checkpoint.added,2);
+  checkSummary(next,added);
+  const more=records(2240);
+  const burst=await sync(more,saved,requests);
+  assert.deepEqual(requests.slice(5),[[1,50],[51,50]]);
+  assert.equal(burst.checkpoint.added,40);
+  checkSummary(burst,more);
+  assert.deepEqual(initial,saved);
+});
+test('incremental pages stop at the old history even with many new submissions and overlap',async()=>{
+  const initial=await sync(records(2500));
+  const rows=records(3600), offsets=[];
+  const result=await Trace.historyFor(user,url=>{
+    const params=new URL(url).searchParams;
+    const from=Number(params.get('from')), count=Number(params.get('count'));
+    offsets.push([from,count]);
+    const index=from===1 ? 0 : from-2;
+    return {status:'OK',result:rows.slice(index,index+count)};
+  },()=>{},1000,initial);
+  assert.deepEqual(offsets,[[1,50],[51,1000],[1051,1000]]);
+  assert.equal(result.checkpoint.added,1100);
+  checkSummary(result,rows);
+});
+test('recheck recent verdicts and older live submissions without losing an earlier AC',async()=>{
+  const rows=records(120);
+  rows[0]=submission(120,'A1','OK');
+  rows[1].verdict='TESTING';
+  rows[2].verdict='WRONG_ANSWER';
+  rows[62].verdict='TESTING';
+  const initial=await sync(rows);
+  rows[0].verdict='WRONG_ANSWER';
+  rows[1].verdict='OK';
+  rows[2].verdict='OK';
+  rows[3].verdict='WRONG_ANSWER';
+  rows[62].verdict='TIME_LIMIT_EXCEEDED';
+  const updated=await sync(rows,initial);
+  assert.equal(updated.checkpoint.added,0);
+  checkSummary(updated,rows);
+  rows.unshift(submission(121,'A119','WRONG_ANSWER'));
+  const requests=[];
+  checkSummary(await sync(rows,updated,requests),rows);
+  assert.deepEqual(requests,[[1,50]]);
+});
+test('old and imported summaries, another account or a lost boundary trigger a full rebuild',async()=>{
+  const initial=await sync(records(1300));
+  const rows=records(1300).filter(s=>s.id!==initial.checkpoint.anchor);
+  for(const base of [Trace.summarize([submission(1,'OLD','OK')]),
+      {...initial,checkpoint:{...initial.checkpoint,handle:'another'}},initial]) {
+    const requests=[];
+    const updated=await sync(rows,base,requests);
+    assert.equal(updated.checkpoint.added,null);
+    assert.equal(requests[0][1],base===initial?50:1000);
+    checkSummary(updated,rows);
+  }
+});
+test('an empty first sync can resume and a failed update never changes its last good checkpoint',async()=>{
+  const empty=await sync([]);
+  const initial=await sync(records(2),empty);
+  assert.equal(initial.checkpoint.added,2);
+  const before=JSON.stringify(initial);
+  const pages=[{status:'OK',result:records(70).slice(0,50)},{status:'FAILED',comment:'limit exceeded'}];
+  await assert.rejects(Trace.historyFor(user,()=>pages.shift(),()=>{},1000,initial),/limit exceeded/);
+  await assert.rejects(sync([],initial),/为空/);
+  assert.equal(JSON.stringify(initial),before);
+  const retry=await sync(records(70),initial);
+  assert.equal(retry.checkpoint.added,68);
+  checkSummary(retry,records(70));
+});

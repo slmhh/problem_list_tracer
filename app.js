@@ -41,14 +41,14 @@ function read(key,fallback) {
   catch { notice('本机存储不可用，当前进度只能临时保留。',true); return fallback; }
 }
 function save(key,value) {
-  try { localStorage.setItem(storageKey+key,JSON.stringify(value)); }
-  catch { notice('浏览器存储不可用或空间不足，最新改动暂未保存。',true); }
+  try { localStorage.setItem(storageKey+key,JSON.stringify(value)); return true; }
+  catch { notice('浏览器存储不可用或空间不足，最新改动暂未保存。',true); return false; }
 }
 const lists = read('lists',[]);
 let active = read('active',0);
 let handle = read('handle','');
 let historyData, manual;
-function profileKey() { return 'profile:'+handle.toLowerCase(); }
+function profileKey(name=handle) { return 'profile:'+name.toLowerCase(); }
 function loadProfile() {
   const profile = read(profileKey(),{});
   historyData = profile.history || Trace.emptyHistory();
@@ -56,8 +56,7 @@ function loadProfile() {
   $('handle').value = handle;
 }
 function saveProfile() {
-  save('handle',handle);
-  save(profileKey(),{history:historyData,manual:[...manual]});
+  return save(profileKey(),{history:historyData,manual:[...manual]}) && save('handle',handle);
 }
 const inputs = ['status','type','rating','tag','month'];
 function select(id,label,values) {
@@ -220,9 +219,10 @@ function acceptProfile(name,data) {
   }
   historyData=data;
   notice();
-  saveProfile();
+  const saved=saveProfile();
   clearFilters();
   update();
+  return saved;
 }
 async function request(url) {
   const delay=Math.max(0,nextRequest-Date.now());
@@ -230,7 +230,7 @@ async function request(url) {
   nextRequest=Date.now()+2200;
   const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),25000);
   try {
-    const response=await fetch(url,{signal:controller.signal,credentials:'omit'});
+    const response=await fetch(url,{signal:controller.signal,credentials:'omit',cache:'no-store'});
     if(response.status===429)throw new Error('Codeforces 请求过于频繁，请稍后重试。');
     return await response.json();
   } catch(e) {
@@ -239,27 +239,37 @@ async function request(url) {
     throw e;
   } finally {clearTimeout(timer);}
 }
-$('account').onsubmit=async e=>{
-  e.preventDefault();
-  const name=$('handle').value.trim();
+async function syncProfile(name,forceFull=false) {
   if(busy)return;
   if(!validHandle(name)){notice('请输入有效的 Codeforces 用户名。',true);return;}
   busy=true;
-  $('sync').disabled=$('handle').disabled=$('offline').disabled=true;
+  $('sync').disabled=$('handle').disabled=$('offline').disabled=$('info').disabled=true;
   $('sync').classList.add('busy');
   $('sync').querySelector('span').textContent='同步中';
   try {
-    const data=await Trace.historyFor(name,request,n=>notice('正在读取 '+name+' 的公开提交，已读取 '+count(n)+' 条…'));
-    acceptProfile(name,data);
-    notice('已更新 '+name+' 的公开提交记录。若有未公开的通过记录，可点击题目状态手动标记。');
+    const previous=forceFull ? null : name.toLowerCase()===handle.toLowerCase()
+      ? historyData : read(profileKey(name),{})?.history;
+    const data=await Trace.historyFor(name,request,(n,incremental)=>{
+      const mode=incremental?'增量同步':'全量同步';
+      notice('正在'+mode+' '+name+' 的公开提交，已读取 '+count(n)+' 条…');
+    },1000,previous);
+    if (acceptProfile(name,data)) {
+      const added=data.checkpoint.added;
+      const result=added===null?'全量同步完成':('增量同步完成，新增 '+count(added)+' 条提交');
+      notice(name+' '+result+'。若有未公开的通过记录，可点击题目状态手动标记。');
+    }
   } catch(err) {
     notice('同步失败，仍显示 '+(handle||'本地访客')+' 的记录。'+err.message,true);
   } finally {
     busy=false;
-    $('sync').disabled=$('handle').disabled=$('offline').disabled=false;
+    $('sync').disabled=$('handle').disabled=$('offline').disabled=$('info').disabled=false;
     $('sync').classList.remove('busy');
     $('sync').querySelector('span').textContent='同步进度';
   }
+}
+$('account').onsubmit=e=>{
+  e.preventDefault();
+  return syncProfile($('handle').value.trim());
 };
 $('offline').onclick=()=>{
   dialog('导入提交记录','<p>填写用户名后，打开官方接口并保存完整 JSON。仅导入自己的完整历史，分段文件会遗漏通过记录。导入将替换该账号的同步结果，保留手动标记。</p>'+
@@ -308,12 +318,18 @@ $('import').onclick=()=>{
 };
 $('info').onclick=()=>{
   dialog('使用说明','<p>输入 Codeforces 用户名，点击同步进度。本站只向 Codeforces 查询公开提交，账号之间的手动记录相互独立。点击题目状态可标记或撤销手动通过。</p>'+
+  '<p>每个账号首次全量同步，之后只获取新增提交并复查近期评测。若较早的提交被重测或公开范围变化，可重新全量同步，手动标记会保留。'+
+  (handle?'<br><button class="link" id="resync">重新全量同步 '+escaped(handle)+'</button>':'')+'</p>'+
   '<p>普通题和 Gym 使用相同规则。同步或导入成功后，没有匹配到提交记录的题目显示为「未尝试」。公开记录可能不完整，已通过的题目可手动补记。尚未同步或评测结果未确定时，未标记通过的题目显示为「待确认」。</p>'+
   '<p>进度按唯一题号计算。日历按题单发布日期展示，颜色在同步前表示平均难度，同步后表示通过比例。</p>'+
   '<p>预设题单来自 '+anchor(Trace.repository+'/tree/'+DAILY_CF.revision,'','Yawn-Sean / Daily_CF_Problems ↗')+'。难度和标签沿用原仓库，Gym 难度为估计值。点击标题可以切换题单。</p>'+
   '<p>进度与自定义题单存在本机，清除浏览器数据会丢失。'+(handle?'切回访客可查看未登录时的标记。':'')+'</p>'+
   (handle?'<button class="outline" id="guest">切回访客</button>':'')+
   (active?' <button class="outline" id="remove">删除当前自定义题单</button>':''));
+  if($('resync'))$('resync').onclick=()=>{
+    closeDialog();$('handle').value=handle;
+    return syncProfile(handle,true);
+  };
   if($('guest'))$('guest').onclick=()=>{
     handle='';save('handle','');loadProfile();update();notice();closeDialog();
   };

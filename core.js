@@ -53,8 +53,8 @@ const Trace = (() => {
     return {items:[...items.values()],errors,duplicates};
   }
   const emptyHistory = () => ({passed:[],attempted:[],pending:[],synced:0});
-  function summarize(submissions) {
-    const passed = new Set(), attempted = new Set(), pending = new Set();
+  function summarize(submissions, base=emptyHistory()) {
+    const passed = new Set(base.passed), attempted = new Set(base.attempted), pending = new Set(base.pending);
     for (const s of submissions) {
       const id = s.problem?.contestId ?? s.contestId, idx = s.problem?.index;
       if (!Number.isInteger(id) || !idx) continue;
@@ -91,19 +91,77 @@ const Trace = (() => {
     }
     return body.result;
   }
-  async function historyFor(handle, request, progress, pageSize=1000) {
-    const all = new Map();
-    for (let from=1;;from+=pageSize) {
-      progress(all.size);
-      const response = await request(api(handle)+'&from='+from+'&count='+pageSize);
-      const batch = unpack(response,handle);
-      const previous = all.size;
-      for (const s of batch) {
-        if (!Number.isSafeInteger(s.id)) throw new Error('提交记录缺少编号。');
-        all.set(s.id,s);
+  const groups = ['passed','attempted','pending'];
+  function canResume(history, handle) {
+    const cp = history?.checkpoint;
+    return !!history?.synced && cp?.handle===handle.toLowerCase() &&
+      Number.isSafeInteger(cp.newest) && Number.isSafeInteger(cp.anchor) &&
+      cp.newest>=cp.anchor && (cp.anchor>0 || cp.newest===0) &&
+      groups.every(g=>Array.isArray(history[g]) && Array.isArray(cp.recentOnly?.[g]));
+  }
+  function snapshot(handle, rows, previous) {
+    // Replay the recent window on every sync. A live verdict must stay in it
+    // even if newer submissions push it beyond the usual window.
+    let size = Math.min(20,rows.length);
+    for (let i=size;i<rows.length;i++) {
+      const verdict = rows[i].verdict;
+      if (!verdict || verdict==='TESTING' || verdict==='SUBMITTED') size=i+1;
+    }
+    const base = emptyHistory();
+    if (previous) {
+      for (const g of groups) {
+        const replay = new Set(previous.checkpoint.recentOnly[g]);
+        base[g] = previous[g].filter(k=>!replay.has(k));
       }
-      if (batch.length < pageSize) return summarize(all.values());
-      if (all.size===previous) throw new Error('分页没有返回新记录，已保留上次结果。');
+    }
+    const history = summarize(rows.slice(size),base);
+    const recent = summarize(rows.slice(0,size));
+    const recentOnly = {};
+    for (const g of groups) {
+      // Keep older evidence for the same problem if a recent verdict changes.
+      const older = new Set(history[g]);
+      recentOnly[g] = recent[g].filter(k=>!older.has(k));
+      history[g] = recentOnly[g].concat(history[g]);
+    }
+    history.checkpoint = {
+      handle:handle.toLowerCase(), newest:rows[0]?.id ?? 0, anchor:rows[size-1]?.id ?? 0,
+      recentOnly, added:previous ? rows.filter(s=>s.id>previous.checkpoint.newest).length : null
+    };
+    return history;
+  }
+  async function historyFor(handle, request, progress, pageSize=1000, previous=null) {
+    if (!canResume(previous,handle)) previous=null;
+    const cp = previous?.checkpoint;
+    const probeSize = Math.min(50,pageSize);
+    const all = new Map();
+    let from=1, lastId=Infinity;
+    for (;;) {
+      // If the first page just missed the end of the review window, another
+      // small request usually suffices. Use full pages for a large backlog.
+      const smallPage = previous && (from===1 || (from===probeSize+1 && all.has(cp.newest)));
+      const limit = smallPage ? probeSize : pageSize;
+      progress(all.size,!!previous);
+      const response = await request(api(handle)+'&from='+from+'&count='+limit);
+      const batch = unpack(response,handle);
+      const before = all.size;
+      for (const s of batch) {
+        if (!Number.isSafeInteger(s.id) || s.id<=0) throw new Error('提交记录缺少编号。');
+        if (all.has(s.id)) continue;
+        if (s.id>=lastId) throw new Error('提交记录顺序异常，请稍后重试。');
+        lastId=s.id;
+        all.set(s.id,s);
+        if (previous && s.id===cp.anchor && all.has(cp.newest)) {
+          return snapshot(handle,[...all.values()],previous);
+        }
+      }
+      // A missing checkpoint (e.g. a removed submission) requires a full rebuild.
+      if (previous && cp.anchor && lastId<=cp.anchor) previous=null;
+      if (batch.length && all.size===before) throw new Error('分页没有返回新记录，已保留上次结果。');
+      if (batch.length < limit) {
+        if (!all.size && cp?.newest) throw new Error('返回的提交记录为空，已保留原进度。');
+        return snapshot(handle,[...all.values()],cp?.newest===0 ? previous : null);
+      }
+      from+=limit;
     }
   }
   return {repository,number,problem,preset,parseList,emptyHistory,summarize,classifier,api,unpack,historyFor};

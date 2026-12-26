@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const source=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
 
 // Lightweight document double for exercising data flow. It does not test layout.
-function load(storage=new Map()) {
+function load(storage=new Map(),request) {
   const html=source('index.html');
   const nodes=new Map();
   function element() {
@@ -23,6 +23,10 @@ function load(storage=new Map()) {
   });
   const run=code=>vm.runInContext(code,context);
   for(const file of ['daily.js','core.js','app.js'])run(source(file));
+  if (request) {
+    get('sync').querySelector=()=>get('sync');
+    context.request=request;
+  }
   return {get,run};
 }
 test('page initializes from local files and filters by day and topic',()=>{
@@ -75,4 +79,39 @@ test('Gym filters use the saved sync result even when the submission history is 
   assert.match(get('rows').innerHTML,/GYM105712E 未尝试/);
   get('status').value='unknown';get('status').onchange();
   assert.equal(get('result').textContent,'0');
+});
+test('sync resumes per account across reloads and keeps manual marks on failure and full refresh',async()=>{
+  const storage=new Map(), calls=[];
+  let fail=false;
+  const request=url=>{
+    const params=new URL(url).searchParams;
+    const handle=params.get('handle');
+    calls.push([handle,Number(params.get('count'))]);
+    if(fail)throw new Error('offline');
+    const index=handle.toLowerCase()==='alice'?'A':'B';
+    return {status:'OK',result:[{id:1,problem:{contestId:687,index},author:{members:[{handle}]},verdict:'OK'}]};
+  };
+  let page=load(storage,request);
+  const syncAs=async name=>{
+    page.get('handle').value=name;
+    await page.get('account').onsubmit({preventDefault(){}});
+    return page.get('notice').textContent;
+  };
+  assert.match(await syncAs('Alice'),/全量同步完成/);
+  page.run("manual.add('105712/E');saveProfile()");
+  page=load(storage,request);
+  assert.match(await syncAs('alice'),/增量同步完成，新增 0 条/);
+  assert.match(await syncAs('Bob'),/全量同步完成/);
+  assert.equal(page.run("historyData.passed.join()"),'687/B');
+  assert.equal(page.run('manual.size'),0);
+  fail=true;
+  assert.match(await syncAs('Alice'),/同步失败，仍显示 Bob/);
+  assert.equal(page.run('handle'),'Bob');
+  fail=false;
+  assert.match(await syncAs('Alice'),/增量同步完成/);
+  assert.equal(page.run("historyData.passed.join()"),'687/A');
+  await page.run('syncProfile(handle,true)');
+  assert.match(page.get('notice').textContent,/全量同步完成/);
+  assert.equal(page.run("manual.has('105712/E')"),true);
+  assert.deepEqual(calls,[['Alice',1000],['alice',50],['Bob',1000],['Alice',50],['Alice',50],['Alice',1000]]);
 });
