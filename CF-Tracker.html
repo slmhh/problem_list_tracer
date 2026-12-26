@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>题单追踪 · Codeforces</title>
   <style>
-:root{--paper:#fff;--bg:#f6f7fb;--ink:#182034;--muted:#707b90;--line:#e6e9f1;--accent:#594be5;--soft:#efedff;--green:#119970;--orange:#d68220;font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;font-variant-numeric:tabular-nums}
+:root{--paper:#fff;--bg:#f6f7fb;--ink:#182034;--muted:#707b90;--line:#e6e9f1;--accent:#594be5;--soft:#efedff;font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);font-size:14px;font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
 [hidden]{display:none!important}
@@ -111,14 +111,14 @@ th:nth-child(3){width:14%}
 th:nth-child(5){width:18%}
 th:last-child{width:10%;text-align:center;padding-inline:10px}
 td:last-child{text-align:center;padding-inline:10px}
-tbody tr:hover{background:#fafaff}
+tbody tr[data-state="done"]{background:#e1f7e9;--row-hover:#cef0db;--status-text:#11633c}
+tbody tr[data-state="tried"]{background:#ffe8e8;--row-hover:#ffd9d9;--status-text:#a51e31}
+tbody tr:hover{background:var(--row-hover,#fafaff)}
 td a{display:inline-flex;align-items:center;gap:7px}
 .code{font-weight:600}
 .code .ico{width:14px;color:#9ba5b8}
-.state{font-size:13px;color:#7e889d;gap:7px}
+.state{font-size:13px;color:var(--status-text,#7e889d);gap:7px}
 .state .ico{width:16px}
-.state.ac,.state.manual{color:var(--green)}
-.state.tried{color:var(--orange)}
 .badge{padding:4px 9px;font-size:13px;font-weight:600;border-radius:6px;color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,white)}
 .tag{color:#59657a;font-size:12px;border-radius:5px;padding:4px 8px;background:#f1f3f8;margin:2px 5px 2px 0}
 .tagCol{white-space:normal}
@@ -2205,6 +2205,7 @@ const count = Trace.number;
 const labels = {done:'已通过',ac:'已通过',manual:'手动通过',tried:'尝试未过',new:'未尝试',unknown:'待确认'};
 const colors = {done:'#5a4ae6',tried:'#eba750',new:'#94a4bd',unknown:'#e5e9f2'};
 const done = p => ['ac','manual'].includes(p.state);
+const progressState = p => done(p) ? 'done' : p.state;
 const preset = Trace.preset(DAILY_CF);
 const pageSize = 20;
 let page = 1, day = '', sort = 'day', ascending = false, filtered = [], problems = [];
@@ -2276,7 +2277,7 @@ function update() {
   calendarDays.clear();
   for (const p of problems) {
     p.state = classify(p);
-    stats[done(p)?'done':p.state]++;
+    stats[progressState(p)]++;
     for (const date of p.dates) {
       if (!calendarDays.has(date)) calendarDays.set(date,[]);
       calendarDays.get(date).push(p);
@@ -2368,7 +2369,7 @@ function table(){
       '<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>'+
       '<td class="date" title="'+p.dates.join(' / ')+'">'+p.visibleDate+'</td>'+
       '<td>'+(entry.solution?anchor(entry.solution,'solution',icon('book')+'题解'):'—')+'</td>';
-    return '<tr><td><button class="state '+p.state+'" data-i="'+(offset+i)+'" title="'+action+'" aria-label="'+p.code+' '+labels[p.state]+'，'+action+'">'+icon(done(p)?'ac':p.state)+labels[p.state]+'</button></td><td>'+anchor(p.url,'code',p.code+icon('external'))+'</td>'+details+'</tr>';
+    return '<tr data-state="'+progressState(p)+'"><td><button class="state" data-i="'+(offset+i)+'" title="'+action+'" aria-label="'+p.code+' '+labels[p.state]+'，'+action+'">'+icon(done(p)?'ac':p.state)+labels[p.state]+'</button></td><td>'+anchor(p.url,'code',p.code+icon('external'))+'</td>'+details+'</tr>';
   }).join('');
   $('empty').hidden=n>0;
   $('interval').textContent=n?'第 '+count(offset+1)+' – '+count(Math.min(n,offset+pageSize))+' 题，共 '+count(n)+' 题':'共 0 题';

@@ -25,6 +25,7 @@ const count = Trace.number;
 const labels = {done:'已通过',ac:'已通过',manual:'手动通过',tried:'尝试未过',new:'未尝试',unknown:'待确认'};
 const colors = {done:'#5a4ae6',tried:'#eba750',new:'#94a4bd',unknown:'#e5e9f2'};
 const done = p => ['ac','manual'].includes(p.state);
+const progressState = p => done(p) ? 'done' : p.state;
 const preset = Trace.preset(DAILY_CF);
 const pageSize = 20;
 let page = 1, day = '', sort = 'day', ascending = false, filtered = [], problems = [];
@@ -96,7 +97,7 @@ function update() {
   calendarDays.clear();
   for (const p of problems) {
     p.state = classify(p);
-    stats[done(p)?'done':p.state]++;
+    stats[progressState(p)]++;
     for (const date of p.dates) {
       if (!calendarDays.has(date)) calendarDays.set(date,[]);
       calendarDays.get(date).push(p);
@@ -188,7 +189,7 @@ function table(){
       '<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>'+
       '<td class="date" title="'+p.dates.join(' / ')+'">'+p.visibleDate+'</td>'+
       '<td>'+(entry.solution?anchor(entry.solution,'solution',icon('book')+'题解'):'—')+'</td>';
-    return '<tr><td><button class="state '+p.state+'" data-i="'+(offset+i)+'" title="'+action+'" aria-label="'+p.code+' '+labels[p.state]+'，'+action+'">'+icon(done(p)?'ac':p.state)+labels[p.state]+'</button></td><td>'+anchor(p.url,'code',p.code+icon('external'))+'</td>'+details+'</tr>';
+    return '<tr data-state="'+progressState(p)+'"><td><button class="state" data-i="'+(offset+i)+'" title="'+action+'" aria-label="'+p.code+' '+labels[p.state]+'，'+action+'">'+icon(done(p)?'ac':p.state)+labels[p.state]+'</button></td><td>'+anchor(p.url,'code',p.code+icon('external'))+'</td>'+details+'</tr>';
   }).join('');
   $('empty').hidden=n>0;
   $('interval').textContent=n?'第 '+count(offset+1)+' – '+count(Math.min(n,offset+pageSize))+' 题，共 '+count(n)+' 题':'共 0 题';
