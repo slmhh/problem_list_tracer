@@ -9,6 +9,7 @@ const paths = {
   sync:'M21 4v6h-6M3 20v-6h6M4 9a8 8 0 0 1 14-3l3 4M3 14l3 4a8 8 0 0 0 14-3',
   search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
   list:'M9 6h12M9 12h12M9 18h12M2 5l1.5 1.5L6 4m-4 7 1.5 1.5L6 10m-4 7 1.5 1.5L6 16',
+  tiles:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   eye:'M2 12Q12-3 22 12 12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   shuffle:'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3',
   sort:'M8 20V4M4 8l4-4 4 4m4-4v16m-4-4 4 4 4-4',
@@ -30,8 +31,7 @@ const preset = Trace.preset(DAILY_CF);
 // Resolve estimates from the latest catalog, keeping saved CF ratings untouched.
 const gymEstimates = new Map(preset.filter(p=>p.gym).map(p=>[p.key,p.rating]));
 const solveRating = p => p.rating ?? gymEstimates.get(p.key);
-const pageSize = 20;
-let page = 1, day = '', sort = 'day', ascending = false, filtered = [], problems = [];
+let day = '', sort = 'day', ascending = false, filtered = [], problems = [];
 const calendarDays = new Map();
 let solvesByDay = new Map(), busy = false, nextRequest = 0;
 const storageKey = 'problem-list-trace:1:';
@@ -49,6 +49,10 @@ function save(key,value) {
   catch { notice('浏览器存储不可用或空间不足，最新改动暂未保存。',true); return false; }
 }
 const lists = read('lists',[]);
+let compact = read('compact',false);
+const pageSize = () => compact ? 100 : 20;
+// Track a problem index so switching page sizes keeps the same problem in view.
+let pageAnchor = 0;
 let calendarMode = read('calendarMode','list');
 const calendarYears = {};
 let active = read('active',0);
@@ -85,7 +89,7 @@ function openList(index) {
     '<button data-list="'+i+'" class="'+(active===i?'selected':'')+'"><span>'+escaped(title)+'</span>'+count(i?lists[i-1].keys.length:preset.length)+'</button>').join('');
   $('calendarModes').hidden = !!active;
   $('customTitle').hidden = !active;
-  for (const id of ['tag','rating','month','showTags']) $(id).hidden = !!active;
+  for (const id of ['tag','rating','month']) $(id).hidden = !!active;
   $('sortDate').disabled = !!active;
   $('sortRating').disabled = !!active;
   $('sortDate').parentElement.hidden = !!active;
@@ -216,7 +220,7 @@ function drawCalendar() {
 function clearFilters() {
   $('query').value='';
   inputs.forEach(id=>$(id).value='');
-  day=''; page=1;
+  day='';
 }
 function filter() {
   const q=$('query').value.trim().toLowerCase().replace(/\s/g,'');
@@ -244,26 +248,43 @@ function filter() {
   for (const [name,field,label] of [['sortRating','rating','难度'],['sortDate','day','出题日期']]) {
     $(name).innerHTML=label+' '+(field===sort?(ascending?'↑':'↓'):icon('sort'));
   }
-  page=1;
+  pageAnchor=0;
   table();
 }
 function anchor(url,css,label) {
   return '<a href="'+escaped(url)+'" target="_blank" rel="noopener noreferrer" class="'+css+'">'+label+'</a>';
 }
+function problemMarkup(p,index) {
+  const entry=p.entries?.[p.visibleDate];
+  const code=anchor(p.url,'code',p.code+(compact?'':icon('external')));
+  const badge=entry?'<span class="badge" style="--tone:'+band(entry.rating)[2]+'">'+entry.rating+'</span>':'';
+  const solution=entry?.solution?anchor(entry.solution,'solution',(compact?'':icon('book'))+'题解'):'<span class="noSolution" title="暂无题解">—</span>';
+  const state=progressState(p), label=labels[p.state];
+  if (compact) {
+    return '<li data-state="'+state+'" title="'+label+'" aria-label="'+p.code+' '+label+'">'+
+      code+(entry?badge+solution:'')+'</li>';
+  }
+  const action=p.state==='manual'?'撤销手动通过':p.state==='ac'?'已由 Codeforces 确认':'手动标为已通过';
+  const details=active?'':'<td>'+badge+'</td>'+
+    '<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>'+
+    '<td class="date" title="'+p.dates.join(' / ')+'">'+p.visibleDate+'</td><td>'+solution+'</td>';
+  return '<tr data-state="'+state+'"><td><button class="state" data-i="'+index+'" title="'+action+'" aria-label="'+p.code+' '+label+'，'+action+'">'+icon(done(p)?'ac':p.state)+label+'</button></td><td>'+code+'</td>'+details+'</tr>';
+}
 function table(){
-  const n=filtered.length, pages=Math.ceil(n/pageSize), offset=(page-1)*pageSize;
-  $('rows').innerHTML=filtered.slice(offset,offset+pageSize).map((p,i)=>{
-    const entry=p.entries?.[p.visibleDate];
-    const tone=entry && band(entry.rating)[2];
-    const action=p.state==='manual'?'撤销手动通过':p.state==='ac'?'已由 Codeforces 确认':'手动标为已通过';
-    const details=active?'':'<td><span class="badge" style="--tone:'+tone+'">'+entry.rating+'</span></td>'+
-      '<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>'+
-      '<td class="date" title="'+p.dates.join(' / ')+'">'+p.visibleDate+'</td>'+
-      '<td>'+(entry.solution?anchor(entry.solution,'solution',icon('book')+'题解'):'—')+'</td>';
-    return '<tr data-state="'+progressState(p)+'"><td><button class="state" data-i="'+(offset+i)+'" title="'+action+'" aria-label="'+p.code+' '+labels[p.state]+'，'+action+'">'+icon(done(p)?'ac':p.state)+labels[p.state]+'</button></td><td>'+anchor(p.url,'code',p.code+icon('external'))+'</td>'+details+'</tr>';
-  }).join('');
+  const size=pageSize(), n=filtered.length, pages=Math.ceil(n/size);
+  const page=Math.floor(pageAnchor/size)+1, offset=(page-1)*size;
+  $('compactMode').setAttribute('aria-pressed',compact);
+  $('compactMode').title=compact?'切回详细列表':'每页显示 100 题';
+  $('showTags').hidden=!!active || compact;
+  $('compactSort').hidden=!!active || !compact;
+  $('compactSort').value=sort+(ascending?'-asc':'-desc');
+  $('detailList').hidden=compact;
+  $('compactList').hidden=!compact || !n;
+  const html=filtered.slice(offset,offset+size).map((p,i)=>problemMarkup(p,offset+i)).join('');
+  $('rows').innerHTML=compact?'':html;
+  $('compactList').innerHTML=compact?html:'';
   $('empty').hidden=n>0;
-  $('interval').textContent=n?'第 '+count(offset+1)+' – '+count(Math.min(n,offset+pageSize))+' 题，共 '+count(n)+' 题':'共 0 题';
+  $('interval').textContent=n?'第 '+count(offset+1)+' – '+count(Math.min(n,offset+size))+' 题，共 '+count(n)+' 题':'共 0 题';
   let nav='<button aria-label="上一页" data-page="'+(page-1)+'" '+(page===1?'disabled':'')+'>‹</button>';
   let last=0;
   for(let j=1;j<=pages;j++){
@@ -391,6 +412,7 @@ $('import').onclick=()=>{
 };
 $('info').onclick=()=>{
   dialog('使用说明','<p>输入 Codeforces 用户名，点击同步进度。本站只向 Codeforces 查询公开提交，账号之间的手动记录相互独立。点击题目状态可标记或撤销手动通过。</p>'+
+  '<p>「缩略模式」每页展示 100 题。浅绿表示已通过，浅红表示尝试未过，白色表示未尝试或待确认。悬停可查看状态。再次点击「缩略模式」返回详细列表，可手动标记通过。</p>'+
   '<p>每个账号首次全量同步，之后只获取新增提交并复查近期评测。若较早的提交被重测或公开范围变化，可重新全量同步，手动标记会保留。'+
   (handle?'<br><button class="link" id="resync">重新全量同步 '+escaped(handle)+'</button>':'')+'</p>'+
   '<p>普通题和 Gym 使用相同规则。同步或导入成功后，没有匹配到提交记录的题目显示为「未尝试」。公开记录可能不完整，已通过的题目可手动补记。尚未同步或评测结果未确定时，未标记通过的题目显示为「待确认」。</p>'+
@@ -448,6 +470,17 @@ $('showTags').onclick=()=>{
   $('showTags').setAttribute('aria-pressed',!hide);
 };
 $('showTags').setAttribute('aria-label','隐藏标签');
+$('compactMode').onclick=()=>{
+  compact=!compact;
+  save('compact',compact);
+  table();
+};
+$('compactSort').onchange=()=>{
+  const [field,direction]=$('compactSort').value.split('-');
+  sort=field;
+  ascending=direction==='asc';
+  filter();
+};
 $('reset').onclick=$('clearAll').onclick=()=>{clearFilters();filter();};
 $('clearDay').onclick=()=>{day='';filter();};
 function changeMode(mode) {
@@ -519,7 +552,7 @@ $('year').onchange=()=>{
 $('pagination').onclick=e=>{
   const b=e.target.closest('[data-page]');
   if(!b || b.disabled)return;
-  page=Number(b.dataset.page);table();
+  pageAnchor=(Number(b.dataset.page)-1)*pageSize();table();
   document.querySelector('.problems').scrollIntoView({block:'start'});
 };
 for(const [id,field] of [['sortDate','day'],['sortRating','rating']]){
@@ -532,10 +565,10 @@ $('rows').onclick=e=>{
   const p=filtered[+b.dataset.i];
   if(!p || p.state==='ac')return;
   if(manual.has(p.key))manual.delete(p.key);else manual.add(p.key);
-  const previous=page;
+  const previous=pageAnchor;
   saveProfile();
   update();
-  page=Math.min(previous,Math.ceil(filtered.length/pageSize)||1);table();
+  pageAnchor=Math.min(previous,Math.max(0,filtered.length-1));table();
 };
 loadProfile();
 openList(active);

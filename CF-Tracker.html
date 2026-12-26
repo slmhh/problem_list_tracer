@@ -105,11 +105,13 @@ button.cell:hover,.cell.active,.cell:focus-visible{outline:2px solid var(--accen
 #tip .solve:hover{color:white}
 #content .solve{padding:9px 0}
 .problems{margin-top:22px;overflow:hidden}
-.problems .sectionHead{padding:20px 24px 16px}
+.problems .sectionHead{padding:20px 24px 16px;flex-wrap:wrap}
 .problems .line:first-child{gap:9px}
+.problems .line:last-child{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 .line>.ico{color:var(--accent);height:21px;width:21px}
 #result{background:var(--soft);color:var(--accent);font-size:12px;border-radius:15px;padding:3px 9px;font-weight:600}
-#random{height:35px;font-size:13px}
+#random,#compactMode,#compactSort{height:35px;font-size:13px}
+#compactMode[aria-pressed=true]{background:var(--soft);color:var(--accent);border-color:#c9c3ff}
 .filters{padding:0 24px 18px;display:flex;align-items:center;gap:10px}
 .filters select{flex:1;max-width:145px;font-size:13px}
 .filters .input{flex:2;min-width:170px;font-size:13px}
@@ -128,9 +130,9 @@ th:nth-child(3){width:14%}
 th:nth-child(5){width:18%}
 th:last-child{width:10%;text-align:center;padding-inline:10px}
 td:last-child{text-align:center;padding-inline:10px}
-tbody tr[data-state="done"]{background:#e1f7e9;--row-hover:#cef0db;--status-text:#11633c}
-tbody tr[data-state="tried"]{background:#ffe8e8;--row-hover:#ffd9d9;--status-text:#a51e31}
-tbody tr:hover{background:var(--row-hover,#fafaff)}
+.problems [data-state="done"]{background:#e1f7e9;--row-hover:#cef0db;--status-text:#11633c}
+.problems [data-state="tried"]{background:#ffe8e8;--row-hover:#ffd9d9;--status-text:#a51e31}
+.problems [data-state]:hover{background:var(--row-hover,#fafaff)}
 td a{display:inline-flex;align-items:center;gap:7px}
 .code{font-weight:600}
 .code .ico{width:14px;color:#9ba5b8}
@@ -143,6 +145,15 @@ td a{display:inline-flex;align-items:center;gap:7px}
 .date{color:#68738b;font-size:13px}
 .solution{font-size:13px;color:var(--accent);gap:5px}
 .solution:hover{text-decoration:underline}
+.noSolution{color:var(--muted);text-align:center}
+#compactList{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:7px 8px;list-style:none;margin:0;padding:0 24px}
+#compactList li{display:grid;grid-template-columns:minmax(0,1fr) auto 28px;align-items:center;gap:8px;min-height:39px;padding:0 10px;border:1px solid var(--line);border-radius:7px;font-size:13px}
+#compactList li:hover,#compactList li:focus-within{border-color:#bcb7ef}
+#compactList .code,#compactList .solution{padding:9px 0;line-height:1.3;overflow-wrap:anywhere}
+#compactList .badge{justify-self:start;min-width:42px;text-align:center;padding:3px 6px;font-size:12px}
+#compactList .solution{text-align:center}
+.custom #compactList{grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr))}
+.custom #compactList li{grid-template-columns:1fr;text-align:center}
 .pages{padding:18px 24px;gap:10px}
 #pagination{gap:5px}
 #pagination button{min-width:31px;height:31px;border-radius:6px;font-size:13px}
@@ -183,13 +194,14 @@ textarea{height:135px;padding:10px;resize:vertical}
   .filters{grid-template-columns:repeat(3,1fr)}
   .problems{margin-top:14px}
   .problems .sectionHead{padding:16px}
+  #compactList{padding:0 16px}
   .filters{padding:0 16px 16px}
 }
 @media(max-width:620px){
   .top{height:60px}
   .brand{font-size:17px;gap:7px}
   .brand svg{width:29px}
-  .brand span,#showTags span,.line>.ico{display:none}
+  .brand span,#showTags span,.line>.ico,.modeSuffix{display:none}
   .heading{margin-top:22px}
   nav,.line{gap:6px}
   h1{font-size:26px}
@@ -206,7 +218,8 @@ textarea{height:135px;padding:10px;resize:vertical}
   .filters select{font-size:12px;padding-left:8px;padding-right:20px;background-position:right 4px center;width:100%}
   .key{font-size:11px}
   .outline,.primary,.input{padding:0 10px;font-size:13px;gap:6px}
-  #random{padding:0 8px}
+  #random,#compactMode{padding:0 8px}
+  #compactSort{font-size:12px;padding:0 23px 0 8px;background-position:right 5px center}
   #random .ico{display:none}
   .tableWrap{overflow:visible}
   table,tbody{display:block}
@@ -230,6 +243,13 @@ textarea{height:135px;padding:10px;resize:vertical}
   .custom thead{display:none}
   .custom table td{padding:0;width:auto}
   .custom .filters .input{flex-basis:100%}
+}
+@media(max-width:510px){
+  #compactList{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  #compactList li{grid-template-columns:minmax(0,1fr) auto;gap:0 6px;padding:0 10px 3px}
+  #compactList .code{grid-column:1/-1;padding:9px 0 3px}
+  #compactList .solution{padding:6px 0}
+  .custom #compactList .code{padding:9px 0}
 }
 
 </style>
@@ -284,6 +304,11 @@ textarea{height:135px;padding:10px;resize:vertical}
         <div class="line"><i data-icon="list"></i><h2>题目列表</h2><span id="result"></span></div>
         <div class="line">
           <button id="showTags" class="lite" aria-pressed="true"><i data-icon="eye"></i><span>隐藏标签</span></button>
+          <select id="compactSort" aria-label="题目排序" hidden>
+            <option value="day-desc">日期从新到旧</option><option value="day-asc">日期从旧到新</option>
+            <option value="rating-asc">难度从低到高</option><option value="rating-desc">难度从高到低</option>
+          </select>
+          <button class="outline" id="compactMode" aria-pressed="false" aria-controls="detailList compactList" aria-label="缩略模式"><i data-icon="tiles"></i><span>缩略<span class="modeSuffix">模式</span></span></button>
           <button class="outline" id="random"><i data-icon="shuffle"></i>随机一题</button>
         </div>
       </div>
@@ -297,10 +322,11 @@ textarea{height:135px;padding:10px;resize:vertical}
         <button class="lite" id="reset">重置</button>
       </div>
       <div id="selection" hidden><button id="clearDay"></button></div>
-      <div class="tableWrap">
+      <div class="tableWrap" id="detailList">
         <table><thead><tr><th>状态</th><th>题目</th><th><button id="sortRating">难度 <i data-icon="sort"></i></button></th><th class="tagCol">算法标签</th><th><button id="sortDate">出题日期 <i data-icon="sort"></i></button></th><th>题解</th></tr></thead>
         <tbody id="rows"></tbody></table>
       </div>
+      <ul id="compactList" aria-label="缩略题目列表" hidden></ul>
       <div id="empty" hidden>没有匹配的题目 <button id="clearAll">清空筛选</button></div>
       <div class="pages"><span id="interval"></span><div id="pagination"></div></div>
     </section>
@@ -2309,6 +2335,7 @@ const paths = {
   sync:'M21 4v6h-6M3 20v-6h6M4 9a8 8 0 0 1 14-3l3 4M3 14l3 4a8 8 0 0 0 14-3',
   search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
   list:'M9 6h12M9 12h12M9 18h12M2 5l1.5 1.5L6 4m-4 7 1.5 1.5L6 10m-4 7 1.5 1.5L6 16',
+  tiles:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   eye:'M2 12Q12-3 22 12 12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
   shuffle:'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3',
   sort:'M8 20V4M4 8l4-4 4 4m4-4v16m-4-4 4 4 4-4',
@@ -2330,8 +2357,7 @@ const preset = Trace.preset(DAILY_CF);
 // Resolve estimates from the latest catalog, keeping saved CF ratings untouched.
 const gymEstimates = new Map(preset.filter(p=>p.gym).map(p=>[p.key,p.rating]));
 const solveRating = p => p.rating ?? gymEstimates.get(p.key);
-const pageSize = 20;
-let page = 1, day = '', sort = 'day', ascending = false, filtered = [], problems = [];
+let day = '', sort = 'day', ascending = false, filtered = [], problems = [];
 const calendarDays = new Map();
 let solvesByDay = new Map(), busy = false, nextRequest = 0;
 const storageKey = 'problem-list-trace:1:';
@@ -2349,6 +2375,10 @@ function save(key,value) {
   catch { notice('浏览器存储不可用或空间不足，最新改动暂未保存。',true); return false; }
 }
 const lists = read('lists',[]);
+let compact = read('compact',false);
+const pageSize = () => compact ? 100 : 20;
+// Track a problem index so switching page sizes keeps the same problem in view.
+let pageAnchor = 0;
 let calendarMode = read('calendarMode','list');
 const calendarYears = {};
 let active = read('active',0);
@@ -2385,7 +2415,7 @@ function openList(index) {
     '<button data-list="'+i+'" class="'+(active===i?'selected':'')+'"><span>'+escaped(title)+'</span>'+count(i?lists[i-1].keys.length:preset.length)+'</button>').join('');
   $('calendarModes').hidden = !!active;
   $('customTitle').hidden = !active;
-  for (const id of ['tag','rating','month','showTags']) $(id).hidden = !!active;
+  for (const id of ['tag','rating','month']) $(id).hidden = !!active;
   $('sortDate').disabled = !!active;
   $('sortRating').disabled = !!active;
   $('sortDate').parentElement.hidden = !!active;
@@ -2516,7 +2546,7 @@ function drawCalendar() {
 function clearFilters() {
   $('query').value='';
   inputs.forEach(id=>$(id).value='');
-  day=''; page=1;
+  day='';
 }
 function filter() {
   const q=$('query').value.trim().toLowerCase().replace(/\s/g,'');
@@ -2544,26 +2574,43 @@ function filter() {
   for (const [name,field,label] of [['sortRating','rating','难度'],['sortDate','day','出题日期']]) {
     $(name).innerHTML=label+' '+(field===sort?(ascending?'↑':'↓'):icon('sort'));
   }
-  page=1;
+  pageAnchor=0;
   table();
 }
 function anchor(url,css,label) {
   return '<a href="'+escaped(url)+'" target="_blank" rel="noopener noreferrer" class="'+css+'">'+label+'</a>';
 }
+function problemMarkup(p,index) {
+  const entry=p.entries?.[p.visibleDate];
+  const code=anchor(p.url,'code',p.code+(compact?'':icon('external')));
+  const badge=entry?'<span class="badge" style="--tone:'+band(entry.rating)[2]+'">'+entry.rating+'</span>':'';
+  const solution=entry?.solution?anchor(entry.solution,'solution',(compact?'':icon('book'))+'题解'):'<span class="noSolution" title="暂无题解">—</span>';
+  const state=progressState(p), label=labels[p.state];
+  if (compact) {
+    return '<li data-state="'+state+'" title="'+label+'" aria-label="'+p.code+' '+label+'">'+
+      code+(entry?badge+solution:'')+'</li>';
+  }
+  const action=p.state==='manual'?'撤销手动通过':p.state==='ac'?'已由 Codeforces 确认':'手动标为已通过';
+  const details=active?'':'<td>'+badge+'</td>'+
+    '<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>'+
+    '<td class="date" title="'+p.dates.join(' / ')+'">'+p.visibleDate+'</td><td>'+solution+'</td>';
+  return '<tr data-state="'+state+'"><td><button class="state" data-i="'+index+'" title="'+action+'" aria-label="'+p.code+' '+label+'，'+action+'">'+icon(done(p)?'ac':p.state)+label+'</button></td><td>'+code+'</td>'+details+'</tr>';
+}
 function table(){
-  const n=filtered.length, pages=Math.ceil(n/pageSize), offset=(page-1)*pageSize;
-  $('rows').innerHTML=filtered.slice(offset,offset+pageSize).map((p,i)=>{
-    const entry=p.entries?.[p.visibleDate];
-    const tone=entry && band(entry.rating)[2];
-    const action=p.state==='manual'?'撤销手动通过':p.state==='ac'?'已由 Codeforces 确认':'手动标为已通过';
-    const details=active?'':'<td><span class="badge" style="--tone:'+tone+'">'+entry.rating+'</span></td>'+
-      '<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>'+
-      '<td class="date" title="'+p.dates.join(' / ')+'">'+p.visibleDate+'</td>'+
-      '<td>'+(entry.solution?anchor(entry.solution,'solution',icon('book')+'题解'):'—')+'</td>';
-    return '<tr data-state="'+progressState(p)+'"><td><button class="state" data-i="'+(offset+i)+'" title="'+action+'" aria-label="'+p.code+' '+labels[p.state]+'，'+action+'">'+icon(done(p)?'ac':p.state)+labels[p.state]+'</button></td><td>'+anchor(p.url,'code',p.code+icon('external'))+'</td>'+details+'</tr>';
-  }).join('');
+  const size=pageSize(), n=filtered.length, pages=Math.ceil(n/size);
+  const page=Math.floor(pageAnchor/size)+1, offset=(page-1)*size;
+  $('compactMode').setAttribute('aria-pressed',compact);
+  $('compactMode').title=compact?'切回详细列表':'每页显示 100 题';
+  $('showTags').hidden=!!active || compact;
+  $('compactSort').hidden=!!active || !compact;
+  $('compactSort').value=sort+(ascending?'-asc':'-desc');
+  $('detailList').hidden=compact;
+  $('compactList').hidden=!compact || !n;
+  const html=filtered.slice(offset,offset+size).map((p,i)=>problemMarkup(p,offset+i)).join('');
+  $('rows').innerHTML=compact?'':html;
+  $('compactList').innerHTML=compact?html:'';
   $('empty').hidden=n>0;
-  $('interval').textContent=n?'第 '+count(offset+1)+' – '+count(Math.min(n,offset+pageSize))+' 题，共 '+count(n)+' 题':'共 0 题';
+  $('interval').textContent=n?'第 '+count(offset+1)+' – '+count(Math.min(n,offset+size))+' 题，共 '+count(n)+' 题':'共 0 题';
   let nav='<button aria-label="上一页" data-page="'+(page-1)+'" '+(page===1?'disabled':'')+'>‹</button>';
   let last=0;
   for(let j=1;j<=pages;j++){
@@ -2691,6 +2738,7 @@ $('import').onclick=()=>{
 };
 $('info').onclick=()=>{
   dialog('使用说明','<p>输入 Codeforces 用户名，点击同步进度。本站只向 Codeforces 查询公开提交，账号之间的手动记录相互独立。点击题目状态可标记或撤销手动通过。</p>'+
+  '<p>「缩略模式」每页展示 100 题。浅绿表示已通过，浅红表示尝试未过，白色表示未尝试或待确认。悬停可查看状态。再次点击「缩略模式」返回详细列表，可手动标记通过。</p>'+
   '<p>每个账号首次全量同步，之后只获取新增提交并复查近期评测。若较早的提交被重测或公开范围变化，可重新全量同步，手动标记会保留。'+
   (handle?'<br><button class="link" id="resync">重新全量同步 '+escaped(handle)+'</button>':'')+'</p>'+
   '<p>普通题和 Gym 使用相同规则。同步或导入成功后，没有匹配到提交记录的题目显示为「未尝试」。公开记录可能不完整，已通过的题目可手动补记。尚未同步或评测结果未确定时，未标记通过的题目显示为「待确认」。</p>'+
@@ -2748,6 +2796,17 @@ $('showTags').onclick=()=>{
   $('showTags').setAttribute('aria-pressed',!hide);
 };
 $('showTags').setAttribute('aria-label','隐藏标签');
+$('compactMode').onclick=()=>{
+  compact=!compact;
+  save('compact',compact);
+  table();
+};
+$('compactSort').onchange=()=>{
+  const [field,direction]=$('compactSort').value.split('-');
+  sort=field;
+  ascending=direction==='asc';
+  filter();
+};
 $('reset').onclick=$('clearAll').onclick=()=>{clearFilters();filter();};
 $('clearDay').onclick=()=>{day='';filter();};
 function changeMode(mode) {
@@ -2819,7 +2878,7 @@ $('year').onchange=()=>{
 $('pagination').onclick=e=>{
   const b=e.target.closest('[data-page]');
   if(!b || b.disabled)return;
-  page=Number(b.dataset.page);table();
+  pageAnchor=(Number(b.dataset.page)-1)*pageSize();table();
   document.querySelector('.problems').scrollIntoView({block:'start'});
 };
 for(const [id,field] of [['sortDate','day'],['sortRating','rating']]){
@@ -2832,10 +2891,10 @@ $('rows').onclick=e=>{
   const p=filtered[+b.dataset.i];
   if(!p || p.state==='ac')return;
   if(manual.has(p.key))manual.delete(p.key);else manual.add(p.key);
-  const previous=page;
+  const previous=pageAnchor;
   saveProfile();
   update();
-  page=Math.min(previous,Math.ceil(filtered.length/pageSize)||1);table();
+  pageAnchor=Math.min(previous,Math.max(0,filtered.length-1));table();
 };
 loadProfile();
 openList(active);

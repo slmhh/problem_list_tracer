@@ -11,7 +11,8 @@ function load(storage=new Map(),request) {
   const nodes=new Map();
   function element() {
     return {value:'',parentElement:{},dataset:{},classList:{toggle(){},add(){},remove(){}},
-      style:{setProperty(){}},querySelector(){return null;},setAttribute(){},showModal(){this.open=true;},
+      style:{setProperty(){}},querySelector(){return null;},setAttribute(k,v){this[k]=String(v);},
+      showModal(){this.open=true;},scrollIntoView(){},
       getBoundingClientRect(){return {width:250,height:100};},
       add(option){if(!this.value)this.value=option.value;},replaceChildren(){this.value='';}};
   }
@@ -62,6 +63,62 @@ test('rows reflect accepted, attempted and neutral states, including manual chan
   assert.deepEqual(states(),['done','done','new','new']);
   toggle();
   assert.deepEqual(states(),['done','tried','new','new']);
+});
+test('compact mode fits 100 problems, remembers the setting and preserves the detailed page across toggles',()=>{
+  const storage=new Map(), {get,run}=load(storage);
+  const jump=page=>get('pagination').onclick({target:{closest:()=>({dataset:{page}})}});
+  const toggle=()=>get('compactMode').onclick();
+  assert.equal(get('compactList').hidden,true);
+  jump(7);
+  const original=get('rows').innerHTML;
+  assert.match(get('interval').textContent,/121 – 140/);
+  toggle();
+  assert.equal(get('compactMode')['aria-pressed'],'true');
+  assert.equal(get('detailList').hidden,true);
+  assert.equal(get('showTags').hidden,true);
+  assert.equal(get('compactSort').hidden,false);
+  const html=get('compactList').innerHTML;
+  assert.equal((html.match(/<li /g)||[]).length,100);
+  assert.equal((html.match(/class="badge"/g)||[]).length,100);
+  assert.equal((html.match(/class="code"/g)||[]).length,100);
+  assert.doesNotMatch(html,/<button|class="(?:tag|date|state)"|<td/);
+  assert.match(get('interval').textContent,/101 – 200/);
+  assert.ok(html.includes(run('filtered[120].code')));
+  assert.equal(load(storage).get('compactList').hidden,false);
+  toggle();
+  assert.equal(get('rows').innerHTML,original);
+  assert.equal(get('showTags').hidden,false);
+  toggle();
+  jump(3);
+  toggle();
+  assert.match(get('interval').textContent,/201 – 220/);
+  assert.equal(load(storage).get('compactList').hidden,true);
+});
+test('compact items share state, filters, sorting and date-specific problem and solution links',()=>{
+  const {get,run}=load();
+  run("acceptProfile('sample',{...Trace.emptyHistory(),synced:1,passed:[filtered[0].key],attempted:[filtered[1].key]});manual.add(filtered[2].key);update()");
+  get('compactMode').onclick();
+  const html=()=>get('compactList').innerHTML;
+  assert.deepEqual(Array.from(html().matchAll(/<li data-state="(\w+)"/g),m=>m[1]).slice(0,4),['done','tried','done','new']);
+  assert.match(html(),/title="手动通过"/);
+  get('type').value='gym';get('type').onchange();
+  get('compactSort').value='rating-asc';get('compactSort').onchange();
+  assert.equal(run("filtered.every((p,i)=>p.gym && (!i || filtered[i-1].rating<=p.rating))"),true);
+  get('compactMode').onclick();
+  assert.equal(get('sortRating').innerHTML,'难度 ↑');
+  assert.equal(get('type').value,'gym');
+  get('compactMode').onclick();
+  get('grid').onclick({target:{dataset:{day:'2026-05-25'}}});
+  assert.match(html(),/codeforces.com\/gym\/105873\/problem\/G/);
+  assert.match(html(),/GYM105873G<\/a><span class="badge"[^>]*>1900<\/span><a href="[^"]+2026\/05\/0525\/solution\//);
+  get('query').value='missing-problem';get('query').oninput();
+  assert.equal(get('empty').hidden,false);
+  assert.equal(get('compactList').hidden,true);
+  assert.equal(get('pagination').innerHTML,'');
+  run("lists.push({name:'Practice',keys:['4/A','105712/E']});openList(1)");
+  assert.equal(get('compactSort').hidden,true);
+  assert.match(html(),/CF4A.*GYM105712E/);
+  assert.doesNotMatch(html(),/undefined|class="badge"|class="solution"/);
 });
 test('rating heatmap shows daily maximum and clickable ACs from the whole account, independently of list filters',()=>{
   const storage=new Map(),{get,run}=load(storage);

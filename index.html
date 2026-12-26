@@ -56,6 +56,11 @@
         <div class="line"><i data-icon="list"></i><h2>题目列表</h2><span id="result"></span></div>
         <div class="line">
           <button id="showTags" class="lite" aria-pressed="true"><i data-icon="eye"></i><span>隐藏标签</span></button>
+          <select id="compactSort" aria-label="题目排序" hidden>
+            <option value="day-desc">日期从新到旧</option><option value="day-asc">日期从旧到新</option>
+            <option value="rating-asc">难度从低到高</option><option value="rating-desc">难度从高到低</option>
+          </select>
+          <button class="outline" id="compactMode" aria-pressed="false" aria-controls="detailList compactList" aria-label="缩略模式"><i data-icon="tiles"></i><span>缩略<span class="modeSuffix">模式</span></span></button>
           <button class="outline" id="random"><i data-icon="shuffle"></i>随机一题</button>
         </div>
       </div>
@@ -69,10 +74,11 @@
         <button class="lite" id="reset">重置</button>
       </div>
       <div id="selection" hidden><button id="clearDay"></button></div>
-      <div class="tableWrap">
+      <div class="tableWrap" id="detailList">
         <table><thead><tr><th>状态</th><th>题目</th><th><button id="sortRating">难度 <i data-icon="sort"></i></button></th><th class="tagCol">算法标签</th><th><button id="sortDate">出题日期 <i data-icon="sort"></i></button></th><th>题解</th></tr></thead>
         <tbody id="rows"></tbody></table>
       </div>
+      <ul id="compactList" aria-label="缩略题目列表" hidden></ul>
       <div id="empty" hidden>没有匹配的题目 <button id="clearAll">清空筛选</button></div>
       <div class="pages"><span id="interval"></span><div id="pagination"></div></div>
     </section>
