@@ -154,6 +154,72 @@ test('page initializes from local files and filters by day and topic',()=>{
   assert.match(get('rows').innerHTML,/CF4A/);
   assert.equal(get('customLists').children[1].label,'<example> · 2 题');
 });
+test('difficulty bounds are inclusive, optional, and combine with other filters in both views',()=>{
+  const {get,run}=load();
+  const min=get('minRating'), max=get('maxRating');
+  get('type').value='gym';get('type').onchange();
+  const gymCount=get('result').textContent;
+  min.value='1650';min.oninput();
+  assert.equal(get('result').textContent,run('count(preset.filter(p=>p.gym && p.rating>=1650).length)'));
+  max.value='2000';max.oninput();
+  assert.equal(run('filtered.every(p=>p.gym && p.visibleRating>=1650 && p.visibleRating<=2000)'),true);
+  assert.equal(run('filtered.some(p=>p.visibleRating===2000)'),true);
+  get('compactMode').onclick();
+  min.value='2000';min.oninput();
+  assert.equal(get('result').textContent,run('count(preset.filter(p=>p.gym && p.rating===2000).length)'));
+  assert.match(get('compactList').innerHTML,/>2000<\/span>/);
+  min.value='';min.oninput();
+  assert.equal(get('result').textContent,run('count(preset.filter(p=>p.gym && p.rating<=2000).length)'));
+  max.value='';max.oninput();
+  assert.equal(get('result').textContent,gymCount);
+  get('grid').onclick({target:{dataset:{day:'2026-05-25'}}});
+  min.value='1900';min.oninput();
+  assert.match(get('compactList').innerHTML,/GYM105873G/);
+});
+test('difficulty matches the displayed list rating, resets on list changes and hides for custom lists',()=>{
+  const {get,run}=load();
+  const min=get('minRating'), max=get('maxRating');
+  const [daily,tea,merged]=get('lists').children;
+  for (const [button,expected] of [[daily,'0'],[tea,'1'],[merged,'1']]) {
+    button.onclick();
+    assert.equal(min.value,'');
+    assert.equal(max.value,'');
+    get('query').value='CF662B';get('query').oninput();
+    min.value=max.value='2200';max.oninput();
+    assert.equal(get('result').textContent,expected);
+  }
+  run("lists.push({name:'Practice',keys:['662/B']});openList(1)");
+  assert.equal(get('ratingRange').hidden,true);
+  assert.equal(get('result').textContent,'1');
+  daily.onclick();
+  assert.equal(get('ratingRange').hidden,false);
+});
+test('invalid difficulty ranges explain the error and clear cleanly',()=>{
+  const {get,run}=load();
+  const min=get('minRating'), max=get('maxRating');
+  min.value='2000';max.value='1600';max.oninput();
+  assert.equal(get('empty').hidden,false);
+  assert.equal(get('random').disabled,true);
+  assert.match(get('emptyMessage').textContent,/最低难度不能高于最高难度/);
+  assert.equal(min['aria-invalid'],'true');
+  min.value='1500';min.oninput();
+  assert.equal(max['aria-invalid'],'false');
+  assert.equal(get('empty').hidden,true);
+  for (const value of ['-1','1000.5','1e3']) {
+    min.value=value;min.oninput();
+    assert.match(get('emptyMessage').textContent,/非负整数/);
+    assert.equal(get('result').textContent,'0');
+  }
+  get('clearAll').onclick();
+  assert.equal(min.value,'');
+  assert.equal(max.value,'');
+  max.value='0';max.oninput();
+  assert.equal(get('emptyMessage').textContent,'没有匹配的题目');
+  assert.equal(get('result').textContent,'0');
+  get('reset').onclick();
+  assert.equal(max.value,'');
+  assert.equal(get('result').textContent,run('count(preset.length)'));
+});
 test('rows reflect accepted, attempted and neutral states, including manual changes',()=>{
   const {get,run}=load();
   const states=()=>Array.from(get('rows').innerHTML.matchAll(/<tr data-state="(\w+)">/g),m=>m[1]);

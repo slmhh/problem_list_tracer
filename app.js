@@ -82,7 +82,8 @@ function loadProfile() {
 function saveProfile() {
   return save(profileKey(),{history:historyData,manual:[...manual]}) && save('handle',handle);
 }
-const inputs = ['status','type','rating','tag','month','section'];
+const inputs = ['status','type','tag','month','section'];
+const minRating=$('minRating'), maxRating=$('maxRating');
 function select(id,label,values) {
   const el = $(id);
   el.replaceChildren(new Option(label,''));
@@ -114,7 +115,7 @@ function openList(index) {
   }
   $('calendarModes').hidden = !hasDaily();
   $('customTitle').hidden = hasDaily();
-  $('tag').hidden=$('rating').hidden=!!list;
+  $('tag').hidden=$('ratingRange').hidden=!!list;
   $('type').hidden=active===TEA;
   $('month').hidden=!hasDaily();
   $('section').hidden=!hasTea;
@@ -137,7 +138,6 @@ function openList(index) {
   const classes=document.querySelector('.problems').classList;
   classes.toggle('custom',!!list);
   classes.toggle('merged',active===MERGED);
-  select('rating','全部难度',[...new Set(problems.map(p=>p.rating).filter(Boolean))].sort((a,b)=>a-b));
   select('tag','全部标签',[...new Set(problems.flatMap(p=>p.tags))].sort((a,b)=>a.localeCompare(b,'zh-CN')));
   select('month','全部月份',[...new Set(problems.flatMap(p=>p.dates.map(d=>d.slice(0,7))))].sort().reverse());
   sort='day'; ascending=active===TEA;
@@ -274,7 +274,7 @@ function drawCalendar() {
 function clearFilters() {
   // Leaving a section restores the newest-first order for dated problems.
   if(active===MERGED && sort==='day' && sectionOrder()) ascending=false;
-  $('query').value='';
+  $('query').value=minRating.value=maxRating.value='';
   inputs.forEach(id=>$(id).value='');
   day='';
 }
@@ -290,12 +290,27 @@ function sectionOrder() {
   const source=$('section').value;
   return active===TEA || (active===MERGED && !!source && source!=='daily');
 }
+function ratingBounds() {
+  const min=minRating.value==='' ? null : Number(minRating.value);
+  const max=maxRating.value==='' ? null : Number(maxRating.value);
+  const invalid=field=>field.validity?.badInput ||
+    (field.value!=='' && (!/^\d+$/.test(field.value) || !Number.isSafeInteger(Number(field.value))));
+  const badMin=invalid(minRating), badMax=invalid(maxRating);
+  const reversed=!badMin && !badMax && min!==null && max!==null && min>max;
+  const error=badMin || badMax ? '难度请输入非负整数' : reversed ? '最低难度不能高于最高难度' : '';
+  minRating.setAttribute('aria-invalid',badMin || reversed);
+  maxRating.setAttribute('aria-invalid',badMax || reversed);
+  $('ratingRange').classList.toggle('used',min!==null || max!==null);
+  $('emptyMessage').textContent=error || '没有匹配的题目';
+  return {min,max,error};
+}
 function filter() {
   const q=$('query').value.trim().toLowerCase().replace(/\s/g,'');
-  const [state,type,rating,tag,month,section]=inputs.map(id=>$(id).value);
+  const [state,type,tag,month,section]=inputs.map(id=>$(id).value);
+  const {min,max,error}=ratingBounds();
   const bySection=sectionOrder(), hot=section.startsWith('hot');
   inputs.forEach(id=>$(id).classList.toggle('used',!!$(id).value));
-  filtered=problems.filter(p=>{
+  filtered=error ? [] : problems.filter(p=>{
     if ((day && !p.dates.includes(day)) || !matchesSection(p,section)) return false;
     if (state && !(state==='done'?done(p):state==='todo'?!done(p):p.state===state)) return false;
     if ((type && (p.gym?'gym':'cf')!==type) || (tag && !p.tags.includes(tag))) return false;
@@ -303,7 +318,7 @@ function filter() {
     if (month && !date) return false;
     p.visibleDate=date;
     p.visibleRating=p.section?p.rating:p.entries?.[date]?.rating;
-    return (!rating || p.visibleRating===Number(rating)) &&
+    return (min===null || p.visibleRating>=min) && (max===null || p.visibleRating<=max) &&
       (!q || [p.code,p.key,...p.tags].some(t=>t.toLowerCase().includes(q)));
   });
   if (active<=0) {
@@ -543,7 +558,7 @@ for(const [id,catalog] of catalogs){
   catalog.button=button;
 }
 $('customLists').onchange=()=>openList(+$('customLists').value);
-$('query').oninput=filter;
+$('query').oninput=minRating.oninput=maxRating.oninput=filter;
 for(const id of inputs) $(id).onchange=()=>{
   if(id==='month' && $('month').value)day='';
   if(id==='section' && sort==='day') ascending=sectionOrder();

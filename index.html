@@ -74,7 +74,12 @@
         <label class="input"><i data-icon="search"></i><input type="search" id="query" placeholder="搜索题号或算法标签" aria-label="搜索题号或算法标签"></label>
         <select id="status" aria-label="题目状态"><option value="">全部状态</option><option value="done">已通过</option><option value="tried">尝试未过</option><option value="new">未尝试</option><option value="unknown">待确认</option><option value="todo">全部未完成</option></select>
         <select id="type" aria-label="题库"><option value="">全部题库</option><option value="cf">普通题库</option><option value="gym">Gym</option></select>
-        <select id="rating" aria-label="难度"></select>
+        <div id="ratingRange" role="group" aria-label="难度区间" title="包含上下限，留空不限，两端填相同数字可精确筛选">
+          <span>难度</span>
+          <input id="minRating" type="number" min="0" inputmode="numeric" placeholder="最低" aria-label="最低难度" aria-errormessage="emptyMessage">
+          <span aria-hidden="true">–</span>
+          <input id="maxRating" type="number" min="0" inputmode="numeric" placeholder="最高" aria-label="最高难度" aria-errormessage="emptyMessage">
+        </div>
         <select id="tag" aria-label="算法标签"></select>
         <select id="month" aria-label="出题月份"></select>
         <select id="section" aria-label="题单来源和分册" hidden></select>
@@ -86,7 +91,7 @@
         <tbody id="rows"></tbody></table>
       </div>
       <ul id="compactList" aria-label="缩略题目列表" hidden></ul>
-      <div id="empty" hidden>没有匹配的题目 <button id="clearAll">清空筛选</button></div>
+      <div id="empty" hidden><span id="emptyMessage" role="status">没有匹配的题目</span> <button id="clearAll">清空筛选</button></div>
       <div class="pages"><span id="interval"></span><div id="pagination"></div></div>
     </section>
     <footer><span>题单追踪 · Codeforces</span><span>仅在本机保存进度</span></footer>
