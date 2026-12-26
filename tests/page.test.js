@@ -28,7 +28,7 @@ function load(storage=new Map()) {
 test('page initializes from local files and filters by day and topic',()=>{
   const {get,run}=load();
   assert.ok(get('grid').innerHTML.includes('2026-12-25'));
-  assert.equal((get('rows').innerHTML.match(/<tr>/g)||[]).length,20);
+  assert.equal((get('rows').innerHTML.match(/<tr\b/g)||[]).length,20);
   get('grid').onclick({target:{dataset:{day:'2026-12-25'}}});
   assert.equal(get('result').textContent,'2');
   assert.match(get('rows').innerHTML,/GYM105712E/);
@@ -41,6 +41,19 @@ test('page initializes from local files and filters by day and topic',()=>{
   run("lists.push({name:'<example>',keys:['4/A','105712/E']});openList(1)");
   assert.match(get('rows').innerHTML,/CF4A/);
   assert.doesNotMatch(get('lists').innerHTML,/<example>/);
+});
+test('rows reflect accepted, attempted and neutral states, including manual changes',()=>{
+  const {get,run}=load();
+  const states=()=>Array.from(get('rows').innerHTML.matchAll(/<tr data-state="(\w+)">/g),m=>m[1]);
+  run("lists.push({name:'Practice',keys:['4/A','4/B','4/C','105712/E']});openList(1)");
+  assert.deepEqual(states(),['unknown','unknown','unknown','unknown']);
+  run("acceptProfile('test',{passed:['4/A'],attempted:['4/B'],pending:[],synced:1})");
+  assert.deepEqual(states(),['done','tried','new','unknown']);
+  const toggle=()=>get('rows').onclick({target:{closest:()=>({dataset:{i:'1'}})}});
+  toggle();
+  assert.deepEqual(states(),['done','done','new','unknown']);
+  toggle();
+  assert.deepEqual(states(),['done','tried','new','unknown']);
 });
 test('manual marks survive reload and remain isolated per account',()=>{
   const storage=new Map();
