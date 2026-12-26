@@ -37,8 +37,16 @@
           <div id="counts"></div>
         </div>
       </section>
-      <section class="card calendar" id="calendar">
-        <div class="sectionHead"><h2 id="calendarTitle">每日题单</h2><select id="year" aria-label="日历年份"></select></div>
+      <section class="card calendar" id="calendar" aria-label="年度热力图">
+        <div class="sectionHead">
+          <div id="calendarModes" role="group" aria-label="热力图视图">
+            <button id="calendarTitle" aria-controls="grid">题单进度</button>
+            <button id="ratingView" aria-controls="grid">CF 通过难度</button>
+          </div>
+          <h2 id="customTitle" hidden>CF 通过难度</h2>
+          <select id="year" aria-label="日历年份"></select>
+        </div>
+        <div id="calendarPrompt" hidden><span id="promptText"></span><button class="outline" id="fillCalendar">同步进度</button></div>
         <div class="scroll" id="calScroll"><div id="grid"></div></div>
         <div class="key"><span id="calendarNote"></span><div id="legend"></div></div>
       </section>

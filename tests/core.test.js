@@ -79,7 +79,48 @@ function checkSummary(actual,rows) {
   for (const group of ['passed','attempted','pending']) {
     assert.deepEqual([...actual[group]].sort(),expected[group].sort());
   }
+  assert.deepEqual(Trace.acceptedByDay(actual.solves),Trace.acceptedByDay(expected.solves));
 }
+test('activity groups distinct ACs per Beijing day, preserving unscored problems and chronological order',()=>{
+  const midnight=Date.parse('2026-01-01T00:00:00+08:00')/1000;
+  function row(offset,index,verdict='OK',contestId=4){
+    return {...submission(10+offset,index,verdict,contestId),creationTimeSeconds:midnight+offset};
+  }
+  const a=row(0,'A');
+  a.problem.name='Watermelon';
+  const second=row(6,'A');
+  second.problem.rating=800;
+  const history=Trace.summarize([second,row(5,'B','TESTING'),row(4,'C','WRONG_ANSWER'),
+    row(2,'E','OK',105712),a,row(-1,'A'),submission(1,'D','OK'),row(1e15,'F')]);
+  const days=Trace.acceptedByDay(history.solves);
+  assert.deepEqual([...days.keys()],['2025-12-31','2026-01-01']);
+  assert.deepEqual(days.get('2026-01-01'),[
+    {code:'CF4A',name:'Watermelon',url:'https://codeforces.com/problemset/problem/4/A',rating:800},
+    {code:'GYM105712E',name:'GYM105712E',url:'https://codeforces.com/gym/105712/problem/E',rating:null}
+  ]);
+  assert.ok(history.passed.includes('687/D'));
+});
+test('older caches backfill dates once, then replace the replayed ACs without duplicating older solves',async()=>{
+  const rows=records(60);
+  rows[0].problem.index='A1';
+  rows[1].verdict='TESTING';
+  for (const sub of rows) sub.creationTimeSeconds=1700000000+sub.id*86400;
+  const legacy=await sync(rows);
+  delete legacy.solves;
+  delete legacy.checkpoint.recentSolves;
+  const requests=[];
+  const initial=await sync(rows,legacy,requests);
+  assert.equal(initial.solves.length,59);
+  rows[0].verdict='WRONG_ANSWER';
+  rows[1].verdict='OK';
+  rows.unshift({...submission(61,'B','OK'),creationTimeSeconds:1706000000});
+  const updated=await sync(rows,initial,requests);
+  const unchanged=await sync(rows,updated,requests);
+  assert.deepEqual(requests,[[1,1000],[1,50],[1,50]]);
+  assert.equal(unchanged.solves.length,60);
+  checkSummary(unchanged,rows);
+  assert.deepEqual(unchanged.solves,updated.solves);
+});
 test('first sync reads all pages, then a single short request reuses saved history',async()=>{
   const rows=records(2200), requests=[];
   const initial=await sync(rows,null,requests);

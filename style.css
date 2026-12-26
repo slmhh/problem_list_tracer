@@ -68,18 +68,35 @@ h2{font-size:17px;font-weight:650;letter-spacing:.2px}
 #counts span{display:flex;gap:8px;align-items:center}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dot,#ccd4e4);flex:none}
 select{appearance:none;padding:0 32px 0 12px;background:#fff url("data:image/svg+xml,%3Csvg width='15' height='15' viewBox='0 0 20 20' fill='none' stroke='%236c778d' stroke-width='1.6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") right 10px center no-repeat}
+.calendar{min-width:0}
+.calendar .sectionHead{flex-wrap:wrap;gap:8px}
+#calendarModes{display:flex;gap:2px;border-radius:10px;background:#f1f3f9;padding:3px}
+#calendarModes button{padding:6px 12px;line-height:1.25;font-weight:600;border-radius:7px;color:#606b82}
+#calendarModes button:hover{color:var(--accent)}
+#calendarModes [aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 4px #1323591a}
+#calendarPrompt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:145px;color:var(--muted);font-size:13px;text-align:center}
+#fillCalendar{height:33px;color:var(--accent)}
 #year{height:31px;font-size:13px}
 .scroll,.tableWrap{overflow-x:auto;scrollbar-width:thin}
-#grid{display:grid;grid-template-columns:25px repeat(var(--weeks),1fr);gap:3px;min-width:598px;margin:14px 0 6px;align-items:center;color:var(--muted);font-size:11px}
+#grid{display:grid;grid-template-columns:22px repeat(var(--weeks),minmax(0,1fr));gap:3px;min-width:660px;margin:13px 3px 6px 0;align-items:center;color:var(--muted);font-size:11px}
 #grid .month{white-space:nowrap;height:18px}
-.cell,#legend i{border-radius:2.5px;background:var(--cell,#edf0f6)}
-.cell{width:100%;height:12px;min-width:0;min-height:0}
-.cell:hover:not(:disabled),.cell.active,.cell:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.cell:disabled{opacity:1}
-.key{margin-top:10px;font-size:12px}
+#calScroll{position:relative}
+.weekday{line-height:0;align-self:stretch;display:flex;align-items:center;position:sticky;left:0;background:white;z-index:1}
+.cell,#legend i,.solve i{border-radius:2.5px;background:var(--cell,#edf0f6)}
+.cell{width:100%;aspect-ratio:1;min-width:0;min-height:0}
+button.cell:hover,.cell.active,.cell:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.key{margin-top:10px;font-size:12px;gap:6px;flex-wrap:wrap}
 #legend{gap:4px;white-space:nowrap}
+#legend span{margin-left:8px}
 #legend i{width:12px;height:12px}
-#tip{position:fixed;transform:translate(-50%,-100%);z-index:7;pointer-events:none;background:#1e2639;color:white;border-radius:7px;padding:8px 11px;box-shadow:0 3px 10px #0001;font-size:12px;white-space:nowrap}
+#tip{position:fixed;z-index:7;background:#192238f5;color:white;border-radius:9px;padding:9px 12px;box-shadow:0 4px 15px #15234526;font-size:13px;width:max-content;max-width:min(360px,100vw - 16px);max-height:44vh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#tip:not(.interactive){pointer-events:none}
+.solveList{margin-top:5px}
+.solve{display:flex;align-items:baseline;gap:8px;line-height:1.5;padding:2px 0;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:2px}
+.solve i{width:9px;height:9px;flex:none}
+#tip .solve{color:#c4e4ff}
+#tip .solve:hover{color:white}
+#content .solve{padding:9px 0}
 .problems{margin-top:22px;overflow:hidden}
 .problems .sectionHead{padding:20px 24px 16px}
 .problems .line:first-child{gap:9px}
@@ -136,9 +153,6 @@ textarea{height:135px;padding:10px;resize:vertical}
 #content h3{font-size:25px;margin:0}
 .busy svg{animation:rotate 1s linear infinite}
 @keyframes rotate{to{transform:rotate(360deg)}}
-.summary.custom{grid-template-columns:1fr}
-.custom .metrics{justify-content:flex-start}
-.custom #counts{max-width:580px;grid-template-columns:1fr 1fr;column-gap:32px}
 .custom .tagCol,.custom th:last-child{display:none}
 .custom table td{width:50%;text-align:left;padding-left:24px}
 .custom .filters{display:flex;flex-wrap:wrap}
@@ -176,6 +190,9 @@ textarea{height:135px;padding:10px;resize:vertical}
   .source{font-size:12px}
   .source a:not([hidden])+#range{padding:0;border:none;width:100%}
   .overview,.calendar{padding:14px 16px}
+  #calendarModes button{padding:7px 8px;font-size:12px}
+  #year{font-size:12px;padding:0 23px 0 8px;background-position:right 5px center}
+  #grid{min-width:920px}
   .overview .metrics{gap:24px}
   #counts{grid-template-columns:1fr;gap:4px}
   .filters{gap:7px}
@@ -203,7 +220,6 @@ textarea{height:135px;padding:10px;resize:vertical}
   #pagination button{min-width:29px}
   .sub{font-size:11px}
   #ring strong{font-size:23px}
-  .custom #counts{grid-template-columns:1fr}
   .custom thead{display:none}
   .custom table td{padding:0;width:auto}
   .custom .filters .input{flex-basis:100%}

@@ -29,7 +29,8 @@ const progressState = p => done(p) ? 'done' : p.state;
 const preset = Trace.preset(DAILY_CF);
 const pageSize = 20;
 let page = 1, day = '', sort = 'day', ascending = false, filtered = [], problems = [];
-let calendarDays = new Map(), busy = false, nextRequest = 0;
+const calendarDays = new Map();
+let solvesByDay = new Map(), busy = false, nextRequest = 0;
 const storageKey = 'problem-list-trace:1:';
 function notice(message='',error=false) {
   $('notice').hidden = !message;
@@ -45,6 +46,8 @@ function save(key,value) {
   catch { notice('浏览器存储不可用或空间不足，最新改动暂未保存。',true); return false; }
 }
 const lists = read('lists',[]);
+let calendarMode = read('calendarMode','list');
+const calendarYears = {};
 let active = read('active',0);
 let handle = read('handle','');
 let historyData, manual;
@@ -52,6 +55,8 @@ function profileKey(name=handle) { return 'profile:'+name.toLowerCase(); }
 function loadProfile() {
   const profile = read(profileKey(),{});
   historyData = profile.history || Trace.emptyHistory();
+  solvesByDay = Trace.acceptedByDay(historyData.solves);
+  delete calendarYears.cf;
   manual = new Set(profile.manual || []);
   $('handle').value = handle;
 }
@@ -75,8 +80,8 @@ function openList(index) {
       preset[0].day.replaceAll('-','.')+' – '+preset.at(-1).day.replaceAll('-','.');
   $('lists').innerHTML = ['Daily CF Problems',...lists.map(l=>l.name)].map((title,i)=>
     '<button data-list="'+i+'" class="'+(active===i?'selected':'')+'"><span>'+escaped(title)+'</span>'+count(i?lists[i-1].keys.length:preset.length)+'</button>').join('');
-  document.querySelector('.summary').classList.toggle('custom',!!active);
-  $('calendar').hidden = !!active;
+  $('calendarModes').hidden = !!active;
+  $('customTitle').hidden = !active;
   for (const id of ['tag','rating','month','showTags']) $(id).hidden = !!active;
   $('sortDate').disabled = !!active;
   $('sortRating').disabled = !!active;
@@ -113,33 +118,95 @@ function update() {
   $('counts').innerHTML=Object.keys(stats).map(s=>'<button data-state="'+s+'"><span><i class="dot" style="--dot:'+colors[s]+'"></i>'+labels[s]+'</span><b>'+count(stats[s])+'</b></button>').join('');
   $('identity').textContent = (handle || '本地访客')+' · '+(historyData.synced?
     new Date(historyData.synced).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+' 更新':'尚未同步');
-  if (!active) drawCalendar();
+  drawCalendar();
   filter();
 }
+const ratingBands = [
+  [0,'#b9bec9','#64748b'],[1200,'#77df82','#148454'],[1400,'#60d5bb','#05898d'],
+  [1600,'#a2a5ff','#315ece'],[1900,'#ea83ef','#9647c7'],[2100,'#ffc176','#be6806'],[2400,'#ff797f','#d64053']
+];
+const band = rating => ratingBands.findLast(([lower])=>rating>=lower);
+const unrated = 'repeating-linear-gradient(135deg,#d3dbea 0 3px,#f1f4f9 3px 5px)';
+const swatch = (color,label) => '<i style="--cell:'+color+'" title="'+label+'" aria-label="'+label+'"></i>';
+function ratingLegend() {
+  return swatch(unrated,'暂无评分')+'暂无评分 <span>&lt;1200</span>'+ratingBands.map(([min,color],i)=>{
+    const next=ratingBands[i+1];
+    const range=!min?'低于 '+next[0]:next?min+'–'+(next[0]-1):min+'+';
+    return swatch(color,range);
+  }).join('')+'2400+';
+}
+function ratingCell(iso) {
+  const solves=solvesByDay.get(iso);
+  if (!solves) return {color:'#edf0f6'};
+  const max=solves.reduce((v,p)=>Math.max(v,p.rating||0),0);
+  return {color:max?band(max)[1]:unrated, label:'通过 '+solves.length+' 题 · '+(max?'最高难度 '+max:'暂无评分')};
+}
+const palette = ['#e5e9f1','#dcd9ff','#b7affb','#8b7df4','#5848df'];
+function listCell(iso,synced) {
+  const arr=calendarDays.get(iso);
+  if (!arr) return {color:'#f6f7fb'};
+  if (synced) {
+    const ac=arr.filter(done).length;
+    return {color:palette[Math.ceil(ac/arr.length*4)], label:'已通过 '+ac+' / '+arr.length};
+  }
+  const ratings=arr.map(p=>p.entries[iso].rating);
+  const avg=ratings.reduce((v,r)=>v+r,0)/arr.length;
+  return {color:palette[avg<1650?1:avg<1800?2:avg<1950?3:4],label:ratings.join(' / ')+' 分'};
+}
+const currentMode = () => active ? 'cf' : calendarMode;
 function drawCalendar() {
-  const year = Number($('year').value);
+  hideTip();
+  const mode=currentMode(), cf=mode==='cf';
   const synced = !!historyData.synced || manual.size>0;
-  const palette = ['#edf0f6','#dcd9ff','#b7affb','#8b7df4','#5848df'];
+  $('calendarTitle').textContent = synced?'题单进度':'题单难度';
+  $('calendarTitle').setAttribute('aria-pressed',!cf);
+  $('ratingView').setAttribute('aria-pressed',cf);
+  const prompt=cf && (!historyData.synced || !Array.isArray(historyData.solves));
+  $('calendarPrompt').hidden=!prompt;
+  $('calScroll').hidden=$('year').hidden=$('legend').hidden=prompt;
+  $('calendarNote').textContent=cf?'按通过日最高难度 · 北京时间':synced?'按出题日统计 · 点击查看':'按出题日平均难度 · 点击查看';
+  if (prompt) {
+    $('grid').innerHTML='';
+    $('promptText').textContent=historyData.synced?'旧记录缺少通过时间，完整同步一次即可补齐。':'同步 Codeforces 账号后可查看每天通过的题目。';
+    $('fillCalendar').textContent=handle?'同步 '+handle:'填写用户名';
+    return;
+  }
+  if (cf && !solvesByDay.size) $('calendarNote').textContent='暂无带日期的通过记录';
+  const days=cf?solvesByDay:calendarDays;
+  const years=[...new Set(Array.from(days.keys(),d=>d.slice(0,4)))].sort().reverse();
+  if (!years.length) years.push(Trace.beijingDate(Date.now()/1000).slice(0,4));
+  $('year').replaceChildren();
+  for (const y of years) $('year').add(new Option(y+' 年',y));
+  if (years.includes(calendarYears[mode])) $('year').value=calendarYears[mode];
+  const year=Number($('year').value);
+  $('legend').innerHTML=cf?ratingLegend():(synced?'未完成':'低难度')+
+    palette.slice(synced?0:1).map(c=>'<i style="--cell:'+c+'"></i>').join('')+(synced?'全通过':'高难度');
   const start = Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
   const shift=(new Date(start).getUTCDay()+6)%7;
   const grid=$('grid');
   const col = i=>Math.floor((i+shift)/7)+2;
   grid.style.setProperty('--weeks',col((end-start)/86400000-1)-1);
-  $('calendarTitle').textContent = synced?'每日完成情况':'每日题单';
-  $('calendarNote').textContent = synced?'按出题日统计 · 点击查看':'点击日期查看题目';
-  $('legend').innerHTML=(synced?'未完成':'低难度')+palette.slice(1).map(c=>'<i style="--cell:'+c+'"></i>').join('')+(synced?'全通过':'高难度');
-  let html = ['一','三','五','日'].map((d,i)=>'<span style="grid-area:'+(i*2+2)+' / 1">'+d+'</span>').join('');
+  let html = ['一','三','五','日'].map((d,i)=>'<span class="weekday" style="grid-area:'+(i*2+2)+' / 1">'+d+'</span>').join('');
+  let lastDate;
   for (let i=0;start+i*86400000<end;i++) {
     const date=new Date(start+i*86400000), iso=date.toISOString().slice(0,10);
     const pos=col(i);
-    if (date.getDate()===1) html+='<span class="month" style="grid-area:1 / '+pos+' / 2 / span 3">'+(date.getMonth()+1)+'月</span>';
-    const arr=calendarDays.get(iso)||[], ac=arr.filter(done).length;
-    const avg=arr.reduce((v,p)=>v+p.entries[iso].rating,0)/arr.length;
-    const shade=!arr.length?0:synced?(ac===0?1:ac===arr.length?4:3):(avg<1650?1:avg<1800?2:avg<1950?3:4);
-    const tooltip=iso+'  ·  '+(synced?'已通过 '+ac+' / '+arr.length:arr.map(p=>p.entries[iso].rating).join(' / ')+' 分');
-    html+='<button class="cell '+(day===iso?'active':'')+'" style="grid-area:'+((i+shift)%7+2)+' / '+pos+';--cell:'+palette[shade]+'" '+(arr.length?'data-day="'+iso+'" aria-label="'+tooltip+'"':'disabled aria-label="无题目"')+'></button>';
+    if (date.getUTCDate()===1) html+='<span class="month" style="grid-area:1 / '+pos+' / 2 / span 3">'+(date.getUTCMonth()+1)+'月</span>';
+    const {color,label}=cf?ratingCell(iso):listCell(iso,synced);
+    if (label) lastDate=iso;
+    const style='grid-area:'+((i+shift)%7+2)+' / '+pos+';--cell:'+color;
+    if (!label) html+='<span class="cell" style="'+style+'"></span>';
+    else html+='<button class="cell" style="'+style+'" data-'+(cf?'solved':'day')+'="'+iso+'" aria-label="'+iso+' · '+label+'"></button>';
   }
   grid.innerHTML=html;
+  // On a narrow screen, open near the latest entry instead of an empty December.
+  const scroll=$('calScroll');
+  const view=mode+year+lastDate;
+  if (scroll.dataset.view!==view) {
+    scroll.dataset.view=view;
+    const last=grid.querySelector('[data-'+(cf?'solved':'day')+'="'+lastDate+'"]');
+    scroll.scrollLeft=last?last.offsetLeft-scroll.clientWidth+52:0;
+  }
 }
 function clearFilters() {
   $('query').value='';
@@ -182,7 +249,7 @@ function table(){
   const n=filtered.length, pages=Math.ceil(n/pageSize), offset=(page-1)*pageSize;
   $('rows').innerHTML=filtered.slice(offset,offset+pageSize).map((p,i)=>{
     const entry=p.entries?.[p.visibleDate];
-    const tone=p.rating<1200?'#64748b':p.rating<1400?'#148454':p.rating<1600?'#05898d':p.rating<1900?'#315ece':p.rating<2100?'#9647c7':p.rating<2400?'#be6806':'#d64053';
+    const tone=entry && band(entry.rating)[2];
     const action=p.state==='manual'?'撤销手动通过':p.state==='ac'?'已由 Codeforces 确认':'手动标为已通过';
     const details=active?'':'<td><span class="badge" style="--tone:'+tone+'">'+entry.rating+'</span></td>'+
       '<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>'+
@@ -218,6 +285,7 @@ function acceptProfile(name,data) {
     loadProfile();
   }
   historyData=data;
+  solvesByDay=Trace.acceptedByDay(data.solves);
   notice();
   const saved=saveProfile();
   clearFilters();
@@ -243,7 +311,7 @@ async function syncProfile(name,forceFull=false) {
   if(busy)return;
   if(!validHandle(name)){notice('请输入有效的 Codeforces 用户名。',true);return;}
   busy=true;
-  $('sync').disabled=$('handle').disabled=$('offline').disabled=$('info').disabled=true;
+  $('fillCalendar').disabled=$('sync').disabled=$('handle').disabled=$('offline').disabled=$('info').disabled=true;
   $('sync').classList.add('busy');
   $('sync').querySelector('span').textContent='同步中';
   try {
@@ -262,7 +330,7 @@ async function syncProfile(name,forceFull=false) {
     notice('同步失败，仍显示 '+(handle||'本地访客')+' 的记录。'+err.message,true);
   } finally {
     busy=false;
-    $('sync').disabled=$('handle').disabled=$('offline').disabled=$('info').disabled=false;
+    $('fillCalendar').disabled=$('sync').disabled=$('handle').disabled=$('offline').disabled=$('info').disabled=false;
     $('sync').classList.remove('busy');
     $('sync').querySelector('span').textContent='同步进度';
   }
@@ -321,7 +389,8 @@ $('info').onclick=()=>{
   '<p>每个账号首次全量同步，之后只获取新增提交并复查近期评测。若较早的提交被重测或公开范围变化，可重新全量同步，手动标记会保留。'+
   (handle?'<br><button class="link" id="resync">重新全量同步 '+escaped(handle)+'</button>':'')+'</p>'+
   '<p>普通题和 Gym 使用相同规则。同步或导入成功后，没有匹配到提交记录的题目显示为「未尝试」。公开记录可能不完整，已通过的题目可手动补记。尚未同步或评测结果未确定时，未标记通过的题目显示为「待确认」。</p>'+
-  '<p>进度按唯一题号计算。日历按题单发布日期展示，颜色在同步前表示平均难度，同步后表示通过比例。</p>'+
+  '<p>题单进度按唯一题号计算。按出题日查看时，颜色在记录进度前表示平均难度，之后表示通过比例。点击格子筛选当天的题目。</p>'+
+  '<p>「CF 通过难度」按北京时间统计整个账号每天公开通过的题目。同日同题只计一次，手动标记不计入。颜色表示当天最高的官方评分，只有未评分题时显示斜纹。悬停或点击可查看原题链接。</p>'+
   '<p>预设题单来自 '+anchor(Trace.repository+'/tree/'+DAILY_CF.revision,'','Yawn-Sean / Daily_CF_Problems ↗')+'。难度和标签沿用原仓库，Gym 难度为估计值。点击标题可以切换题单。</p>'+
   '<p>进度与自定义题单存在本机，清除浏览器数据会丢失。'+(handle?'切回访客可查看未登录时的标记。':'')+'</p>'+
   (handle?'<button class="outline" id="guest">切回访客</button>':'')+
@@ -353,7 +422,7 @@ $('chooser').onclick=()=>{
 };
 function closeMenu() { $('lists').hidden=true;$('chooser').setAttribute('aria-expanded','false'); }
 document.addEventListener('click',e=>{if(!e.target.closest('.headline'))closeMenu();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();hideTip();}});
 $('lists').onclick=e=>{
   const b=e.target.closest('[data-list]');
   if(b){openList(+b.dataset.list);closeMenu();}
@@ -376,22 +445,70 @@ $('showTags').onclick=()=>{
 $('showTags').setAttribute('aria-label','隐藏标签');
 $('reset').onclick=$('clearAll').onclick=()=>{clearFilters();filter();};
 $('clearDay').onclick=()=>{day='';filter();};
-$('grid').onclick=e=>{
-  const date=e.target.dataset.day;
-  if(date){const old=day;clearFilters();day=old===date?'':date;filter();}
+function changeMode(mode) {
+  if (calendarMode===mode) return;
+  calendarMode=mode;
+  save('calendarMode',mode);
+  drawCalendar();
+  if (day) {day='';filter();}
+}
+$('calendarTitle').onclick=()=>changeMode('list');
+$('ratingView').onclick=()=>changeMode('cf');
+$('fillCalendar').onclick=()=>{
+  if (!handle) return $('handle').focus();
+  $('handle').value=handle;
+  return syncProfile(handle,true);
 };
+function solveLinks(iso) {
+  return '<div class="solveList">'+solvesByDay.get(iso).map(p=>{
+    const color=p.rating?band(p.rating)[1]:unrated;
+    return anchor(p.url,'solve','<i style="--cell:'+color+'"></i><span>'+escaped(p.name)+' ('+(p.rating||'暂无评分')+')</span>');
+  }).join('')+'</div>';
+}
+$('grid').onclick=e=>{
+  const {day:date,solved}=e.target.dataset;
+  if(date){const old=day;clearFilters();day=old===date?'':date;filter();}
+  if(solved) {
+    hideTip();
+    dialog(solved+' · '+ratingCell(solved).label,solveLinks(solved));
+  }
+};
+let tipTimer;
+function hideTip() {
+  clearTimeout(tipTimer);
+  $('tip').hidden=true;
+}
+function leaveTip() {
+  clearTimeout(tipTimer);
+  tipTimer=setTimeout(hideTip,160);
+}
 function tip(e) {
   const el=e.target;
-  if(!el.dataset.day)return;
+  const {day,solved}=el.dataset;
+  if(!day && !solved)return;
+  clearTimeout(tipTimer);
+  const panel=$('tip');
+  panel.classList.toggle('interactive',!!solved);
+  if (solved) panel.innerHTML='<strong>'+solved+' · '+ratingCell(solved).label+'</strong>'+solveLinks(solved);
+  else panel.textContent=el.getAttribute('aria-label');
+  panel.hidden=false;
+  panel.scrollTop=0;
   const box=el.getBoundingClientRect();
-  $('tip').textContent=el.getAttribute('aria-label');
-  $('tip').style.top=(box.top-7)+'px';
-  $('tip').style.left=Math.max(113,Math.min(innerWidth-113,box.left+box.width/2))+'px';
-  $('tip').hidden=false;
+  const {width,height}=panel.getBoundingClientRect();
+  const left=box.left+(box.width-width)/2;
+  panel.style.left=Math.max(8,Math.min(innerWidth-width-8,left))+'px';
+  panel.style.top=(box.top>=height+10?box.top-height-2:box.bottom+2)+'px';
 }
 $('grid').onmouseover=$('grid').onfocusin=tip;
-$('grid').onmouseout=$('grid').onfocusout=()=>{$('tip').hidden=true;};
-$('year').onchange=()=>{day='';drawCalendar();filter();};
+$('grid').onmouseout=$('grid').onfocusout=$('tip').onmouseleave=$('tip').onfocusout=leaveTip;
+$('tip').onmouseenter=$('tip').onfocusin=()=>clearTimeout(tipTimer);
+document.addEventListener('scroll',e=>{if(e.target!==$('tip'))hideTip();},true);
+window.addEventListener('resize',hideTip);
+$('year').onchange=()=>{
+  calendarYears[currentMode()]=$('year').value;
+  drawCalendar();
+  if (day) {day='';filter();}
+};
 $('pagination').onclick=e=>{
   const b=e.target.closest('[data-page]');
   if(!b || b.disabled)return;
@@ -414,8 +531,4 @@ $('rows').onclick=e=>{
   page=Math.min(previous,Math.ceil(filtered.length/pageSize)||1);table();
 };
 loadProfile();
-for(const year of [...new Set(preset.flatMap(p=>p.dates.map(d=>d.slice(0,4))))].sort().reverse()){
-  $('year').add(new Option(year+' 年',year));
-}
 openList(active);
-$('calScroll').scrollLeft=$('calScroll').scrollWidth;

@@ -52,18 +52,49 @@ const Trace = (() => {
     });
     return {items:[...items.values()],errors,duplicates};
   }
-  const emptyHistory = () => ({passed:[],attempted:[],pending:[],synced:0});
+  const emptyHistory = () => ({passed:[],attempted:[],pending:[],solves:[],synced:0});
   function summarize(submissions, base=emptyHistory()) {
     const passed = new Set(base.passed), attempted = new Set(base.attempted), pending = new Set(base.pending);
+    const solves = [...(base.solves || [])];
     for (const s of submissions) {
       const id = s.problem?.contestId ?? s.contestId, idx = s.problem?.index;
-      if (!Number.isInteger(id) || !idx) continue;
+      if (!Number.isSafeInteger(id) || id<=0 || typeof idx!=='string' || !/^[a-z0-9]+(?:\.[a-z0-9]+)*$/i.test(idx)) continue;
       const k = key(id,idx);
-      if (s.verdict==='OK') passed.add(k);
+      if (s.verdict==='OK') {
+        passed.add(k);
+        const {creationTimeSeconds:time,problem:{name,rating}}=s;
+        if (Number.isSafeInteger(time) && time>0 && time<lastTimestamp) {
+          solves.push([time,k,typeof name==='string'?name:'',Number.isInteger(rating)&&rating>0?rating:null]);
+        }
+      }
       else if (!s.verdict || ['TESTING','SUBMITTED','SKIPPED','FAILED'].includes(s.verdict)) pending.add(k);
       else attempted.add(k);
     }
-    return {passed:[...passed],attempted:[...attempted],pending:[...pending],synced:Date.now()};
+    return {passed:[...passed],attempted:[...attempted],pending:[...pending],solves,synced:Date.now()};
+  }
+  // Use the same calendar date in every browser, including around midnight.
+  const beijingOffset = 8*3600;
+  const lastTimestamp = Date.UTC(10000,0,1)/1000-beijingOffset;
+  const beijingDate = seconds => new Date((seconds+beijingOffset)*1000).toISOString().slice(0,10);
+  function acceptedByDay(solves=[]) {
+    const days=new Map();
+    const seen=new Map();
+    for (const [time,k,name,rating] of [...solves].sort((a,b)=>a[0]-b[0])) {
+      const date=beijingDate(time);
+      const entry=date+'/'+k;
+      const earlier=seen.get(entry);
+      if (earlier) {
+        // A later sync can supply the rating missing from a contest-day AC.
+        if (rating) earlier.rating=rating;
+        continue;
+      }
+      if (!days.has(date)) days.set(date,[]);
+      const p=problem(...k.split('/'));
+      const solve={code:p.code,url:p.url,name:name||p.code,rating};
+      seen.set(entry,solve);
+      days.get(date).push(solve);
+    }
+    return days;
   }
   function classifier(history, manual) {
     const ac = new Set(history.passed), tried = new Set(history.attempted), pending = new Set(history.pending);
@@ -95,6 +126,8 @@ const Trace = (() => {
   function canResume(history, handle) {
     const cp = history?.checkpoint;
     return !!history?.synced && cp?.handle===handle.toLowerCase() &&
+      Array.isArray(history.solves) && Number.isSafeInteger(cp.recentSolves) &&
+      cp.recentSolves>=0 && cp.recentSolves<=history.solves.length &&
       Number.isSafeInteger(cp.newest) && Number.isSafeInteger(cp.anchor) &&
       cp.newest>=cp.anchor && (cp.anchor>0 || cp.newest===0) &&
       groups.every(g=>Array.isArray(history[g]) && Array.isArray(cp.recentOnly?.[g]));
@@ -109,6 +142,8 @@ const Trace = (() => {
     }
     const base = emptyHistory();
     if (previous) {
+      // Replace the replayed ACs, including any whose verdict has changed.
+      base.solves=previous.solves.slice(previous.checkpoint.recentSolves);
       for (const g of groups) {
         const replay = new Set(previous.checkpoint.recentOnly[g]);
         base[g] = previous[g].filter(k=>!replay.has(k));
@@ -116,6 +151,7 @@ const Trace = (() => {
     }
     const history = summarize(rows.slice(size),base);
     const recent = summarize(rows.slice(0,size));
+    history.solves=recent.solves.concat(history.solves);
     const recentOnly = {};
     for (const g of groups) {
       // Keep older evidence for the same problem if a recent verdict changes.
@@ -125,7 +161,8 @@ const Trace = (() => {
     }
     history.checkpoint = {
       handle:handle.toLowerCase(), newest:rows[0]?.id ?? 0, anchor:rows[size-1]?.id ?? 0,
-      recentOnly, added:previous ? rows.filter(s=>s.id>previous.checkpoint.newest).length : null
+      recentOnly, recentSolves:recent.solves.length,
+      added:previous ? rows.filter(s=>s.id>previous.checkpoint.newest).length : null
     };
     return history;
   }
@@ -164,6 +201,6 @@ const Trace = (() => {
       from+=limit;
     }
   }
-  return {repository,number,problem,preset,parseList,emptyHistory,summarize,classifier,api,unpack,historyFor};
+  return {repository,number,problem,preset,parseList,emptyHistory,summarize,beijingDate,acceptedByDay,classifier,api,unpack,historyFor};
 })();
 if (typeof module !== 'undefined') module.exports = Trace;

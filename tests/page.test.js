@@ -11,12 +11,14 @@ function load(storage=new Map(),request) {
   const nodes=new Map();
   function element() {
     return {value:'',parentElement:{},dataset:{},classList:{toggle(){},add(){},remove(){}},
-      style:{setProperty(){}},querySelector(){return null;},setAttribute(){},
+      style:{setProperty(){}},querySelector(){return null;},setAttribute(){},showModal(){this.open=true;},
+      getBoundingClientRect(){return {width:250,height:100};},
       add(option){if(!this.value)this.value=option.value;},replaceChildren(){this.value='';}};
   }
   for(const [,id] of html.matchAll(/\bid="([^"]+)"/g))nodes.set(id,element());
   const get=id=>{assert.ok(nodes.has(id),'Missing element '+id);return nodes.get(id);};
   const context=vm.createContext({
+    window:{addEventListener(){}},setTimeout,clearTimeout,innerWidth:800,
     document:{getElementById:get,querySelectorAll(){return [];},querySelector:element,addEventListener(){}},
     Option:class{constructor(label,value){this.value=value;}},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}
@@ -60,6 +62,66 @@ test('rows reflect accepted, attempted and neutral states, including manual chan
   assert.deepEqual(states(),['done','done','new','new']);
   toggle();
   assert.deepEqual(states(),['done','tried','new','new']);
+});
+test('rating heatmap shows daily maximum and clickable ACs from the whole account, independently of list filters',()=>{
+  const storage=new Map(),{get,run}=load(storage);
+  const ac=(index,name,rating,when)=>({verdict:'OK',problem:{contestId:2230,index,name,rating},
+    creationTimeSeconds:Date.parse(when+'+08:00')/1000});
+  const rows=[ac('C','Arrange the Numbers in a Circle',1300,'2026-05-18T23:08'),
+    ac('B','Digit String',1000,'2026-05-18T22:46'),ac('A','Optimal Purchase',800,'2026-05-18T22:37'),
+    ac('D','<b>&',null,'2020-02-29T12:00')];
+  run("acceptProfile('sample',Trace.summarize("+JSON.stringify(rows)+"))");
+  get('year').value='2026';get('year').onchange();
+  assert.match(get('grid').innerHTML,/--cell:#e5e9f1" data-day="2026-12-25"/);
+  get('grid').onclick({target:{dataset:{day:'2026-12-25'}}});
+  get('ratingView').onclick();
+  assert.equal(get('selection').hidden,true);
+  assert.match(get('grid').innerHTML,/--cell:#77df82" data-solved="2026-05-18" aria-label="2026-05-18 · 通过 3 题 · 最高难度 1300"/);
+  assert.doesNotMatch(get('grid').innerHTML,/data-day=/);
+  const target={dataset:{solved:'2026-05-18'},getBoundingClientRect:()=>({left:0,top:180,width:12})};
+  get('grid').onmouseover({target});
+  assert.equal(get('tip').hidden,false);
+  assert.equal(get('tip').style.left,'8px');
+  assert.match(get('tip').innerHTML,/Optimal Purchase \(800\).*Digit String \(1000\).*Arrange the Numbers in a Circle \(1300\)/);
+  assert.match(get('tip').innerHTML,/https:\/\/codeforces.com\/problemset\/problem\/2230\/C/);
+  get('grid').onclick({target});
+  assert.equal(get('tip').hidden,true);
+  assert.ok(get('modal').open);
+  assert.match(get('content').innerHTML,/Digit String/);
+  assert.equal(run('day'),'');
+  get('year').value='2020';get('year').onchange();
+  assert.match(get('grid').innerHTML,/repeating-linear-gradient[^"]+" data-solved="2020-02-29"/);
+  assert.equal((get('grid').innerHTML.match(/class="cell"/g)||[]).length,366);
+  get('grid').onclick({target:{dataset:{solved:'2020-02-29'}}});
+  assert.match(get('content').innerHTML,/&lt;b&gt;&amp; \(暂无评分\)/);
+  assert.match(load(storage).get('grid').innerHTML,/data-solved="2026-05-18"/);
+  get('calendarTitle').onclick();
+  assert.equal(get('year').value,'2026');
+  get('ratingView').onclick();
+  assert.equal(get('year').value,'2020');
+  run("acceptProfile('other',Trace.summarize([]))");
+  assert.doesNotMatch(get('grid').innerHTML,/data-solved=/);
+});
+test('rating bands use the highest official rating even on mixed days',()=>{
+  const {run}=load();
+  const colors=['#b9bec9','#77df82','#60d5bb','#a2a5ff','#ea83ef','#ffc176','#ff797f'];
+  for(const [i,rating] of [800,1200,1400,1600,1900,2100,2400].entries()) {
+    run("solvesByDay.set('day',[{rating:"+rating+"},{rating:null},{rating:800}])");
+    assert.equal(run("ratingCell('day').color"),colors[i]);
+    if(i) assert.equal(run('band('+(rating-1)+')[1]'),colors[i-1]);
+  }
+});
+test('heatmap distinguishes missing history and old profiles from a successful empty sync',async()=>{
+  const {get,run}=load(new Map(),()=>({status:'OK',result:[]}));
+  get('ratingView').onclick();
+  assert.equal(get('calendarPrompt').hidden,false);
+  assert.match(get('promptText').textContent,/同步 Codeforces/);
+  run("acceptProfile('test',{passed:[],attempted:[],pending:[],synced:1})");
+  assert.match(get('promptText').textContent,/旧记录/);
+  await get('fillCalendar').onclick();
+  assert.equal(get('calendarPrompt').hidden,true);
+  assert.match(get('calendarNote').textContent,/暂无/);
+  assert.match(get('notice').textContent,/全量同步完成/);
 });
 test('manual marks survive reload and remain isolated per account',()=>{
   const storage=new Map();
