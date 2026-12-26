@@ -29,19 +29,25 @@ nav,.line{gap:13px}
 .primary:hover:not(:disabled){background:#4d40cf}
 .lite{padding:7px 9px;color:var(--muted);font-size:13px;border-radius:6px}
 .heading{gap:24px;margin:36px 0 26px}
-.headline{position:relative;min-width:0}
-h1{font-size:31px;line-height:1.25;letter-spacing:-1px}
-h1 button{letter-spacing:inherit;max-width:100%;gap:12px}
-#title,.menu button span{overflow:hidden;text-overflow:ellipsis}
-h1 svg{color:var(--muted)}
+.headline{width:100%;min-width:0;container-type:inline-size}
+#title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#lists{display:flex;width:fit-content;gap:4px;padding:4px;background:white;border:1px solid #dfe3ec;border-radius:14px;box-shadow:0 2px 5px #283f7106}
+#lists button{padding:0 16px;min-height:44px;gap:9px;border-radius:10px;font-size:16px;font-weight:650}
+#lists span{border-radius:20px;padding:2px 8px;background:#f0f2f8;color:#58647b;font-size:12px;font-weight:500}
+#lists button:hover{background:var(--soft)}
+#lists button[aria-pressed=true]{background:var(--accent);color:white;box-shadow:0 2px 4px #382abe24}
+#lists button[aria-pressed=true] span{background:#ffffff30;color:white}
+#customLists{max-width:min(100%,300px);height:34px;color:var(--ink);text-overflow:ellipsis}
+#customLists.selected{color:var(--accent);background-color:var(--soft);border-color:#c7c3ff;font-weight:600}
+@container (max-width:570px){
+  #lists{display:grid;width:100%;grid-template-columns:1.1fr 1.24fr .86fr}
+  #lists button{flex-direction:column;gap:3px;padding:6px 0;font-size:clamp(12px,4cqw,15px)}
+  #lists span{font-size:11px}
+}
 .source{gap:13px;font-size:13px;color:var(--muted);margin-top:11px;flex-wrap:wrap;row-gap:6px}
 .source a{gap:6px}
 .source a svg:last-child{width:13px}
 .source a:not([hidden])~#range{border-left:1px solid #d9ddea;padding-left:13px}
-.menu{position:absolute;top:44px;left:0;z-index:5;width:min(338px,90vw);max-height:310px;overflow:auto;background:white;border:1px solid var(--line);box-shadow:0 10px 30px #1724451a;padding:6px;border-radius:12px}
-.menu button{justify-content:space-between;width:100%;padding:11px;border-radius:7px}
-.menu button:hover,.menu .selected{background:var(--soft);color:var(--accent)}
-.menu [data-list="-2"]+button{border-top:1px solid var(--line);margin-top:5px}
 .account{width:385px;flex:none}
 form{display:flex;gap:10px}
 .input{flex:1;color:#8c96aa}
@@ -205,7 +211,6 @@ textarea{height:135px;padding:10px;resize:vertical}
   .brand span,#showTags span,.line>.ico,.modeSuffix{display:none}
   .heading{margin-top:22px}
   nav,.line{gap:6px}
-  h1{font-size:26px}
   h2{font-size:16px}
   .source{font-size:12px}
   .source a:not([hidden])~#range{padding:0;border:none;width:100%}

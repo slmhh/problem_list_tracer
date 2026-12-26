@@ -14,14 +14,16 @@ function load(storage=new Map(),request) {
       style:{setProperty(){}},querySelector(){return null;},setAttribute(k,v){this[k]=String(v);},
       showModal(){this.open=true;},scrollIntoView(){},
       getBoundingClientRect(){return {width:250,height:100};},
-      add(option){if(!this.value)this.value=option.value;},replaceChildren(){this.value='';}};
+      children:[],append(child){this.children.push(child);},
+      add(option){this.append(option);if(!this.value)this.value=option.value;},
+      replaceChildren(...children){this.children=children;this.value='';}};
   }
   for(const [,id] of html.matchAll(/\bid="([^"]+)"/g))nodes.set(id,element());
   const get=id=>{assert.ok(nodes.has(id),'Missing element '+id);return nodes.get(id);};
   const context=vm.createContext({
     window:{addEventListener(){}},setTimeout,clearTimeout,innerWidth:800,
-    document:{getElementById:get,querySelectorAll(){return [];},querySelector:element,addEventListener(){}},
-    Option:class{constructor(label,value){this.value=value;}},
+    document:{getElementById:get,createElement:element,querySelectorAll(){return [];},querySelector:element,addEventListener(){}},
+    Option:class{constructor(label,value){this.label=label;this.value=String(value);}},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}
   });
   const run=code=>vm.runInContext(code,context);
@@ -32,15 +34,30 @@ function load(storage=new Map(),request) {
   }
   return {get,run};
 }
+test('catalog buttons expose counts and keep the active choice and its filters on repeated clicks',()=>{
+  const {get,run}=load();
+  const buttons=get('lists').children;
+  assert.deepEqual(buttons.map(b=>b['aria-label']),[
+    '小羊肖恩题单，'+run('count(preset.length)')+' 题','灵茶山艾府题单，8,715 题','合并题单，'+run('count(merged.length)')+' 题'
+  ]);
+  assert.equal(get('customLists').hidden,true);
+  for(const selected of buttons){
+    selected.onclick();
+    assert.deepEqual(buttons.filter(b=>b['aria-pressed']==='true'),[selected]);
+    get('query').value='CF662B';get('query').oninput();
+    selected.onclick();
+    assert.equal(get('query').value,'CF662B');
+    assert.equal(get('result').textContent,'1');
+  }
+});
 test('the three catalogs share progress, preserve custom IDs and show both source links',()=>{
   const storage=new Map();
   const {get,run}=load(storage);
-  const choose=id=>get('lists').onclick({target:{closest:()=>({dataset:{list:String(id)}})}});
+  const [daily,tea,merged]=get('lists').children;
   assert.equal(get('title').textContent,'小羊肖恩题单');
-  assert.match(get('lists').innerHTML,/小羊肖恩题单.*灵茶山艾府题单.*合并题单/);
   get('query').value='CF662B';get('query').oninput();
   get('rows').onclick({target:{closest:()=>({dataset:{i:'0'}})}});
-  choose(-1);
+  tea.onclick();
   assert.equal(get('title').textContent,'灵茶山艾府题单');
   assert.equal(get('result').textContent,'8,715');
   assert.equal(get('calendarModes').hidden,true);
@@ -58,7 +75,7 @@ test('the three catalogs share progress, preserve custom IDs and show both sourc
   get('status').value='done';get('status').onchange();
   assert.equal(get('result').textContent,'1');
   assert.match(get('rows').innerHTML,/手动通过.*CF662B.*2200/);
-  choose(-2);
+  merged.onclick();
   assert.equal(get('title').textContent,'合并题单');
   assert.equal(get('calendarModes').hidden,false);
   assert.equal(get('result').textContent,run('count(preset.length+lingcha.length-overlap)'));
@@ -72,11 +89,18 @@ test('the three catalogs share progress, preserve custom IDs and show both sourc
   assert.equal(get('compactSort').value,'day-desc');
   get('grid').onclick({target:{dataset:{day:'2024-04-19'}}});
   assert.match(get('rows').innerHTML,/手动通过.*CF662B.*2200.*2024-04-19.*github\.com.*luogu\.com\.cn\/problem\/solution\/CF662B/);
-  choose(0);
+  daily.onclick();
   get('query').value='CF662B';get('query').oninput();
   assert.match(get('rows').innerHTML,/手动通过.*CF662B.*2100/);
-  run("lists.push({name:'Practice',keys:['662/B']});save('lists',lists)");
-  choose(1);
+  run("lists.push({name:'Practice',keys:['662/B']});save('lists',lists);openList(1)");
+  daily.onclick();
+  const custom=get('customLists');
+  assert.equal(custom.hidden,false);
+  assert.equal(custom.value,'');
+  assert.equal(custom.children[0].disabled,true);
+  assert.equal(custom.children[1].label,'Practice · 1 题');
+  custom.value='1';custom.onchange();
+  assert.ok(get('lists').children.every(b=>b['aria-pressed']==='false'));
   assert.equal(load(storage).get('title').textContent,'Practice');
   assert.match(get('rows').innerHTML,/手动通过/);
 });
@@ -97,7 +121,7 @@ test('page initializes from local files and filters by day and topic',()=>{
   assert.match(get('rows').innerHTML,/cf1195d2\.md/);
   run("lists.push({name:'<example>',keys:['4/A','105712/E']});openList(1)");
   assert.match(get('rows').innerHTML,/CF4A/);
-  assert.doesNotMatch(get('lists').innerHTML,/<example>/);
+  assert.equal(get('customLists').children[1].label,'<example> · 2 题');
 });
 test('rows reflect accepted, attempted and neutral states, including manual changes',()=>{
   const {get,run}=load();

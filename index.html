@@ -18,9 +18,10 @@
   <main class="wrap">
     <div class="heading">
       <div class="headline">
-        <h1><button id="chooser" aria-expanded="false" aria-controls="lists" title="切换题单"><span id="title">小羊肖恩题单</span><i data-icon="chevron"></i></button></h1>
-        <div id="lists" class="menu" hidden></div>
+        <h1 id="title">小羊肖恩题单</h1>
+        <div id="lists" role="group" aria-label="切换题单"></div>
         <div class="source">
+          <select id="customLists" aria-label="自定义题单" hidden></select>
           <a id="source" href="https://github.com/Yawn-Sean/Daily_CF_Problems" target="_blank" rel="noopener noreferrer"><i data-icon="github"></i> Daily CF Problems <i data-icon="external"></i></a>
           <a id="lingSource" href="https://www.luogu.com.cn/training/465300" target="_blank" rel="noopener noreferrer" hidden>洛谷题单 465300 <i data-icon="external"></i></a>
           <span id="range"></span>

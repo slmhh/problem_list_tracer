@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const paths = {
   upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',
   info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v5m0-9v.1',
-  chevron:'m6 9 6 6 6-6', external:'M14 4h6v6m0-6L10 14m0-10H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5',
+  external:'M14 4h6v6m0-6L10 14m0-10H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5',
   github:'M9 22v-3c-4 .8-4-2-6-2m12 5v-4a3.4 3.4 0 0 0-1-2.5c3.5-.4 7-1.7 7-7a5.6 5.6 0 0 0-1.5-4A5 5 0 0 0 19 1s-1.5-.4-4 1.3a14 14 0 0 0-6 0C6.5.6 5 1 5 1a5 5 0 0 0-.5 3.5A5.6 5.6 0 0 0 3 8.5c0 5.3 3.5 6.6 7 7A3.4 3.4 0 0 0 9 18',
   user:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2c0-6 16-6 16 0v2',
   sync:'M21 4v6h-6M3 20v-6h6M4 9a8 8 0 0 1 14-3l3 4M3 14l3 4a8 8 0 0 0 14-3',
@@ -100,10 +100,17 @@ function openList(index) {
     active===TEA ? '按难度分册 · 册内按洛谷通过人数排序' :
     active===MERGED ? '已合并 '+count(overlap)+' 道重复题' :
     preset[0].day.replaceAll('-','.')+' – '+preset.at(-1).day.replaceAll('-','.');
-  const option=(id,name,n)=>'<button data-list="'+id+'" class="'+(active===id?'selected':'')+
-    '"><span>'+escaped(name)+'</span>'+count(n)+'</button>';
-  $('lists').innerHTML = [...catalogs].map(([id,c])=>option(id,c.name,c.items.length)).join('')+
-    lists.map((l,i)=>option(i+1,l.name,l.keys.length)).join('');
+  for(const [id,catalog] of catalogs) catalog.button.setAttribute('aria-pressed',id===active);
+  const custom=$('customLists');
+  custom.hidden=!lists.length;
+  if(lists.length){
+    const prompt=new Option('自定义题单 ('+lists.length+')','');
+    prompt.disabled=true;
+    custom.replaceChildren(prompt);
+    lists.forEach((l,i)=>custom.add(new Option(l.name+' · '+count(l.keys.length)+' 题',i+1)));
+    custom.value=list?String(active):'';
+    custom.classList.toggle('selected',!!list);
+  }
   $('calendarModes').hidden = !hasDaily();
   $('customTitle').hidden = hasDaily();
   $('tag').hidden=$('rating').hidden=!!list;
@@ -487,7 +494,7 @@ $('info').onclick=()=>{
   '<p>普通题和 Gym 使用相同规则。同步或导入成功后，没有匹配到提交记录的题目显示为「未尝试」。公开记录可能不完整，已通过的题目可手动补记。尚未同步或评测结果未确定时，未标记通过的题目显示为「待确认」。</p>'+
   '<p>题单进度按唯一题号计算。按出题日查看时，颜色在记录进度前表示平均难度，之后表示通过比例。点击格子筛选当天的题目。</p>'+
   '<p>「CF 通过难度」按北京时间统计整个账号每天公开通过的题目。同日同题只计一次，手动标记不计入。颜色表示当天最高难度。每题优先使用官方评分，缺少官方评分的 Gym 题采用 Daily CF Problems 最近一次收录时的估分。当天所有题都没有可用评分时显示斜纹。悬停或点击可查看评分和原题链接。</p>'+
-  '<p>点击标题切换题单。小羊肖恩题单来自 '+anchor(Trace.repository+'/tree/'+DAILY_CF.revision,'','Daily CF Problems ↗')+'，Gym 难度为估计值。灵茶山艾府题单来自 '+anchor('https://www.luogu.com.cn/training/465300','','洛谷 465300 ↗')+'，保留原分册顺序，热门题可在分册中筛选。</p>'+
+  '<p>点击页面顶部的题单按钮即可切换，已导入的题单可在下方的「自定义题单」中选择。小羊肖恩题单来自 '+anchor(Trace.repository+'/tree/'+DAILY_CF.revision,'','Daily CF Problems ↗')+'，Gym 难度为估计值。灵茶山艾府题单来自 '+anchor('https://www.luogu.com.cn/training/465300','','洛谷 465300 ↗')+'，保留原分册顺序，热门题可在分册中筛选。</p>'+
   '<p>合并题单按题号去重，重合题沿用灵茶分册难度，保留小羊出题日期和两边的题解入口。按出题日统计时只计算有日期的题目。洛谷题解入口可能需要登录。</p>'+
   '<p>进度与自定义题单存在本机，清除浏览器数据会丢失。'+(handle?'切回访客可查看未登录时的标记。':'')+'</p>'+
   (handle?'<button class="outline" id="guest">切回访客</button>':'')+
@@ -513,17 +520,17 @@ $('random').onclick=()=>{
     anchor(p.url,'primary','去 Codeforces 做题 '+icon('external')));
 };
 $('close').onclick=closeDialog;
-$('chooser').onclick=()=>{
-  $('lists').hidden=!$('lists').hidden;
-  $('chooser').setAttribute('aria-expanded',!$('lists').hidden);
-};
-function closeMenu() { $('lists').hidden=true;$('chooser').setAttribute('aria-expanded','false'); }
-document.addEventListener('click',e=>{if(!e.target.closest('.headline'))closeMenu();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeMenu();hideTip();}});
-$('lists').onclick=e=>{
-  const b=e.target.closest('[data-list]');
-  if(b){openList(+b.dataset.list);closeMenu();}
-};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
+for(const [id,catalog] of catalogs){
+  const button=document.createElement('button');
+  const total=count(catalog.items.length);
+  button.innerHTML=escaped(catalog.name)+'<span>'+total+'</span>';
+  button.setAttribute('aria-label',catalog.name+'，'+total+' 题');
+  button.onclick=()=>{if(active!==id)openList(id);};
+  $('lists').append(button);
+  catalog.button=button;
+}
+$('customLists').onchange=()=>openList(+$('customLists').value);
 $('query').oninput=filter;
 for(const id of inputs) $(id).onchange=()=>{
   if(id==='month' && $('month').value)day='';
