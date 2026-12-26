@@ -67,18 +67,17 @@ jobs:
           echo "changed=true" >> "$GITHUB_OUTPUT"
           echo "Updated from Yawn-Sean/Daily_CF_Problems@$(git -C upstream rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
 
-      # A GITHUB_TOKEN push does not automatically rebuild branch-based Pages.
+      # Branch-based Pages may already be building this commit. If GitHub
+      # skipped the bot push or a previous build failed, request it explicitly.
       - name: Request a GitHub Pages build if needed
         env:
           GH_TOKEN: ${{ github.token }}
           CHANGED: ${{ steps.publish.outputs.changed }}
         run: |
-          if [[ "$CHANGED" != true ]]; then
-            # Also recover if a previous run pushed the data but publication failed.
-            latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq 'select(.status != "errored") | .commit')
-            if [[ "$latest" == "$(git rev-parse HEAD)" ]]; then
-              echo "Pages is up to date."
-              exit 0
-            fi
+          if [[ "$CHANGED" == true ]]; then sleep 5; fi
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq 'select(.status != "errored") | .commit')
+          if [[ "$latest" == "$(git rev-parse HEAD)" ]]; then
+            echo "Pages is current or building this commit."
+            exit 0
           fi
           gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"

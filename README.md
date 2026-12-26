@@ -30,7 +30,7 @@
 
 [Sync Daily CF Problems](https://github.com/slmhh/problem_list_tracer/actions/workflows/sync-daily-cf.yml) 计划于每天北京时间 07:17 检查上游 `main`，也可在 Actions 中选择 `Run workflow` 手动运行。更新会加入新题，补充标签和缺失的题解链接，保留已有难度、标签和题解链接。若已有题目消失、同日题目重复或测试失败，工作流会停止并保留原版本。
 
-仅当题单内容变化时，工作流才会将 `daily.js` 和 `CF-Tracker.html` 提交到 `main`，并主动请求 GitHub Pages 重新构建。工作流使用仓库自带的 `GITHUB_TOKEN`，需要 `contents: write` 和 `pages: write`。上游仅有个人提交时不会生成新版本。
+仅当题单内容变化时，工作流才会将 `daily.js` 和 `CF-Tracker.html` 提交到 `main`。随后检查 GitHub Pages 构建状态，必要时补发构建请求。工作流使用仓库自带的 `GITHUB_TOKEN`，需要 `contents: write` 和 `pages: write`。上游仅有个人提交时不会生成新版本。
 
 在线版刷新即可加载已发布的题单。下载到本机的单文件版需要重新下载。自动更新只处理公共题单，个人提交记录仍需点击「同步进度」更新。
 
