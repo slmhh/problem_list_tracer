@@ -37,10 +37,11 @@ h1 svg{color:var(--muted)}
 .source{gap:13px;font-size:13px;color:var(--muted);margin-top:11px;flex-wrap:wrap;row-gap:6px}
 .source a{gap:6px}
 .source a svg:last-child{width:13px}
-.source a:not([hidden])+#range{border-left:1px solid #d9ddea;padding-left:13px}
+.source a:not([hidden])~#range{border-left:1px solid #d9ddea;padding-left:13px}
 .menu{position:absolute;top:44px;left:0;z-index:5;width:min(338px,90vw);max-height:310px;overflow:auto;background:white;border:1px solid var(--line);box-shadow:0 10px 30px #1724451a;padding:6px;border-radius:12px}
 .menu button{justify-content:space-between;width:100%;padding:11px;border-radius:7px}
 .menu button:hover,.menu .selected{background:var(--soft);color:var(--accent)}
+.menu [data-list="-2"]+button{border-top:1px solid var(--line);margin-top:5px}
 .account{width:385px;flex:none}
 form{display:flex;gap:10px}
 .input{flex:1;color:#8c96aa}
@@ -107,6 +108,7 @@ button.cell:hover,.cell.active,.cell:focus-visible{outline:2px solid var(--accen
 #compactMode[aria-pressed=true]{background:var(--soft);color:var(--accent);border-color:#c9c3ff}
 .filters{padding:0 24px 18px;display:flex;align-items:center;gap:10px}
 .filters select{flex:1;max-width:145px;font-size:13px}
+#section{flex:1.35;max-width:165px;text-overflow:ellipsis}
 .filters .input{flex:2;min-width:170px;font-size:13px}
 .filters .input,.filters select{height:37px}
 .filters select.used,#clearDay{background-color:var(--soft);color:var(--accent);border-color:#d6d1ff}
@@ -136,6 +138,8 @@ td a{display:inline-flex;align-items:center;gap:7px}
 .tagCol{white-space:normal}
 .hideTags .tagCol{display:none}
 .date{color:#68738b;font-size:13px}
+.sectionLink{color:var(--accent)}
+.sectionLink:hover{text-decoration:underline}
 .solution{font-size:13px;color:var(--accent);gap:5px}
 .solution:hover{text-decoration:underline}
 .noSolution{color:var(--muted);text-align:center}
@@ -173,6 +177,8 @@ textarea{height:135px;padding:10px;resize:vertical}
   .metrics{gap:15px}
   #ring{width:115px}
   .filters{display:grid;grid-template-columns:repeat(6,1fr)}
+  .merged .filters{grid-template-columns:repeat(5,minmax(0,1fr)) minmax(155px,1.3fr) auto}
+  #month[hidden]+#section{grid-column:span 2}
   .filters .input{grid-column:1/-1}
   .filters select{max-width:none}
   td,th{padding-left:14px}
@@ -184,7 +190,9 @@ textarea{height:135px;padding:10px;resize:vertical}
   .overview .metrics{gap:30px;justify-content:flex-start;margin:10px 0 0}
   #ring{width:106px;padding:10px}
   #counts{grid-template-columns:1fr 1fr;column-gap:30px}
-  .filters{grid-template-columns:repeat(3,1fr)}
+  .filters,.merged .filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .merged #tag{grid-column:span 2}
+  #section{max-width:none;grid-column:span 2}
   .problems{margin-top:14px}
   .problems .sectionHead{padding:16px}
   #compactList{padding:0 16px}
@@ -200,7 +208,7 @@ textarea{height:135px;padding:10px;resize:vertical}
   h1{font-size:26px}
   h2{font-size:16px}
   .source{font-size:12px}
-  .source a:not([hidden])+#range{padding:0;border:none;width:100%}
+  .source a:not([hidden])~#range{padding:0;border:none;width:100%}
   .overview,.calendar{padding:14px 16px}
   #calendarModes button{padding:7px 8px;font-size:12px}
   #year{font-size:12px;padding:0 23px 0 8px;background-position:right 5px center}

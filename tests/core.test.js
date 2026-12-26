@@ -5,6 +5,35 @@ const vm=require('node:vm');
 const Trace=require('../core.js');
 const data=vm.runInNewContext(fs.readFileSync(require.resolve('../daily.js'),'utf8')+'\nDAILY_CF');
 const list=Trace.preset(data);
+const catalog=vm.runInNewContext(fs.readFileSync(require.resolve('../lingcha.js'),'utf8')+'\nLINGCHA');
+const tea=Trace.lingcha(catalog);
+test('Luogu catalog preserves numbered sections and the separate popular order without duplicates',()=>{
+  assert.equal(new Set(catalog.sections.map(s=>s[0])).size,catalog.sections.length);
+  assert.equal(catalog.sections.length,207);
+  assert.equal(tea.length,8715);
+  assert.equal(tea.length,new Set(tea.map(p=>p.key)).size);
+  assert.deepEqual(tea.slice(0,3).map(p=>p.code),['CF4A','CF9A','CF12A']);
+  assert.equal(tea[0].section.id,465316);
+  assert.ok(tea[0].tags.includes('数学'));
+  const popular=tea.filter(p=>p.hot).sort((a,b)=>a.hot.rank-b.hot.rank);
+  assert.equal(popular.length,1000);
+  assert.deepEqual(popular.slice(0,3).map(p=>p.code),['CF896C','CF865D','CF896E']);
+  assert.ok(popular.every(p=>p.rating>=2400));
+  assert.ok(tea.every((p,n)=>p.section.rank===n && p.rating>=800 && p.rating<=3500 &&
+    p.tags.every(Boolean) && !p.dates.length && p.luogu.endsWith('/'+p.code)));
+});
+test('merging preserves daily dates, original ratings, source links and a unique problem identity',()=>{
+  const merged=Trace.mergePresets(list,tea);
+  assert.equal(merged.length,new Set([...list,...tea].map(p=>p.key)).size);
+  const original=list.find(p=>p.key==='662/B'), shared=merged.find(p=>p.key==='662/B');
+  assert.equal(original.rating,2100);
+  assert.equal(original.section,undefined);
+  assert.equal(shared.rating,2200);
+  assert.ok(shared.section && shared.luogu);
+  assert.equal(shared.entries['2024-04-19'].solution,original.entries['2024-04-19'].solution);
+  assert.ok(original.tags.every(t=>shared.tags.includes(t)));
+  assert.equal(merged.find(p=>p.key==='105873/G').dates.length,2);
+});
 const user='Sample';
 function submission(id,index,verdict,contestId=687){
   return {id,problem:{contestId,index},author:{members:[{handle:user}]},verdict};

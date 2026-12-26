@@ -28,6 +28,17 @@ const colors = {done:'#5a4ae6',tried:'#eba750',new:'#94a4bd',unknown:'#e5e9f2'};
 const done = p => ['ac','manual'].includes(p.state);
 const progressState = p => done(p) ? 'done' : p.state;
 const preset = Trace.preset(DAILY_CF);
+const lingcha = Trace.lingcha(LINGCHA);
+const merged = Trace.mergePresets(preset,lingcha);
+// Keep 0 and positive IDs compatible with previously saved custom lists.
+const DAILY=0, TEA=-1, MERGED=-2;
+const catalogs = new Map([
+  [DAILY,{name:'小羊肖恩题单',items:preset}],
+  [TEA,{name:'灵茶山艾府题单',items:lingcha}],
+  [MERGED,{name:'合并题单',items:merged}]
+]);
+const overlap=preset.length+lingcha.length-merged.length;
+const hasDaily=()=>active===DAILY || active===MERGED;
 // Resolve estimates from the latest catalog, keeping saved CF ratings untouched.
 const gymEstimates = new Map(preset.filter(p=>p.gym).map(p=>[p.key,p.rating]));
 const solveRating = p => p.rating ?? gymEstimates.get(p.key);
@@ -70,35 +81,58 @@ function loadProfile() {
 function saveProfile() {
   return save(profileKey(),{history:historyData,manual:[...manual]}) && save('handle',handle);
 }
-const inputs = ['status','type','rating','tag','month'];
+const inputs = ['status','type','rating','tag','month','section'];
 function select(id,label,values) {
   const el = $(id);
   el.replaceChildren(new Option(label,''));
   for (const v of values) el.add(new Option(v,v));
 }
 function openList(index) {
-  active = lists[index-1] ? index : 0;
+  active = catalogs.has(index) || lists[index-1] ? index : DAILY;
   save('active',active);
   const list = lists[active-1];
-  problems = list ? list.keys.map(k=>Trace.problem(...k.split('/'))) : preset;
-  $('title').textContent = list?.name || 'Daily CF Problems';
-  $('source').hidden = !!active;
-  $('range').textContent = active ? '自定义题单 · 保存在本机' :
-      preset[0].day.replaceAll('-','.')+' – '+preset.at(-1).day.replaceAll('-','.');
-  $('lists').innerHTML = ['Daily CF Problems',...lists.map(l=>l.name)].map((title,i)=>
-    '<button data-list="'+i+'" class="'+(active===i?'selected':'')+'"><span>'+escaped(title)+'</span>'+count(i?lists[i-1].keys.length:preset.length)+'</button>').join('');
-  $('calendarModes').hidden = !!active;
-  $('customTitle').hidden = !active;
-  for (const id of ['tag','rating','month']) $(id).hidden = !!active;
-  $('sortDate').disabled = !!active;
-  $('sortRating').disabled = !!active;
-  $('sortDate').parentElement.hidden = !!active;
-  $('sortRating').parentElement.hidden = !!active;
-  document.querySelector('.problems').classList.toggle('custom',!!active);
+  const hasTea=active===TEA || active===MERGED;
+  problems = list ? list.keys.map(k=>Trace.problem(...k.split('/'))) : catalogs.get(active).items;
+  $('title').textContent = list?.name || catalogs.get(active).name;
+  $('source').hidden = !hasDaily();
+  $('lingSource').hidden = !hasTea;
+  $('range').textContent = list ? '自定义题单 · 保存在本机' :
+    active===TEA ? '按难度分册 · 册内按洛谷通过人数排序' :
+    active===MERGED ? '已合并 '+count(overlap)+' 道重复题' :
+    preset[0].day.replaceAll('-','.')+' – '+preset.at(-1).day.replaceAll('-','.');
+  const option=(id,name,n)=>'<button data-list="'+id+'" class="'+(active===id?'selected':'')+
+    '"><span>'+escaped(name)+'</span>'+count(n)+'</button>';
+  $('lists').innerHTML = [...catalogs].map(([id,c])=>option(id,c.name,c.items.length)).join('')+
+    lists.map((l,i)=>option(i+1,l.name,l.keys.length)).join('');
+  $('calendarModes').hidden = !hasDaily();
+  $('customTitle').hidden = hasDaily();
+  $('tag').hidden=$('rating').hidden=!!list;
+  $('type').hidden=active===TEA;
+  $('month').hidden=!hasDaily();
+  $('section').hidden=!hasTea;
+  if(hasTea) {
+    const el=$('section');
+    el.replaceChildren(new Option(active===MERGED?'全部来源':'全部分册',''));
+    if(active===MERGED) {
+      for(const [value,label] of [['both','两单共有'],['daily','仅小羊肖恩'],['tea','仅灵茶山艾府']])
+        el.add(new Option(label,value));
+    }
+    el.add(new Option('2400+ 热门题','hot'));
+    for (const [id,rating,part] of LINGCHA.sections) {
+      el.add(new Option((rating?'CF'+rating:'热门')+' · 第 '+part+' 册',(rating?'':'hot-')+id));
+    }
+  }
+  for (const id of ['sortDate','sortRating']) {
+    $(id).disabled=!!list;
+    $(id).parentElement.hidden=!!list;
+  }
+  const classes=document.querySelector('.problems').classList;
+  classes.toggle('custom',!!list);
+  classes.toggle('merged',active===MERGED);
   select('rating','全部难度',[...new Set(problems.map(p=>p.rating).filter(Boolean))].sort((a,b)=>a-b));
   select('tag','全部标签',[...new Set(problems.flatMap(p=>p.tags))].sort((a,b)=>a.localeCompare(b,'zh-CN')));
   select('month','全部月份',[...new Set(problems.flatMap(p=>p.dates.map(d=>d.slice(0,7))))].sort().reverse());
-  sort='day'; ascending=false;
+  sort='day'; ascending=active===TEA;
   clearFilters();
   update();
 }
@@ -162,7 +196,7 @@ function listCell(iso,synced) {
   const avg=ratings.reduce((v,r)=>v+r,0)/arr.length;
   return {color:palette[avg<1650?1:avg<1800?2:avg<1950?3:4],label:ratings.join(' / ')+' 分'};
 }
-const currentMode = () => active ? 'cf' : calendarMode;
+const currentMode = () => hasDaily() ? calendarMode : 'cf';
 function drawCalendar() {
   hideTip();
   const mode=currentMode(), cf=mode==='cf';
@@ -174,6 +208,7 @@ function drawCalendar() {
   $('calendarPrompt').hidden=!prompt;
   $('calScroll').hidden=$('year').hidden=$('legend').hidden=prompt;
   $('calendarNote').textContent=cf?'按通过日最高难度 · 北京时间':synced?'按出题日统计 · 点击查看':'按出题日平均难度 · 点击查看';
+  if (!cf && active===MERGED) $('calendarNote').textContent='仅统计小羊肖恩题单的出题日 · 点击查看';
   if (prompt) {
     $('grid').innerHTML='';
     $('promptText').textContent=historyData.synced?'旧记录缺少通过时间，完整同步一次即可补齐。':'同步 Codeforces 账号后可查看每天通过的题目。';
@@ -218,26 +253,49 @@ function drawCalendar() {
   }
 }
 function clearFilters() {
+  // Leaving a section restores the newest-first order for dated problems.
+  if(active===MERGED && sort==='day' && sectionOrder()) ascending=false;
   $('query').value='';
   inputs.forEach(id=>$(id).value='');
   day='';
 }
+function matchesSection(p,value) {
+  if (!value) return true;
+  if (value==='both') return !!(p.section && p.day);
+  if (value==='daily') return !p.section;
+  if (value==='tea') return !p.day;
+  if (value==='hot') return !!p.hot;
+  return value.startsWith('hot-') ? p.hot?.id===Number(value.slice(4)) : p.section?.id===Number(value);
+}
+function sectionOrder() {
+  const source=$('section').value;
+  return active===TEA || (active===MERGED && !!source && source!=='daily');
+}
 function filter() {
   const q=$('query').value.trim().toLowerCase().replace(/\s/g,'');
-  const [state,type,rating,tag,month]=inputs.map(id=>$(id).value);
+  const [state,type,rating,tag,month,section]=inputs.map(id=>$(id).value);
+  const bySection=sectionOrder(), hot=section.startsWith('hot');
   inputs.forEach(id=>$(id).classList.toggle('used',!!$(id).value));
-  filtered=problems.filter(p=>
-    (!day || p.dates.includes(day)) &&
-    (!state || (state==='done'?done(p):state==='todo'?!done(p):p.state===state)) &&
-    (!type || (p.gym?'gym':'cf')===type) &&
-    (!rating || p.entries[day||p.day]?.rating===Number(rating)) &&
-    (!tag || p.tags.includes(tag)) &&
-    (!month || p.dates.some(d=>d.startsWith(month))) &&
-    (!q || [p.code,p.key,...p.tags].some(t=>t.toLowerCase().includes(q)))
-  );
-  if (!active) {
-    for (const p of filtered) p.visibleDate=day || (month && p.dates.find(d=>d.startsWith(month))) || p.day;
-    filtered.sort((a,b)=> (ascending?1:-1)*(sort==='day'?a.visibleDate.localeCompare(b.visibleDate):a.entries[a.visibleDate].rating-b.entries[b.visibleDate].rating)||a.rating-b.rating);
+  filtered=problems.filter(p=>{
+    if ((day && !p.dates.includes(day)) || !matchesSection(p,section)) return false;
+    if (state && !(state==='done'?done(p):state==='todo'?!done(p):p.state===state)) return false;
+    if ((type && (p.gym?'gym':'cf')!==type) || (tag && !p.tags.includes(tag))) return false;
+    const date=day || (month ? p.dates.find(d=>d.startsWith(month)) : p.day);
+    if (month && !date) return false;
+    p.visibleDate=date;
+    p.visibleRating=p.section?p.rating:p.entries?.[date]?.rating;
+    return (!rating || p.visibleRating===Number(rating)) &&
+      (!q || [p.code,p.key,...p.tags].some(t=>t.toLowerCase().includes(q)));
+  });
+  if (active<=0) {
+    const dir=ascending?1:-1;
+    filtered.sort((a,b)=>{
+      if (sort==='rating') return dir*(a.visibleRating-b.visibleRating);
+      if (bySection) return dir*(hot?a.hot.rank-b.hot.rank:a.section.rank-b.section.rank);
+      // Keep undated problems after the dated list in Luogu order in either direction.
+      if (!a.visibleDate || !b.visibleDate) return Number(!a.visibleDate)-Number(!b.visibleDate);
+      return dir*a.visibleDate.localeCompare(b.visibleDate)||a.visibleRating-b.visibleRating;
+    });
   }
   $('selection').hidden=!day;
   $('clearDay').textContent=day+'  ×';
@@ -245,7 +303,10 @@ function filter() {
   if(day) $('grid').querySelector('[data-day="'+day+'"]')?.classList.add('active');
   $('result').textContent=count(filtered.length);
   $('random').disabled=!filtered.length;
-  for (const [name,field,label] of [['sortRating','rating','难度'],['sortDate','day','出题日期']]) {
+  $('orderDesc').textContent=bySection?'分册倒序':'日期从新到旧';
+  $('orderAsc').textContent=bySection?'分册正序':'日期从旧到新';
+  const orderLabel=bySection?'分册顺序':active===MERGED?'日期 / 分册':'出题日期';
+  for (const [name,field,label] of [['sortRating','rating','难度'],['sortDate','day',orderLabel]]) {
     $(name).innerHTML=label+' '+(field===sort?(ascending?'↑':'↓'):icon('sort'));
   }
   pageAnchor=0;
@@ -257,17 +318,25 @@ function anchor(url,css,label) {
 function problemMarkup(p,index) {
   const entry=p.entries?.[p.visibleDate];
   const code=anchor(p.url,'code',p.code+(compact?'':icon('external')));
-  const badge=entry?'<span class="badge" style="--tone:'+band(entry.rating)[2]+'">'+entry.rating+'</span>':'';
-  const solution=entry?.solution?anchor(entry.solution,'solution',(compact?'':icon('book'))+'题解'):'<span class="noSolution" title="暂无题解">—</span>';
+  const badge=p.visibleRating?'<span class="badge" style="--tone:'+band(p.visibleRating)[2]+'">'+p.visibleRating+'</span>':'';
+  const url=entry?.solution || p.luogu;
+  let solution=url?anchor(url,'solution',(compact?'':icon('book'))+'题解'):'<span class="noSolution" title="暂无题解">—</span>';
   const state=progressState(p), label=labels[p.state];
   if (compact) {
     return '<li data-state="'+state+'" title="'+label+'" aria-label="'+p.code+' '+label+'">'+
-      code+(entry?badge+solution:'')+'</li>';
+      code+(badge?badge+solution:'')+'</li>';
+  }
+  let source=p.visibleDate||'';
+  if (p.section) {
+    const hot=$('section').value.startsWith('hot'), part=hot?p.hot:p.section;
+    const name=source?'灵茶':(hot?'热门':'CF'+p.rating)+' · 第 '+part.part+' 册';
+    source+=(source?' · ':'')+anchor('https://www.luogu.com.cn/training/'+part.id+'#problems','sectionLink',name);
+    if (entry?.solution) solution=anchor(entry.solution,'solution','小羊')+' · '+anchor(p.luogu,'solution','洛谷');
   }
   const action=p.state==='manual'?'撤销手动通过':p.state==='ac'?'已由 Codeforces 确认':'手动标为已通过';
-  const details=active?'':'<td>'+badge+'</td>'+
+  const details=active>0?'':'<td>'+badge+'</td>'+
     '<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>'+
-    '<td class="date" title="'+p.dates.join(' / ')+'">'+p.visibleDate+'</td><td>'+solution+'</td>';
+    '<td class="date" title="'+p.dates.join(' / ')+'">'+source+'</td><td>'+solution+'</td>';
   return '<tr data-state="'+state+'"><td><button class="state" data-i="'+index+'" title="'+action+'" aria-label="'+p.code+' '+label+'，'+action+'">'+icon(done(p)?'ac':p.state)+label+'</button></td><td>'+code+'</td>'+details+'</tr>';
 }
 function table(){
@@ -275,8 +344,8 @@ function table(){
   const page=Math.floor(pageAnchor/size)+1, offset=(page-1)*size;
   $('compactMode').setAttribute('aria-pressed',compact);
   $('compactMode').title=compact?'切回详细列表':'每页显示 100 题';
-  $('showTags').hidden=!!active || compact;
-  $('compactSort').hidden=!!active || !compact;
+  $('showTags').hidden=active>0 || compact;
+  $('compactSort').hidden=active>0 || !compact;
   $('compactSort').value=sort+(ascending?'-asc':'-desc');
   $('detailList').hidden=compact;
   $('compactList').hidden=!compact || !n;
@@ -418,10 +487,11 @@ $('info').onclick=()=>{
   '<p>普通题和 Gym 使用相同规则。同步或导入成功后，没有匹配到提交记录的题目显示为「未尝试」。公开记录可能不完整，已通过的题目可手动补记。尚未同步或评测结果未确定时，未标记通过的题目显示为「待确认」。</p>'+
   '<p>题单进度按唯一题号计算。按出题日查看时，颜色在记录进度前表示平均难度，之后表示通过比例。点击格子筛选当天的题目。</p>'+
   '<p>「CF 通过难度」按北京时间统计整个账号每天公开通过的题目。同日同题只计一次，手动标记不计入。颜色表示当天最高难度。每题优先使用官方评分，缺少官方评分的 Gym 题采用 Daily CF Problems 最近一次收录时的估分。当天所有题都没有可用评分时显示斜纹。悬停或点击可查看评分和原题链接。</p>'+
-  '<p>预设题单来自 '+anchor(Trace.repository+'/tree/'+DAILY_CF.revision,'','Yawn-Sean / Daily_CF_Problems ↗')+'。难度和标签沿用原仓库，Gym 难度为估计值。点击标题可以切换题单。</p>'+
+  '<p>点击标题切换题单。小羊肖恩题单来自 '+anchor(Trace.repository+'/tree/'+DAILY_CF.revision,'','Daily CF Problems ↗')+'，Gym 难度为估计值。灵茶山艾府题单来自 '+anchor('https://www.luogu.com.cn/training/465300','','洛谷 465300 ↗')+'，保留原分册顺序，热门题可在分册中筛选。</p>'+
+  '<p>合并题单按题号去重，重合题沿用灵茶分册难度，保留小羊出题日期和两边的题解入口。按出题日统计时只计算有日期的题目。洛谷题解入口可能需要登录。</p>'+
   '<p>进度与自定义题单存在本机，清除浏览器数据会丢失。'+(handle?'切回访客可查看未登录时的标记。':'')+'</p>'+
   (handle?'<button class="outline" id="guest">切回访客</button>':'')+
-  (active?' <button class="outline" id="remove">删除当前自定义题单</button>':''));
+  (active>0?' <button class="outline" id="remove">删除当前自定义题单</button>':''));
   if($('resync'))$('resync').onclick=()=>{
     closeDialog();$('handle').value=handle;
     return syncProfile(handle,true);
@@ -457,6 +527,7 @@ $('lists').onclick=e=>{
 $('query').oninput=filter;
 for(const id of inputs) $(id).onchange=()=>{
   if(id==='month' && $('month').value)day='';
+  if(id==='section' && sort==='day') ascending=sectionOrder();
   filter();
 };
 $('counts').onclick=e=>{
@@ -556,7 +627,7 @@ $('pagination').onclick=e=>{
   document.querySelector('.problems').scrollIntoView({block:'start'});
 };
 for(const [id,field] of [['sortDate','day'],['sortRating','rating']]){
-  $(id).onclick=()=>{ascending=sort===field?!ascending:field==='rating';sort=field;filter();};
+  $(id).onclick=()=>{ascending=sort===field?!ascending:field==='rating'||sectionOrder();sort=field;filter();};
 }
 $('rows').onclick=e=>{
   const b=e.target.closest('button');

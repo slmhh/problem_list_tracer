@@ -6,6 +6,7 @@
   <title>题单追踪 · Codeforces</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="daily.js"></script>
+  <script defer src="lingcha.js"></script>
   <script defer src="core.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -17,9 +18,13 @@
   <main class="wrap">
     <div class="heading">
       <div class="headline">
-        <h1><button id="chooser" aria-expanded="false"><span id="title">Daily CF Problems</span><i data-icon="chevron"></i></button></h1>
+        <h1><button id="chooser" aria-expanded="false" aria-controls="lists" title="切换题单"><span id="title">小羊肖恩题单</span><i data-icon="chevron"></i></button></h1>
         <div id="lists" class="menu" hidden></div>
-        <div class="source"><a id="source" href="https://github.com/Yawn-Sean/Daily_CF_Problems" target="_blank" rel="noopener noreferrer"><i data-icon="github"></i> Yawn-Sean / Daily_CF_Problems <i data-icon="external"></i></a><span id="range"></span></div>
+        <div class="source">
+          <a id="source" href="https://github.com/Yawn-Sean/Daily_CF_Problems" target="_blank" rel="noopener noreferrer"><i data-icon="github"></i> Daily CF Problems <i data-icon="external"></i></a>
+          <a id="lingSource" href="https://www.luogu.com.cn/training/465300" target="_blank" rel="noopener noreferrer" hidden>洛谷题单 465300 <i data-icon="external"></i></a>
+          <span id="range"></span>
+        </div>
       </div>
       <div class="account">
         <form id="account"><label class="input"><i data-icon="user"></i><input id="handle" aria-label="Codeforces 用户名" placeholder="Codeforces 用户名" maxlength="64" autocomplete="off" spellcheck="false" required></label>
@@ -57,7 +62,7 @@
         <div class="line">
           <button id="showTags" class="lite" aria-pressed="true"><i data-icon="eye"></i><span>隐藏标签</span></button>
           <select id="compactSort" aria-label="题目排序" hidden>
-            <option value="day-desc">日期从新到旧</option><option value="day-asc">日期从旧到新</option>
+            <option id="orderDesc" value="day-desc">日期从新到旧</option><option id="orderAsc" value="day-asc">日期从旧到新</option>
             <option value="rating-asc">难度从低到高</option><option value="rating-desc">难度从高到低</option>
           </select>
           <button class="outline" id="compactMode" aria-pressed="false" aria-controls="detailList compactList" aria-label="缩略模式"><i data-icon="tiles"></i><span>缩略<span class="modeSuffix">模式</span></span></button>
@@ -71,6 +76,7 @@
         <select id="rating" aria-label="难度"></select>
         <select id="tag" aria-label="算法标签"></select>
         <select id="month" aria-label="出题月份"></select>
+        <select id="section" aria-label="题单来源和分册" hidden></select>
         <button class="lite" id="reset">重置</button>
       </div>
       <div id="selection" hidden><button id="clearDay"></button></div>

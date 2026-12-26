@@ -25,13 +25,61 @@ function load(storage=new Map(),request) {
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['daily.js','core.js','app.js'])run(source(file));
+  for(const file of ['daily.js','lingcha.js','core.js','app.js'])run(source(file));
   if (request) {
     get('sync').querySelector=()=>get('sync');
     context.request=request;
   }
   return {get,run};
 }
+test('the three catalogs share progress, preserve custom IDs and show both source links',()=>{
+  const storage=new Map();
+  const {get,run}=load(storage);
+  const choose=id=>get('lists').onclick({target:{closest:()=>({dataset:{list:String(id)}})}});
+  assert.equal(get('title').textContent,'小羊肖恩题单');
+  assert.match(get('lists').innerHTML,/小羊肖恩题单.*灵茶山艾府题单.*合并题单/);
+  get('query').value='CF662B';get('query').oninput();
+  get('rows').onclick({target:{closest:()=>({dataset:{i:'0'}})}});
+  choose(-1);
+  assert.equal(get('title').textContent,'灵茶山艾府题单');
+  assert.equal(get('result').textContent,'8,715');
+  assert.equal(get('calendarModes').hidden,true);
+  assert.equal(get('month').hidden,true);
+  assert.match(get('rows').innerHTML,/CF4A.*800.*training\/465316#problems.*solution\/CF4A/);
+  assert.doesNotMatch(get('rows').innerHTML,/undefined|NaN/);
+  get('section').value='hot';get('section').onchange();
+  assert.equal(get('result').textContent,'1,000');
+  assert.equal(run('filtered[0].code'),'CF896C');
+  get('section').value='hot-475907';get('section').onchange();
+  assert.equal(get('result').textContent,'50');
+  get('section').value='465316';get('section').onchange();
+  assert.equal(run('filtered[0].code'),'CF4A');
+  get('reset').onclick();
+  get('status').value='done';get('status').onchange();
+  assert.equal(get('result').textContent,'1');
+  assert.match(get('rows').innerHTML,/手动通过.*CF662B.*2200/);
+  choose(-2);
+  assert.equal(get('title').textContent,'合并题单');
+  assert.equal(get('calendarModes').hidden,false);
+  assert.equal(get('result').textContent,run('count(preset.length+lingcha.length-overlap)'));
+  assert.equal(load(storage).get('title').textContent,'合并题单');
+  for (const [part,total] of [['both','overlap'],['daily','preset.length-overlap'],['tea','lingcha.length-overlap']]) {
+    get('section').value=part;get('section').onchange();
+    assert.equal(get('result').textContent,run('count('+total+')'));
+  }
+  get('reset').onclick();
+  assert.equal(run('filtered[0].visibleDate'),run('preset.at(-1).day'));
+  assert.equal(get('compactSort').value,'day-desc');
+  get('grid').onclick({target:{dataset:{day:'2024-04-19'}}});
+  assert.match(get('rows').innerHTML,/手动通过.*CF662B.*2200.*2024-04-19.*github\.com.*luogu\.com\.cn\/problem\/solution\/CF662B/);
+  choose(0);
+  get('query').value='CF662B';get('query').oninput();
+  assert.match(get('rows').innerHTML,/手动通过.*CF662B.*2100/);
+  run("lists.push({name:'Practice',keys:['662/B']});save('lists',lists)");
+  choose(1);
+  assert.equal(load(storage).get('title').textContent,'Practice');
+  assert.match(get('rows').innerHTML,/手动通过/);
+});
 test('page initializes from local files and filters by day and topic',()=>{
   const {get,run}=load();
   // The calendar initially opens the latest year, which changes as the catalog grows.

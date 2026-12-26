@@ -33,6 +33,37 @@ const Trace = (() => {
     }
     return [...byKey.values()];
   }
+  function lingcha(data) {
+    const byKey=new Map();
+    let popularRank=0;
+    for (const [id,rating,part,rows] of data.sections) {
+      for (const [code,...tags] of rows) {
+        const [,contest,index]=code.match(/^(\d+)([A-Z]\d*)$/);
+        if (!rating) {
+          // The popular sections are a second ordering of existing problems.
+          byKey.get(key(contest,index)).hot={id,part,rank:popularRank++};
+          continue;
+        }
+        const p=problem(contest,index);
+        p.section={id,part,rank:byKey.size};
+        p.rating=rating;
+        p.tags=tags.map(i=>data.tags[i]);
+        p.luogu='https://www.luogu.com.cn/problem/solution/'+p.code;
+        byKey.set(p.key,p);
+      }
+    }
+    return [...byKey.values()];
+  }
+  function mergePresets(daily,tea) {
+    const result=new Map(daily.map(p=>[p.key,p]));
+    for (const p of tea) {
+      const d=result.get(p.key);
+      // Retain all dated editorials and the rating of each original appearance.
+      result.set(p.key,d ? {...d,section:p.section,hot:p.hot,luogu:p.luogu,rating:p.rating,
+        tags:[...new Set([...d.tags,...p.tags])]} : p);
+    }
+    return [...result.values()];
+  }
   function parseList(str) {
     const items = new Map(), errors = [];
     let duplicates = 0;
@@ -201,6 +232,6 @@ const Trace = (() => {
       from+=limit;
     }
   }
-  return {repository,number,problem,preset,parseList,emptyHistory,summarize,beijingDate,acceptedByDay,classifier,api,unpack,historyFor};
+  return {repository,number,problem,preset,lingcha,mergePresets,parseList,emptyHistory,summarize,beijingDate,acceptedByDay,classifier,api,unpack,historyFor};
 })();
 if (typeof module !== 'undefined') module.exports = Trace;
