@@ -29,15 +29,19 @@ test('custom list normalizes, deduplicates and rejects unrelated links',()=>{
   assert.deepEqual(r.errors,[6,7]);
   assert.deepEqual(r.items.map(p=>p.key),['4/A','105712/E','687/B']);
 });
-test('statuses prefer verified acceptance, keep pending and missing Gym unknown',()=>{
-  const hist=Trace.summarize([submission(1,'A','OK'),submission(2,'A','WRONG_ANSWER'),submission(3,'B','TIME_LIMIT_EXCEEDED'),submission(4,'C','TESTING'),submission(5,'I','OK',106631)]);
-  const manual=new Set(['687/A','687/D']);
-  const state=Trace.classifier(hist,manual);
-  assert.deepEqual(['A','B','C','D','E'].map(idx=>state(Trace.problem(687,idx))),['ac','tried','unknown','manual','new']);
-  assert.equal(state(Trace.problem(106631,'I')),'ac');
-  assert.equal(state(Trace.problem(106631,'A')),'unknown');
-  assert.equal(Trace.classifier(Trace.emptyHistory(),new Set())(Trace.problem(687,'A')),'unknown');
-});
+for (const contestId of [687,106631]) {
+  test('regular and Gym problems follow the same status rules for contest '+contestId,()=>{
+    const problems=['A','B','C','D','E'].map(idx=>Trace.problem(contestId,idx));
+    const beforeSync=Trace.classifier(Trace.emptyHistory(),new Set());
+    assert.equal(beforeSync(Trace.problem(contestId,'E')),'unknown');
+    const hist=Trace.summarize([
+      submission(1,'A','OK',contestId),submission(2,'A','WRONG_ANSWER',contestId),
+      submission(3,'B','TIME_LIMIT_EXCEEDED',contestId),submission(4,'C','TESTING',contestId)
+    ]);
+    const state=Trace.classifier(hist,new Set([contestId+'/A',contestId+'/D']));
+    assert.deepEqual(problems.map(state),['ac','tried','unknown','manual','new']);
+  });
+}
 test('overlapping pages, case-insensitive account comparison, progress',async()=>{
   const a=submission(4,'A','OK'), b=submission(3,'B','OK'), c=submission(2,'C','WRONG_ANSWER');
   const pages=[[a,b],[b,c],[]], totals=[],offsets=[];

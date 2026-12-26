@@ -72,8 +72,7 @@ const Trace = (() => {
       if (manual.has(p.key)) return 'manual';
       if (!history.synced || pending.has(p.key)) return 'unknown';
       if (tried.has(p.key)) return 'tried';
-      // Anonymous user.status may omit Gym submissions.
-      return p.gym ? 'unknown' : 'new';
+      return 'new';
     };
   }
   function api(handle) {

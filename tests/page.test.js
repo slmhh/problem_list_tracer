@@ -48,12 +48,12 @@ test('rows reflect accepted, attempted and neutral states, including manual chan
   run("lists.push({name:'Practice',keys:['4/A','4/B','4/C','105712/E']});openList(1)");
   assert.deepEqual(states(),['unknown','unknown','unknown','unknown']);
   run("acceptProfile('test',{passed:['4/A'],attempted:['4/B'],pending:[],synced:1})");
-  assert.deepEqual(states(),['done','tried','new','unknown']);
+  assert.deepEqual(states(),['done','tried','new','new']);
   const toggle=()=>get('rows').onclick({target:{closest:()=>({dataset:{i:'1'}})}});
   toggle();
-  assert.deepEqual(states(),['done','done','new','unknown']);
+  assert.deepEqual(states(),['done','done','new','new']);
   toggle();
-  assert.deepEqual(states(),['done','tried','new','unknown']);
+  assert.deepEqual(states(),['done','tried','new','new']);
 });
 test('manual marks survive reload and remain isolated per account',()=>{
   const storage=new Map();
@@ -62,6 +62,17 @@ test('manual marks survive reload and remain isolated per account',()=>{
   const reloaded=load(storage);
   assert.equal(reloaded.run("problems.find(p=>p.key==='105712/E').state"),'manual');
   reloaded.run("acceptProfile('test',Trace.summarize([]))");
-  assert.equal(reloaded.run("problems.find(p=>p.key==='105712/E').state"),'unknown');
+  assert.equal(reloaded.run("problems.find(p=>p.key==='105712/E').state"),'new');
   assert.equal(reloaded.run("problems.find(p=>p.key==='687/A').state"),'new');
+});
+test('Gym filters use the saved sync result even when the submission history is empty',()=>{
+  const storage=new Map();
+  load(storage).run("acceptProfile('test',Trace.summarize([]))");
+  const {get}=load(storage);
+  get('type').value='gym';get('type').onchange();
+  get('query').value='GYM105712E';get('query').oninput();
+  get('status').value='new';get('status').onchange();
+  assert.match(get('rows').innerHTML,/GYM105712E 未尝试/);
+  get('status').value='unknown';get('status').onchange();
+  assert.equal(get('result').textContent,'0');
 });

@@ -2137,8 +2137,7 @@ const Trace = (() => {
       if (manual.has(p.key)) return 'manual';
       if (!history.synced || pending.has(p.key)) return 'unknown';
       if (tried.has(p.key)) return 'tried';
-      // Anonymous user.status may omit Gym submissions.
-      return p.gym ? 'unknown' : 'new';
+      return 'new';
     };
   }
   function api(handle) {
@@ -2431,7 +2430,7 @@ $('account').onsubmit=async e=>{
   try {
     const data=await Trace.historyFor(name,request,n=>notice('正在读取 '+name+' 的公开提交，已读取 '+count(n)+' 条…'));
     acceptProfile(name,data);
-    notice('已更新 '+name+' 的公开提交记录。未公开的 Gym 成绩可点击题目状态手动标记。');
+    notice('已更新 '+name+' 的公开提交记录。若有未公开的通过记录，可点击题目状态手动标记。');
   } catch(err) {
     notice('同步失败，仍显示 '+(handle||'本地访客')+' 的记录。'+err.message,true);
   } finally {
@@ -2488,7 +2487,8 @@ $('import').onclick=()=>{
 };
 $('info').onclick=()=>{
   dialog('使用说明','<p>输入 Codeforces 用户名，点击同步进度。本站只向 Codeforces 查询公开提交，账号之间的手动记录相互独立。点击题目状态可标记或撤销手动通过。</p>'+
-  '<p>未同步、正在评测或 Gym 无公开记录的题目显示为待确认。进度按唯一题号计算。日历按题单发布日期展示，颜色在同步前表示平均难度，同步后表示通过比例。</p>'+
+  '<p>普通题和 Gym 使用相同规则。同步或导入成功后，没有匹配到提交记录的题目显示为「未尝试」。公开记录可能不完整，已通过的题目可手动补记。尚未同步或评测结果未确定时，未标记通过的题目显示为「待确认」。</p>'+
+  '<p>进度按唯一题号计算。日历按题单发布日期展示，颜色在同步前表示平均难度，同步后表示通过比例。</p>'+
   '<p>预设题单来自 '+anchor(Trace.repository+'/tree/'+DAILY_CF.revision,'','Yawn-Sean / Daily_CF_Problems ↗')+'。难度和标签沿用原仓库，Gym 难度为估计值。点击标题可以切换题单。</p>'+
   '<p>进度与自定义题单存在本机，清除浏览器数据会丢失。'+(handle?'切回访客可查看未登录时的标记。':'')+'</p>'+
   (handle?'<button class="outline" id="guest">切回访客</button>':'')+
