@@ -1,6 +1,6 @@
 # 题单追踪 · Codeforces 第一版
 
-双击 `index.html` 即可使用，也可以将根目录的 HTML、CSS 和三个 JS 文件一起放到 GitHub Pages。页面使用原生 JavaScript，无需安装依赖、配置密钥或运行后端。单文件发行版为 `CF-Tracker.html`。
+打开[在线题单](https://slmhh.github.io/problem_list_tracer/)或双击 `index.html` 即可使用。页面使用原生 JavaScript，无需安装依赖、配置密钥或运行后端。单文件发行版为 `CF-Tracker.html`。
 
 ## 使用
 
@@ -19,24 +19,30 @@
 
 ## 数据来源
 
-预设为 [Yawn-Sean / Daily_CF_Problems](https://github.com/Yawn-Sean/Daily_CF_Problems/tree/7cee334dd9bc364b9a15efe6939c5c9c495695e4)，保留出处、原题与原仓库题解链接。快照覆盖 2024-02-26 至 2026-12-25。按题目网址的比赛编号和题号匹配，覆盖普通题库和 Gym。以原仓库标注的难度为准，Gym 为估计值。
+预设来自 [Yawn-Sean / Daily_CF_Problems](https://github.com/Yawn-Sean/Daily_CF_Problems)，保留出处、原题与原仓库题解链接。起始日期为 2024-02-26，最新日期和题数见页面。使用说明中的来源链接指向最近一次更新题单时的上游提交。难度沿用原仓库标注，Gym 为估计值。
 
-- 本次快照从 21 份算法分类文件提取得到，用 35 个月的目录树核对出题日和题解路径，对缺项、显示题号与 URL 冲突等情况回查每日表。没有收录个人提交、题面或题解正文。
-- 884 个出题日共 1,767 条记录。2026-05-25 和 2026-05-26 的原表都链接到 GYM105873G，两个日期分别保留，汇总计为一题。共 1,766 道唯一题，其中普通题 971 道，Gym 795 道。
+- 每日题表提供出题日期和原题链接，分类文件补充算法标签及题解路径。题单不收录个人提交、题面或题解正文。
+- 按比赛编号和题号去重，跨日重复题保留各自的出题日期。比如 2026-05-25 和 2026-05-26 的 GYM105873G 在汇总时只计一题。
 - 普通题和 Gym 使用相同规则。[Codeforces user.status](https://codeforces.com/apiHelp/methods#user.status) 只读取公开记录，只有 OK 判为通过。同步或导入成功后，没有匹配到提交记录的题目显示为「未尝试」。首次同步前或评测结果尚未确定时，未标记通过的题目显示为「待确认」。公开记录可能不完整，可手动补记通过并随时撤销。
 - 题单按出题日期统计，不表示在当天通过。
 
 ## 更新题单与测试
 
-预设为离线快照，打开网站不会自动下载新题。维护者可用 Node.js 22 及本地上游仓库更新。以下命令在项目根目录执行，第二行的路径指向已下载的上游仓库。
+[Sync Daily CF Problems](https://github.com/slmhh/problem_list_tracer/actions/workflows/sync-daily-cf.yml) 计划于每天北京时间 07:17 检查上游 `main`，也可在 Actions 中选择 `Run workflow` 手动运行。更新会加入新题，补充标签和缺失的题解链接，保留已有难度、标签和题解链接。若已有题目消失、同日题目重复或测试失败，工作流会停止并保留原版本。
+
+仅当题单内容变化时，工作流才会将 `daily.js` 和 `CF-Tracker.html` 提交到 `main`，并主动请求 GitHub Pages 重新构建。工作流使用仓库自带的 `GITHUB_TOKEN`，需要 `contents: write` 和 `pages: write`。上游仅有个人提交时不会生成新版本。
+
+在线版刷新即可加载已发布的题单。下载到本机的单文件版需要重新下载。自动更新只处理公共题单，个人提交记录仍需点击「同步进度」更新。
+
+维护者也可以在项目根目录用 Node.js 22 手动更新。
 
 ```sh
 git clone --depth=1 https://github.com/Yawn-Sean/Daily_CF_Problems.git ../Daily_CF_Problems
-node tools/import.mjs ../Daily_CF_Problems
+node tools/import.mjs ../Daily_CF_Problems --update
 node --test tests/*.test.js
 node tools/bundle.mjs
 ```
 
-已有上游仓库时，先更新该仓库再从第二行开始。更新工具逐日读取 problems.md，再从 categories 关联算法标签及题解，生成 daily.js。没有题解文件则显示空位。重新生成快照后核对数量与异常提示，再发布网站。
+已有上游仓库时，先更新该仓库再从第二行开始。若上游确实修订了历史记录，可省略 `--update` 从头重建，核对差异后再发布。
 
 脚本分工为 core.js 负责规范化与同步逻辑，app.js 负责界面和本机存储，daily.js 保存预设，tools/bundle.mjs 将这些文件和样式合并成单文件。测试使用 Node 内置测试库、模拟提交和简化的页面对象，未覆盖真实浏览器渲染或外网连通性。

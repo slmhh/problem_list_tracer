@@ -31,6 +31,8 @@ function load(storage=new Map(),request) {
 }
 test('page initializes from local files and filters by day and topic',()=>{
   const {get,run}=load();
+  // The calendar initially opens the latest year, which changes as the catalog grows.
+  get('year').value='2026';get('year').onchange();
   assert.ok(get('grid').innerHTML.includes('2026-12-25'));
   assert.equal((get('rows').innerHTML.match(/<tr\b/g)||[]).length,20);
   get('grid').onclick({target:{dataset:{day:'2026-12-25'}}});

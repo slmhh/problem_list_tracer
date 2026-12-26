@@ -5,6 +5,7 @@ const os=require('node:os');
 const path=require('node:path');
 const {execFileSync}=require('node:child_process');
 const vm=require('node:vm');
+const importer=path.resolve(__dirname,'../tools/import.mjs');
 test('updater uses original links, resolves solution file and handles a missing editorial',t=>{
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'trace-import-'));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
@@ -17,9 +18,57 @@ test('updater uses original links, resolves solution file and handles a missing 
   fs.writeFileSync(path.join(dir,'solution','cf105712e.md'),'');
   fs.writeFileSync(path.join(root,'categories','constructive.md'),lines.split('\n')[0]);
   const output=path.join(root,'test.js');
-  execFileSync(process.execPath,[path.resolve(__dirname,'../tools/import.mjs'),root,output],{stdio:'pipe'});
+  execFileSync(process.execPath,[importer,root,output],{stdio:'pipe'});
   const data=vm.runInNewContext(fs.readFileSync(output,'utf8')+'\nDAILY_CF');
   assert.equal(data.rows.length,2);
   assert.equal(data.rows[0][4][0],0);
   assert.equal(data.rows[1][5],null);
+});
+
+test('automatic updates preserve history, fill missing metadata and skip unrelated revisions',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'trace-update-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const output=path.join(root,'daily.js');
+  const update=()=>execFileSync(process.execPath,[importer,root,output,'--update'],{stdio:'pipe',encoding:'utf8'});
+  const read=()=>fs.readFileSync(output,'utf8');
+  const graph='| 1600 | [CF687A](https://codeforces.com/problemset/problem/687/A) |';
+  const gym='| *2000 | [GYM105698E](https://codeforces.com/gym/105698/problem/E) |';
+  const first=path.join(root,'daily_problems','2026','12','1231');
+  const next=path.join(root,'daily_problems','2027','01','0101');
+  fs.mkdirSync(path.join(root,'categories'));
+  fs.mkdirSync(first,{recursive:true});
+  fs.writeFileSync(path.join(first,'problems.md'),graph);
+  fs.writeFileSync(path.join(root,'categories','graph.md'),graph);
+  execFileSync(process.execPath,[importer,root,output],{stdio:'pipe'});
+  // A different upstream commit alone must not rewrite either release file.
+  fs.writeFileSync(output,read().replace(/revision: ".*"/,'revision: "earlier"'));
+  const initial=read();
+  assert.match(update(),/unchanged/);
+  assert.equal(read(),initial);
+
+  fs.mkdirSync(path.join(first,'solution'));
+  fs.writeFileSync(path.join(first,'solution','cf687a.md'),'');
+  fs.writeFileSync(path.join(first,'problems.md'),graph.replace('1600','1700'));
+  fs.mkdirSync(next,{recursive:true});
+  fs.writeFileSync(path.join(next,'problems.md'),gym+'\n'+graph);
+  fs.writeFileSync(path.join(root,'categories','DP.md'),gym+'\n'+graph);
+  update();
+  const data=vm.runInNewContext(read()+'\nDAILY_CF');
+  assert.equal(data.rows.length,3);
+  assert.equal(data.rows[0][3],1600);
+  assert.equal(data.rows[0][5],undefined);
+  assert.deepEqual(Array.from(data.rows[0][4],i=>data.tags[i]),['graph','DP']);
+  assert.equal(data.rows[1][0],'20270101');
+  assert.equal(data.rows[1][1],687);
+  assert.equal(data.rows[2][1],105698);
+  assert.equal(data.tags[data.rows[2][4][0]],'DP');
+  assert.equal(data.rows[2][5],null);
+  const updated=read();
+  assert.match(update(),/unchanged/);
+  fs.writeFileSync(path.join(next,'problems.md'),gym);
+  assert.throws(update,/Missing existing entry/);
+  assert.equal(read(),updated);
+  fs.writeFileSync(path.join(next,'problems.md'),gym+'\n'+gym);
+  assert.throws(update,/Duplicate problem/);
+  assert.equal(read(),updated);
 });

@@ -1,0 +1,84 @@
+name: Sync Daily CF Problems
+
+on:
+  schedule:
+    - cron: '17 23 * * *' # 07:17 Asia/Shanghai
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: sync-daily-cf
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Fetch upstream Markdown
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: Yawn-Sean/Daily_CF_Problems
+          ref: main
+          path: upstream
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /categories/*.md
+            /daily_problems/*/*/*/problems.md
+            /daily_problems/*/*/*/solution/*.md
+
+      - name: Update and verify the catalog
+        run: |
+          if [[ -n "$(find upstream/categories upstream/daily_problems -type l -print -quit)" ]]; then
+            echo "::error::Unexpected symbolic link in upstream data"
+            exit 1
+          fi
+          node tools/import.mjs upstream --update
+          node --test tests/*.test.js
+          node tools/bundle.mjs
+          git diff --check -- daily.js CF-Tracker.html
+
+      - name: Publish changes to main
+        id: publish
+        run: |
+          if git diff --quiet -- daily.js; then
+            echo "No catalog changes." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- daily.js CF-Tracker.html
+          git commit -m "chore: sync Daily CF Problems"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "Updated from Yawn-Sean/Daily_CF_Problems@$(git -C upstream rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+
+      # A GITHUB_TOKEN push does not automatically rebuild branch-based Pages.
+      - name: Request a GitHub Pages build if needed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANGED: ${{ steps.publish.outputs.changed }}
+        run: |
+          if [[ "$CHANGED" != true ]]; then
+            # Also recover if a previous run pushed the data but publication failed.
+            latest=$(gh api "repos/$GITHUB_REPOSITORY/pages/builds/latest" --jq 'select(.status != "errored") | .commit')
+            if [[ "$latest" == "$(git rev-parse HEAD)" ]]; then
+              echo "Pages is up to date."
+              exit 0
+            fi
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
