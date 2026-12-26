@@ -39,10 +39,10 @@ nav,.line{gap:13px}
 #lists button[aria-pressed=true] span{background:#ffffff30;color:white}
 #customLists{max-width:min(100%,300px);height:34px;color:var(--ink);text-overflow:ellipsis}
 #customLists.selected{color:var(--accent);background-color:var(--soft);border-color:#c7c3ff;font-weight:600}
-@container (max-width:570px){
-  #lists{display:grid;width:100%;grid-template-columns:1.1fr 1.24fr .86fr}
+@container (max-width:680px){
+  #lists{display:grid;width:100%;grid-template-columns:1.08fr 1.18fr .94fr}
   #lists button{flex-direction:column;gap:3px;padding:6px 0;font-size:clamp(12px,4cqw,15px)}
-  #lists span{font-size:11px}
+  #lists span{font-size:clamp(10px,3.3cqw,12px);padding:2px clamp(4px,1.6cqw,8px)}
 }
 .source{gap:13px;font-size:13px;color:var(--muted);margin-top:11px;flex-wrap:wrap;row-gap:6px}
 .source a{gap:6px}

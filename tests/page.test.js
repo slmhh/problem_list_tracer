@@ -34,11 +34,13 @@ function load(storage=new Map(),request) {
   }
   return {get,run};
 }
-test('catalog buttons expose counts and keep the active choice and its filters on repeated clicks',()=>{
+test('catalog buttons expose progress and keep the active choice and its filters on repeated clicks',()=>{
   const {get,run}=load();
   const buttons=get('lists').children;
   assert.deepEqual(buttons.map(b=>b['aria-label']),[
-    '小羊肖恩题单，'+run('count(preset.length)')+' 题','灵茶山艾府题单，8,715 题','合并题单，'+run('count(merged.length)')+' 题'
+    '小羊肖恩题单，已通过 0 题，共 '+run('count(preset.length)')+' 题',
+    '灵茶山艾府题单，已通过 0 题，共 8,715 题',
+    '合并题单，已通过 0 题，共 '+run('count(merged.length)')+' 题'
   ]);
   assert.equal(get('customLists').hidden,true);
   for(const selected of buttons){
@@ -49,6 +51,35 @@ test('catalog buttons expose counts and keep the active choice and its filters o
     assert.equal(get('query').value,'CF662B');
     assert.equal(get('result').textContent,'1');
   }
+});
+test('all progress badges follow the current profile, deduplicate shared solves and ignore filters',()=>{
+  const {get,run}=load();
+  const buttons=get('lists').children;
+  const totals=['preset','lingcha','merged'].map(list=>run('count('+list+'.length)'));
+  const check=(...passed)=>assert.deepEqual(buttons.map(b=>b.children[0].textContent),
+    passed.map((n,i)=>n+'/'+totals[i]));
+  check(0,0,0);
+  // One Gym problem from Daily, one exclusive to Lingcha, and one shared problem.
+  run(`const teaOnly=merged.find(p=>!p.dates.length).key;
+    acceptProfile('Alice',{...Trace.emptyHistory(),synced:1,
+      passed:['105712/E',teaOnly],attempted:['662/B']})`);
+  check(1,1,2);
+  get('query').value='CF662B';get('query').oninput();
+  const toggle=()=>get('rows').onclick({target:{closest:()=>({dataset:{i:'0'}})}});
+  toggle();
+  check(2,2,3);
+  toggle();
+  check(1,1,2);
+  toggle();
+  run("acceptProfile('Alice',{...historyData,passed:[...historyData.passed,'662/B']})");
+  check(2,2,3);
+  assert.equal(buttons[2]['aria-label'],'合并题单，已通过 3 题，共 '+totals[2]+' 题');
+  run("lists.push({name:'Practice',keys:['662/B']});openList(1)");
+  check(2,2,3);
+  run("acceptProfile('Bob',Trace.summarize([]))");
+  check(0,0,0);
+  run("acceptProfile('Alice',Trace.summarize([]))");
+  check(1,1,1);
 });
 test('the three catalogs share progress, preserve custom IDs and show both source links',()=>{
   const storage=new Map();

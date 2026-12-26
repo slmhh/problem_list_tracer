@@ -25,7 +25,8 @@ const escaped = value => String(value).replaceAll('&','&amp;').replaceAll('<','&
 const count = Trace.number;
 const labels = {done:'已通过',ac:'已通过',manual:'手动通过',tried:'尝试未过',new:'未尝试',unknown:'待确认'};
 const colors = {done:'#5a4ae6',tried:'#eba750',new:'#94a4bd',unknown:'#e5e9f2'};
-const done = p => ['ac','manual'].includes(p.state);
+const isPassed = state => state==='ac' || state==='manual';
+const done = p => isPassed(p.state);
 const progressState = p => done(p) ? 'done' : p.state;
 const preset = Trace.preset(DAILY_CF);
 const lingcha = Trace.lingcha(LINGCHA);
@@ -143,6 +144,16 @@ function openList(index) {
   clearFilters();
   update();
 }
+function updateCatalogProgress(classify,activeDone) {
+  for(const {name,items,button,badge} of catalogs.values()) {
+    // Only the open list has fresh row states. Classify the other lists against the same profile.
+    const solved=items===problems ? activeDone :
+      items.reduce((n,p)=>isPassed(classify(p)) ? n+1 : n,0);
+    const passed=count(solved), total=count(items.length);
+    badge.textContent=passed+'/'+total;
+    button.setAttribute('aria-label',name+'，已通过 '+passed+' 题，共 '+total+' 题');
+  }
+}
 function update() {
   const classify = Trace.classifier(historyData,manual);
   const stats = {done:0,tried:0,new:0,unknown:0};
@@ -155,6 +166,7 @@ function update() {
       calendarDays.get(date).push(p);
     }
   }
+  updateCatalogProgress(classify,stats.done);
   const percent = 100*stats.done/problems.length;
   $('percent').textContent = percent>0 && percent<0.1 ? '<0.1%' : +(percent.toFixed(1))+'%';
   $('total').textContent = '共 '+count(problems.length)+' 题';
@@ -523,9 +535,9 @@ $('close').onclick=closeDialog;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});
 for(const [id,catalog] of catalogs){
   const button=document.createElement('button');
-  const total=count(catalog.items.length);
-  button.innerHTML=escaped(catalog.name)+'<span>'+total+'</span>';
-  button.setAttribute('aria-label',catalog.name+'，'+total+' 题');
+  button.textContent=catalog.name;
+  catalog.badge=document.createElement('span');
+  button.append(catalog.badge);
   button.onclick=()=>{if(active!==id)openList(id);};
   $('lists').append(button);
   catalog.button=button;
