@@ -495,23 +495,68 @@ $('offline').onclick=()=>{
   };
 };
 $('import').onclick=()=>{
-  dialog('导入 Codeforces 题单','<p>每行一个题号或原题链接，支持普通题库和 Gym。新题单只保存在当前浏览器中。</p>'+
-    '<input id="name" class="field" placeholder="题单名称" maxlength="50" aria-label="题单名称">'+
-    '<textarea id="paste" placeholder="CF4A\nhttps://codeforces.com/contest/687/problem/A\nGYM105712E"></textarea>'+
-    '<p id="preview"></p><button id="create" class="primary" disabled>创建题单</button>');
-  let parsed;
-  $('paste').oninput=$('name').oninput=()=>{
-    parsed=Trace.parseList($('paste').value);
-    $('preview').textContent=parsed.items.length+' 道题 · '+parsed.duplicates+' 行重复'+(parsed.errors.length?' · 请修正第 '+parsed.errors.slice(0,8).join('、')+' 行':'');
-    $('create').disabled=!!parsed.errors.length || !parsed.items.length || !$('name').value.trim();
+  dialog('导入 Codeforces 题单',$('listImport').innerHTML);
+  const name=$('name'), paste=$('paste'), preview=$('preview'), create=$('create');
+  const picker=$('listFile'), choose=$('chooseListFile'), example=$('fillExample'), error=$('listFileError');
+  let parsed, reading=false;
+  function refresh() {
+    const hasText=!!paste.value.trim();
+    parsed=Trace.parseList(paste.value);
+    const {items,duplicates,errors}=parsed;
+    preview.textContent=hasText ? items.length+' 道题 · '+duplicates+' 行重复'+
+      (errors.length?' · 请修正第 '+errors.slice(0,8).join('、')+(errors.length>8?' 等':'')+' 行':'') :
+      '可直接粘贴题目，重复题会自动合并。';
+    preview.classList.toggle('error',!!errors.length);
+    paste.setAttribute('aria-invalid',!!errors.length);
+    example.disabled=reading || hasText;
+    choose.disabled=reading;
+    choose.textContent=reading?'读取中…':hasText?'追加 TXT 文件':'选择 TXT 文件';
+    create.disabled=reading || !!errors.length || !items.length || !name.value.trim();
+  }
+  paste.oninput=name.oninput=()=>{error.hidden=true;refresh();};
+  example.onclick=()=>{
+    if(!name.value.trim()) name.value='赛前热身';
+    paste.value=paste.placeholder;
+    paste.oninput();
+    paste.focus();
   };
-  $('create').onclick=()=>{
-    lists.push({name:$('name').value.trim(),keys:parsed.items.map(p=>p.key)});
-    save('lists',lists);
+  choose.onclick=()=>picker.click();
+  picker.onchange=async()=>{
+    const file=picker.files[0];
+    if(!file)return;
+    picker.value='';
+    reading=true;
+    error.hidden=true;
+    refresh();
+    try {
+      if(!/\.txt$/i.test(file.name))throw new Error('请选择 .txt 题单文件。');
+      const text=await file.text();
+      if(!paste.isConnected)return;
+      if(!text.trim())throw new Error('文件为空，请填写题目后再导入。');
+      if(/[\u0000\uFFFD]/.test(text))throw new Error('无法识别文件编码，请另存为 UTF-8 文本。');
+      if(!paste.value.trim() && !name.value.trim()) name.value=file.name.slice(0,-4).slice(0,50);
+      paste.value+=(paste.value && !paste.value.endsWith('\n')?'\n':'')+text;
+    } catch(e) {
+      error.textContent=e.name==='Error'?e.message:'文件读取失败，请重新选择或直接粘贴题目。';
+      error.hidden=false;
+    } finally {
+      reading=false;
+      refresh();
+    }
+  };
+  create.onclick=()=>{
+    const list={name:name.value.trim(),keys:parsed.items.map(p=>p.key)};
+    if(!save('lists',[...lists,list])) {
+      error.textContent='题单保存失败，请检查浏览器存储空间。';
+      error.hidden=false;
+      return;
+    }
+    lists.push(list);
     openList(lists.length);
     closeDialog();
   };
-  $('name').focus();
+  refresh();
+  name.focus();
 };
 $('info').onclick=()=>{
   dialog('使用说明','<p>输入 Codeforces 用户名，点击同步进度。本站只向 Codeforces 查询公开提交，账号之间的手动记录相互独立。点击题目状态可标记或撤销手动通过。</p>'+

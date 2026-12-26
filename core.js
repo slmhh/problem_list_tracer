@@ -67,9 +67,10 @@ const Trace = (() => {
   function parseList(str) {
     const items = new Map(), errors = [];
     let duplicates = 0;
-    str.split(/\r?\n/).forEach((raw,i) => {
+    str.split(/\r\n?|\n/).forEach((raw,i) => {
       const line = raw.trim();
-      if (!line) return;
+      if (!line || line.startsWith('#')) return;
+      if (/https?:\/\/.*https?:\/\//i.test(line)) { errors.push(i+1); return; }
       const link = line.match(/https?:\/\/(?:www\.)?codeforces\.com\/(?:problemset\/problem\/(\d+)\/|(?:contest|gym)\/(\d+)\/problem\/)([a-z0-9.]+)(?=$|[?#/)\s])/i);
       const code = line.match(/^(?:cf|gym)?\s*(\d+)\s*[-/]?\s*([a-z]+\d*)$/i);
       const id = Number(link ? link[1] || link[2] : code?.[1]);

@@ -12,7 +12,7 @@ function load(storage=new Map(),request) {
   function element() {
     return {value:'',parentElement:{},dataset:{},classList:{toggle(){},add(){},remove(){}},
       style:{setProperty(){}},querySelector(){return null;},setAttribute(k,v){this[k]=String(v);},
-      showModal(){this.open=true;},scrollIntoView(){},
+      showModal(){this.open=true;},close(){this.open=false;},scrollIntoView(){},focus(){},isConnected:true,
       getBoundingClientRect(){return {width:250,height:100};},
       children:[],append(child){this.children.push(child);},
       add(option){this.append(option);if(!this.value)this.value=option.value;},
@@ -20,6 +20,8 @@ function load(storage=new Map(),request) {
   }
   for(const [,id] of html.matchAll(/\bid="([^"]+)"/g))nodes.set(id,element());
   const get=id=>{assert.ok(nodes.has(id),'Missing element '+id);return nodes.get(id);};
+  get('listImport').innerHTML=html.match(/<template id="listImport">([\s\S]*?)<\/template>/)[1];
+  get('paste').placeholder=get('listImport').innerHTML.match(/<textarea[^>]*placeholder="([^"]+)"/)[1];
   const context=vm.createContext({
     window:{addEventListener(){}},setTimeout,clearTimeout,innerWidth:800,
     document:{getElementById:get,createElement:element,querySelectorAll(){return [];},querySelector:element,addEventListener(){}},
@@ -34,6 +36,50 @@ function load(storage=new Map(),request) {
   }
   return {get,run};
 }
+test('a template file previews before saving, then restores its name, order and existing solves',async()=>{
+  const storage=new Map();
+  const {get,run}=load(storage);
+  run("acceptProfile('sample',{...Trace.emptyHistory(),synced:1,passed:['4/A']})");
+  get('import').onclick();
+  assert.match(get('content').innerHTML,/href="problem-list-template.txt"/);
+  assert.equal(get('create').disabled,true);
+  const picker=get('listFile');
+  picker.files=[{name:'周末练习.txt',text:async()=>source('problem-list-template.txt')}];
+  await picker.onchange();
+  assert.equal(get('name').value,'周末练习');
+  assert.equal(get('preview').textContent,'6 道题 · 0 行重复');
+  assert.equal(get('create').disabled,false);
+  assert.equal(run('lists.length'),0);
+  get('create').onclick();
+  assert.equal(get('modal').open,false);
+  const saved=load(storage);
+  assert.equal(saved.get('title').textContent,'周末练习');
+  assert.equal(saved.run('problems.map(p=>p.key).join()'),'4/A,1195/D2,105712/E,687/A,105712/L,662/B');
+  assert.equal(saved.run("problems.filter(done).length"),1);
+});
+test('the inline example is editable and appending files preserves existing work and validates lines',async()=>{
+  const {get}=load();
+  get('import').onclick();
+  get('name').value='自己的题单';
+  get('fillExample').onclick();
+  assert.equal(get('create').disabled,false);
+  assert.equal(get('fillExample').disabled,true);
+  assert.equal(get('chooseListFile').textContent,'追加 TXT 文件');
+  const paste=get('paste'), picker=get('listFile'), before=paste.value;
+  picker.files=[{name:'empty.txt',text:async()=>''}];
+  await picker.onchange();
+  assert.equal(get('listFileError').hidden,false);
+  assert.equal(paste.value,before);
+  picker.files=[{name:'more.TXT',text:async()=>'# 补充\nCF4A\nbad'}];
+  await picker.onchange();
+  assert.equal(get('listFileError').hidden,true);
+  assert.equal(get('name').value,'自己的题单');
+  assert.equal(get('preview').textContent,'3 道题 · 1 行重复 · 请修正第 6 行');
+  assert.equal(get('create').disabled,true);
+  paste.value=paste.value.replace('bad','CF662B');paste.oninput();
+  assert.equal(get('preview').textContent,'4 道题 · 1 行重复');
+  assert.equal(get('create').disabled,false);
+});
 test('catalog buttons expose progress and keep the active choice and its filters on repeated clicks',()=>{
   const {get,run}=load();
   const buttons=get('lists').children;

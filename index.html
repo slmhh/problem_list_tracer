@@ -96,6 +96,29 @@
     </section>
     <footer><span>题单追踪 · Codeforces</span><span>仅在本机保存进度</span></footer>
   </main>
+  <template id="listImport">
+    <div class="templateGuide">
+      <div class="importLine">
+        <strong>标准模板</strong>
+        <a href="problem-list-template.txt" download="problem-list-template.txt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 TXT 模板</a>
+      </div>
+      <p>每行一个题号或链接，支持普通题和 Gym。替换示例后保存为 UTF-8 文本。空行和 <code>#</code> 开头的行会跳过。</p>
+    </div>
+    <label for="name">题单名称</label>
+    <input id="name" class="field" placeholder="给题单起个名字" maxlength="50" required>
+    <div class="importLine">
+      <label for="paste">题目清单</label>
+      <div><button id="fillExample" class="link">填入示例</button><button id="chooseListFile" class="link">选择 TXT 文件</button></div>
+    </div>
+    <input type="file" id="listFile" accept=".txt,text/plain" aria-label="题单 TXT 文件" hidden>
+    <textarea id="paste" spellcheck="false" aria-describedby="preview" placeholder="CF4A
+GYM105712E
+https://codeforces.com/contest/687/problem/A"></textarea>
+    <p id="listFileError" class="error" role="alert" hidden></p>
+    <p id="preview" role="status"></p>
+    <button id="create" class="primary" disabled>创建题单</button>
+    <p class="importNote">题单保存在本机，自动匹配已有进度。</p>
+  </template>
   <dialog id="modal"><div class="sectionHead"><h2 id="modalTitle"></h2><button class="icon" id="close" aria-label="关闭"><i data-icon="x"></i></button></div><div id="content"></div></dialog>
   <div id="tip" hidden></div>
   <noscript>请启用 JavaScript 后打开题单。</noscript>

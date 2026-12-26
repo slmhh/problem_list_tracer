@@ -177,6 +177,18 @@ textarea{height:135px;padding:10px;resize:vertical}
 #content .primary{width:100%;margin-top:10px}
 #content .error{color:#b34d26}
 #content h3{font-size:25px;margin:0}
+.templateGuide{background:#f6f6ff;border:1px solid #e5e2ff;border-radius:11px;padding:13px 15px;margin-bottom:17px}
+.importLine,.importLine a,.importLine div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.importLine{justify-content:space-between}
+.importLine a,.importLine .link{font-size:13px;font-weight:500}
+.importLine a:hover,.importLine .link:not(:disabled):hover{text-decoration:underline}
+.importLine div{gap:14px}
+#content .templateGuide p{font-size:13px;margin:6px 0 0;line-height:1.65}
+#content label[for="name"],.importLine label{font-size:13px;font-weight:600}
+#content #name{margin:7px 0 15px}
+#content #paste{height:135px;margin-top:7px;line-height:1.6;font-size:13px;white-space:pre;overflow:auto}
+#content #preview,#content #listFileError{font-size:13px;margin:8px 0 0}
+#content .importNote{font-size:12px;text-align:center;line-height:1.5;margin:10px 0 0}
 .busy svg{animation:rotate 1s linear infinite}
 @keyframes rotate{to{transform:rotate(360deg)}}
 .custom .tagCol,.custom th:last-child{display:none}
@@ -214,6 +226,8 @@ textarea{height:135px;padding:10px;resize:vertical}
   .filters{padding:0 16px 16px}
 }
 @media(max-width:620px){
+  dialog:has(.templateGuide){padding:16px}
+  .importLine div{gap:9px}
   .top{height:60px}
   .brand{font-size:17px;gap:7px}
   .brand svg{width:29px}

@@ -58,6 +58,23 @@ test('custom list normalizes, deduplicates and rejects unrelated links',()=>{
   assert.deepEqual(r.errors,[6,7]);
   assert.deepEqual(r.items.map(p=>p.key),['4/A','105712/E','687/B']);
 });
+test('the annotated TXT template works unchanged in the website and offline download',()=>{
+  const template=fs.readFileSync(require.resolve('../problem-list-template.txt'),'utf8');
+  const parsed=Trace.parseList(template);
+  assert.deepEqual(parsed.items.map(p=>p.code),['CF4A','CF1195D2','GYM105712E','CF687A','GYM105712L','CF662B']);
+  assert.deepEqual(parsed.errors,[]);
+  assert.equal(parsed.duplicates,0);
+  const html=fs.readFileSync(require.resolve('../CF-Tracker.html'),'utf8');
+  const data=html.match(/href="data:text\/plain;charset=utf-8,([^"]+)" download="problem-list-template.txt"/);
+  assert.ok(data);
+  assert.equal(decodeURIComponent(data[1]).replaceAll('\r',''),template.replaceAll('\r',''));
+});
+test('comment and blank lines preserve error locations, repeated links on one line are flagged',()=>{
+  const r=Trace.parseList('\uFEFF# CF4A\r\n  # https://codeforces.com/contest/4/problem/A\r\n\r\nCF4A\r\n4a\r\nbad\r\nhttps://codeforces.com/gym/105712/problem/E https://codeforces.com/contest/4/problem/A');
+  assert.deepEqual(r.errors,[6,7]);
+  assert.equal(r.duplicates,1);
+  assert.deepEqual(r.items.map(p=>p.code),['CF4A']);
+});
 for (const contestId of [687,106631]) {
   test('regular and Gym problems follow the same status rules for contest '+contestId,()=>{
     const problems=['A','B','C','D','E'].map(idx=>Trace.problem(contestId,idx));

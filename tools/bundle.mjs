@@ -8,5 +8,7 @@ const html=read('index.html')
     return '';
   })
   .replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+read('style.css')+'\n</style>')
+  .replace('href="problem-list-template.txt"',()=>'href="data:text/plain;charset=utf-8,'+
+    encodeURIComponent(read('problem-list-template.txt'))+'"')
   .replace('</body>',()=>scripts.join('\n')+'\n</body>');
 writeFileSync(file('CF-Tracker.html'),html);

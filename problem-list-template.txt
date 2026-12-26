@@ -1,0 +1,20 @@
+# Codeforces 题单导入模板
+# 1. 用你的题目替换下面的示例，每行只写一道题。普通题和 Gym 可以混用。
+# 2. 空行和以 # 开头的说明行会被忽略。同一道题重复出现时只保留第一次。
+# 3. 保存为 UTF-8 编码的 .txt 文件，文件名可用作题单名称。
+# 4. 点击「导入题单」→「选择 TXT 文件」，也可以直接粘贴全文。
+#    核对题单名称和题数，修正提示的错误行后，点击「创建题单」。
+
+# 普通题号，带数字后缀的题号也可以
+CF4A
+CF1195D2
+
+# Gym 题号
+GYM105712E
+
+# Codeforces 原题链接
+https://codeforces.com/contest/687/problem/A
+https://codeforces.com/gym/105712/problem/L
+
+# Markdown 链接，只读取原题地址
+[CF662B](https://codeforces.com/problemset/problem/662/B)
