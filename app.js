@@ -20,7 +20,11 @@ const paths = {
   new:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0'
 };
 const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="'+paths[name]+'"/></svg>';
-document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+function renderIcons(root) {
+  root.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+}
+renderIcons(document);
+document.querySelectorAll('template').forEach(t=>renderIcons(t.content));
 const escaped = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const count = Trace.number;
 const labels = {done:'已通过',ac:'已通过',manual:'手动通过',tried:'尝试未过',new:'未尝试',unknown:'待确认'};
@@ -603,9 +607,25 @@ $('random').onclick=()=>{
   const pool=filtered.filter(p=>!done(p));
   const choices=pool.length?pool:filtered;
   if(!choices.length)return;
-  const p=choices[Math.floor(Math.random()*choices.length)];
-  dialog('随机一题','<h3>'+p.code+'</h3><p>'+labels[p.state]+(p.rating?' · 难度 '+p.rating:'')+'</p>'+
-    anchor(p.url,'primary','去 Codeforces 做题 '+icon('external')));
+  dialog('随机一题',$('randomProblem').innerHTML);
+  const reroll=$('reroll');
+  reroll.disabled=choices.length===1;
+  const hint=filtered.length===1?' · 仅此一题':reroll.disabled?' · 只剩一道未通过':'';
+  let remaining=[], current;
+  function draw() {
+    // Hold the previous round's last problem back until the first draw is over.
+    const newRound=!remaining.length;
+    if (newRound) remaining=choices.filter(p=>p!==current);
+    if (!remaining.length) return;
+    const [p]=remaining.splice(Math.floor(Math.random()*remaining.length),1);
+    if (newRound && current) remaining.push(current);
+    current=p;
+    $('randomCode').textContent=p.code;
+    $('randomDetails').textContent=labels[p.state]+(p.visibleRating?' · 难度 '+p.visibleRating:'')+hint;
+    $('randomLink').href=p.url;
+  }
+  reroll.onclick=draw;
+  draw();
 };
 $('close').onclick=closeDialog;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});

@@ -175,7 +175,12 @@ dialog::backdrop{background:#111b344d;backdrop-filter:blur(3px)}
 #content p{font-size:14px;color:#636d82;line-height:1.8;margin:12px 0}
 #content input,#content textarea{display:block;width:100%;margin-top:10px}
 textarea{height:135px;padding:10px;resize:vertical}
-#content .primary{width:100%;margin-top:10px;justify-content:center}
+#content .primary{width:100%;justify-content:center}
+#content>.primary{margin-top:10px}
+.randomActions{display:grid;grid-template-columns:auto 1fr;gap:10px;padding-top:10px}
+@media(max-width:350px){
+  .randomActions{grid-template-columns:1fr}
+}
 #content .error{color:#b34d26}
 #content h3{font-size:25px;margin:0}
 .templateGuide{background:#f6f6ff;border:1px solid #e5e2ff;border-radius:11px;padding:13px 15px;margin-bottom:17px}

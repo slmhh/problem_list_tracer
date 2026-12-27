@@ -182,7 +182,12 @@ dialog::backdrop{background:#111b344d;backdrop-filter:blur(3px)}
 #content p{font-size:14px;color:#636d82;line-height:1.8;margin:12px 0}
 #content input,#content textarea{display:block;width:100%;margin-top:10px}
 textarea{height:135px;padding:10px;resize:vertical}
-#content .primary{width:100%;margin-top:10px;justify-content:center}
+#content .primary{width:100%;justify-content:center}
+#content>.primary{margin-top:10px}
+.randomActions{display:grid;grid-template-columns:auto 1fr;gap:10px;padding-top:10px}
+@media(max-width:350px){
+  .randomActions{grid-template-columns:1fr}
+}
 #content .error{color:#b34d26}
 #content h3{font-size:25px;margin:0}
 .templateGuide{background:#f6f6ff;border:1px solid #e5e2ff;border-radius:11px;padding:13px 15px;margin-bottom:17px}
@@ -381,6 +386,16 @@ textarea{height:135px;padding:10px;resize:vertical}
     </section>
     <footer><span>题单追踪 · Codeforces</span><span>仅在本机保存进度</span></footer>
   </main>
+  <template id="randomProblem">
+    <div aria-live="polite" aria-atomic="true">
+      <h3 id="randomCode"></h3>
+      <p id="randomDetails"></p>
+    </div>
+    <div class="randomActions">
+      <button class="outline" id="reroll"><i data-icon="shuffle"></i>换一题</button>
+      <a class="primary" id="randomLink" target="_blank" rel="noopener noreferrer">去 Codeforces 做题<i data-icon="external"></i></a>
+    </div>
+  </template>
   <template id="listImport">
     <div class="templateGuide">
       <div class="importLine">
@@ -2711,7 +2726,11 @@ const paths = {
   new:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0'
 };
 const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="'+paths[name]+'"/></svg>';
-document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+function renderIcons(root) {
+  root.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+}
+renderIcons(document);
+document.querySelectorAll('template').forEach(t=>renderIcons(t.content));
 const escaped = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const count = Trace.number;
 const labels = {done:'已通过',ac:'已通过',manual:'手动通过',tried:'尝试未过',new:'未尝试',unknown:'待确认'};
@@ -3294,9 +3313,25 @@ $('random').onclick=()=>{
   const pool=filtered.filter(p=>!done(p));
   const choices=pool.length?pool:filtered;
   if(!choices.length)return;
-  const p=choices[Math.floor(Math.random()*choices.length)];
-  dialog('随机一题','<h3>'+p.code+'</h3><p>'+labels[p.state]+(p.rating?' · 难度 '+p.rating:'')+'</p>'+
-    anchor(p.url,'primary','去 Codeforces 做题 '+icon('external')));
+  dialog('随机一题',$('randomProblem').innerHTML);
+  const reroll=$('reroll');
+  reroll.disabled=choices.length===1;
+  const hint=filtered.length===1?' · 仅此一题':reroll.disabled?' · 只剩一道未通过':'';
+  let remaining=[], current;
+  function draw() {
+    // Hold the previous round's last problem back until the first draw is over.
+    const newRound=!remaining.length;
+    if (newRound) remaining=choices.filter(p=>p!==current);
+    if (!remaining.length) return;
+    const [p]=remaining.splice(Math.floor(Math.random()*remaining.length),1);
+    if (newRound && current) remaining.push(current);
+    current=p;
+    $('randomCode').textContent=p.code;
+    $('randomDetails').textContent=labels[p.state]+(p.visibleRating?' · 难度 '+p.visibleRating:'')+hint;
+    $('randomLink').href=p.url;
+  }
+  reroll.onclick=draw;
+  draw();
 };
 $('close').onclick=closeDialog;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();});

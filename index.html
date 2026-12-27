@@ -96,6 +96,16 @@
     </section>
     <footer><span>题单追踪 · Codeforces</span><span>仅在本机保存进度</span></footer>
   </main>
+  <template id="randomProblem">
+    <div aria-live="polite" aria-atomic="true">
+      <h3 id="randomCode"></h3>
+      <p id="randomDetails"></p>
+    </div>
+    <div class="randomActions">
+      <button class="outline" id="reroll"><i data-icon="shuffle"></i>换一题</button>
+      <a class="primary" id="randomLink" target="_blank" rel="noopener noreferrer">去 Codeforces 做题<i data-icon="external"></i></a>
+    </div>
+  </template>
   <template id="listImport">
     <div class="templateGuide">
       <div class="importLine">

@@ -20,7 +20,7 @@ function load(storage=new Map(),request) {
   }
   for(const [,id] of html.matchAll(/\bid="([^"]+)"/g))nodes.set(id,element());
   const get=id=>{assert.ok(nodes.has(id),'Missing element '+id);return nodes.get(id);};
-  get('listImport').innerHTML=html.match(/<template id="listImport">([\s\S]*?)<\/template>/)[1];
+  for(const [,id,body] of html.matchAll(/<template id="([^"]+)">([\s\S]*?)<\/template>/g))get(id).innerHTML=body;
   get('paste').placeholder=get('listImport').innerHTML.match(/<textarea[^>]*placeholder="([^"]+)"/)[1];
   const context=vm.createContext({
     window:{addEventListener(){}},URL,setTimeout,clearTimeout,innerWidth:800,
@@ -312,6 +312,60 @@ test('invalid difficulty ranges explain the error and clear cleanly',()=>{
   get('reset').onclick();
   assert.equal(max.value,'');
   assert.equal(get('result').textContent,run('count(preset.length)'));
+});
+test('reroll keeps the modal open and draws filtered unfinished problems once per round',()=>{
+  const {get,run}=load();
+  run(`lists.push(Trace.customList('Practice',Trace.parseList('CF4A | 900\\nCF4B | 1300\\nGYM105712E | 1600\\nCF4C | 1400\\nCF4D | 1800').items));
+    openList(1);
+    acceptProfile('sample',{...Trace.emptyHistory(),passed:['4/D'],attempted:['4/B'],synced:1});
+    Math.random=()=>0;`);
+  get('minRating').value='1200';get('minRating').oninput();
+  get('random').onclick();
+  assert.match(get('content').innerHTML,/换一题/);
+  assert.equal(get('reroll').disabled,false);
+  assert.equal(get('randomCode').textContent,'CF4B');
+  assert.equal(get('randomDetails').textContent,'尝试未过 · 难度 1300');
+  assert.equal(get('randomLink').href,'https://codeforces.com/problemset/problem/4/B');
+  get('modal').showModal=get('modal').close=()=>assert.fail('reroll must update the open dialog in place');
+  get('reroll').onclick();
+  assert.equal(get('randomCode').textContent,'GYM105712E');
+  assert.equal(get('randomDetails').textContent,'未尝试 · 难度 1600');
+  assert.equal(get('randomLink').href,'https://codeforces.com/gym/105712/problem/E');
+  get('reroll').onclick();
+  assert.equal(get('randomCode').textContent,'CF4C');
+  run('Math.random=()=>0.999');
+  const round=[];
+  for(let i=0;i<3;i++){
+    get('reroll').onclick();
+    round.push(get('randomCode').textContent);
+  }
+  assert.notEqual(round[0],'CF4C');
+  assert.deepEqual(round.sort(),['CF4B','CF4C','GYM105712E']);
+  assert.equal(get('modal').open,true);
+  assert.equal(get('minRating').value,'1200');
+});
+test('reroll handles a single candidate and resets when reopening on passed problems',()=>{
+  const {get,run}=load();
+  run(`lists.push({name:'Practice',keys:['4/A','4/B','4/C']});openList(1);
+    acceptProfile('sample',{...Trace.emptyHistory(),passed:['4/A','4/B'],synced:1})`);
+  get('random').onclick();
+  assert.equal(get('reroll').disabled,true);
+  assert.equal(get('randomCode').textContent,'CF4C');
+  assert.equal(get('randomDetails').textContent,'未尝试 · 只剩一道未通过');
+  get('close').onclick();
+  get('status').value='done';get('status').onchange();
+  get('random').onclick();
+  assert.equal(get('reroll').disabled,false);
+  const first=get('randomCode').textContent;
+  get('reroll').onclick();
+  assert.deepEqual([first,get('randomCode').textContent].sort(),['CF4A','CF4B']);
+  get('reroll').onclick();
+  assert.equal(get('randomCode').textContent,first);
+  get('close').onclick();
+  get('query').value='CF4A';get('query').oninput();
+  get('random').onclick();
+  assert.equal(get('reroll').disabled,true);
+  assert.equal(get('randomDetails').textContent,'已通过 · 仅此一题');
 });
 test('rows reflect accepted, attempted and neutral states, including manual changes',()=>{
   const {get,run}=load();
