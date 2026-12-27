@@ -177,9 +177,10 @@ dialog::backdrop{background:#111b344d;backdrop-filter:blur(3px)}
 textarea{height:135px;padding:10px;resize:vertical}
 #content .primary{width:100%;justify-content:center}
 #content>.primary{margin-top:10px}
-.randomActions{display:grid;grid-template-columns:auto 1fr;gap:10px;padding-top:10px}
-@media(max-width:350px){
-  .randomActions{grid-template-columns:1fr}
+.randomActions{display:grid;grid-template-columns:auto auto 1fr;gap:10px;padding-top:10px}
+@media(max-width:510px){
+  .randomActions{grid-template-columns:1fr 1fr}
+  .randomActions .primary{grid-column:1/-1}
 }
 #content .error{color:#b34d26}
 #content h3{font-size:25px;margin:0}

@@ -344,12 +344,51 @@ test('reroll keeps the modal open and draws filtered unfinished problems once pe
   assert.equal(get('modal').open,true);
   assert.equal(get('minRating').value,'1200');
 });
+test('previous problem navigates the open dialog without consuming draws or changing the filter',()=>{
+  const {get,run}=load();
+  run(`lists.push(Trace.customList('Practice',Trace.parseList('CF4A | 800\\nGYM105712E | 1600\\nCF4B | 1300\\nCF4C | 1400\\nCF4D | 1500').items));
+    openList(1);
+    acceptProfile('sample',{...Trace.emptyHistory(),attempted:['4/B'],synced:1});
+    Math.random=()=>0;`);
+  get('minRating').value='1200';get('minRating').oninput();
+  const previous=get('previousRandom'), next=get('reroll');
+  const code=()=>get('randomCode').textContent;
+  get('random').onclick();
+  assert.match(get('content').innerHTML,/上一题/);
+  assert.equal(previous.disabled,true);
+  assert.equal(code(),'GYM105712E');
+  next.onclick();
+  next.onclick();
+  assert.equal(code(),'CF4C');
+  assert.equal(previous.disabled,false);
+  previous.onclick();
+  assert.equal(code(),'CF4B');
+  assert.equal(get('randomDetails').textContent,'尝试未过 · 难度 1300');
+  assert.equal(get('randomLink').href,'https://codeforces.com/problemset/problem/4/B');
+  previous.onclick();
+  assert.equal(previous.disabled,true);
+  assert.equal(code(),'GYM105712E');
+  assert.equal(get('randomDetails').textContent,'未尝试 · 难度 1600');
+  assert.equal(get('randomLink').href,'https://codeforces.com/gym/105712/problem/E');
+  for(const expected of ['CF4B','CF4C','CF4D','GYM105712E']){
+    next.onclick();
+    assert.equal(code(),expected);
+  }
+  previous.onclick();
+  assert.equal(code(),'CF4D');
+  assert.equal(get('modal').open,true);
+  assert.equal(get('minRating').value,'1200');
+  get('close').onclick();
+  get('random').onclick();
+  assert.equal(previous.disabled,true);
+});
 test('reroll handles a single candidate and resets when reopening on passed problems',()=>{
   const {get,run}=load();
   run(`lists.push({name:'Practice',keys:['4/A','4/B','4/C']});openList(1);
     acceptProfile('sample',{...Trace.emptyHistory(),passed:['4/A','4/B'],synced:1})`);
   get('random').onclick();
   assert.equal(get('reroll').disabled,true);
+  assert.equal(get('previousRandom').disabled,true);
   assert.equal(get('randomCode').textContent,'CF4C');
   assert.equal(get('randomDetails').textContent,'未尝试 · 只剩一道未通过');
   get('close').onclick();

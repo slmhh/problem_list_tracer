@@ -184,9 +184,10 @@ dialog::backdrop{background:#111b344d;backdrop-filter:blur(3px)}
 textarea{height:135px;padding:10px;resize:vertical}
 #content .primary{width:100%;justify-content:center}
 #content>.primary{margin-top:10px}
-.randomActions{display:grid;grid-template-columns:auto 1fr;gap:10px;padding-top:10px}
-@media(max-width:350px){
-  .randomActions{grid-template-columns:1fr}
+.randomActions{display:grid;grid-template-columns:auto auto 1fr;gap:10px;padding-top:10px}
+@media(max-width:510px){
+  .randomActions{grid-template-columns:1fr 1fr}
+  .randomActions .primary{grid-column:1/-1}
 }
 #content .error{color:#b34d26}
 #content h3{font-size:25px;margin:0}
@@ -392,6 +393,7 @@ textarea{height:135px;padding:10px;resize:vertical}
       <p id="randomDetails"></p>
     </div>
     <div class="randomActions">
+      <button class="outline" id="previousRandom" disabled><i data-icon="back"></i>上一题</button>
       <button class="outline" id="reroll"><i data-icon="shuffle"></i>换一题</button>
       <a class="primary" id="randomLink" target="_blank" rel="noopener noreferrer">去 Codeforces 做题<i data-icon="external"></i></a>
     </div>
@@ -2717,6 +2719,7 @@ const paths = {
   list:'M9 6h12M9 12h12M9 18h12M2 5l1.5 1.5L6 4m-4 7 1.5 1.5L6 10m-4 7 1.5 1.5L6 16',
   tiles:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   eye:'M2 12Q12-3 22 12 12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+  back:'M19 12H5m6-6-6 6 6 6',
   shuffle:'M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-3m4-6c1-2 2-3 4-3h3m-3-3 3 3-3 3',
   sort:'M8 20V4M4 8l4-4 4 4m4-4v16m-4-4 4 4 4-4',
   book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14', x:'M6 6l12 12M6 18 18 6',
@@ -3314,22 +3317,32 @@ $('random').onclick=()=>{
   const choices=pool.length?pool:filtered;
   if(!choices.length)return;
   dialog('随机一题',$('randomProblem').innerHTML);
-  const reroll=$('reroll');
+  const previous=$('previousRandom'), reroll=$('reroll');
   reroll.disabled=choices.length===1;
   const hint=filtered.length===1?' · 仅此一题':reroll.disabled?' · 只剩一道未通过':'';
-  let remaining=[], current;
+  const draws=[];
+  let remaining=[], index=-1;
+  function show(i) {
+    index=i;
+    const p=draws[i];
+    previous.disabled=i===0;
+    $('randomCode').textContent=p.code;
+    $('randomDetails').textContent=labels[p.state]+(p.visibleRating?' · 难度 '+p.visibleRating:'')+hint;
+    $('randomLink').href=p.url;
+  }
   function draw() {
+    if (index+1<draws.length) return show(index+1);
     // Hold the previous round's last problem back until the first draw is over.
+    const current=draws[index];
     const newRound=!remaining.length;
     if (newRound) remaining=choices.filter(p=>p!==current);
     if (!remaining.length) return;
     const [p]=remaining.splice(Math.floor(Math.random()*remaining.length),1);
     if (newRound && current) remaining.push(current);
-    current=p;
-    $('randomCode').textContent=p.code;
-    $('randomDetails').textContent=labels[p.state]+(p.visibleRating?' · 难度 '+p.visibleRating:'')+hint;
-    $('randomLink').href=p.url;
+    draws.push(p);
+    show(index+1);
   }
+  previous.onclick=()=>{if (index>0) show(index-1);};
   reroll.onclick=draw;
   draw();
 };
