@@ -44,6 +44,7 @@ const hasDaily=()=>active===DAILY || active===MERGED;
 const gymEstimates = new Map(preset.filter(p=>p.gym).map(p=>[p.key,p.rating]));
 const solveRating = p => p.rating ?? gymEstimates.get(p.key);
 let day = '', sort = 'day', ascending = false, filtered = [], problems = [];
+let columns;
 const calendarDays = new Map();
 let solvesByDay = new Map(), busy = false, nextRequest = 0;
 const storageKey = 'problem-list-trace:1:';
@@ -94,7 +95,12 @@ function openList(index) {
   save('active',active);
   const list = lists[active-1];
   const hasTea=active===TEA || active===MERGED;
-  problems = list ? list.keys.map(k=>Trace.problem(...k.split('/'))) : catalogs.get(active).items;
+  problems = list ? Trace.customProblems(list) : catalogs.get(active).items;
+  columns={
+    rating:!list || problems.some(p=>p.rating),
+    tags:!list || problems.some(p=>p.tags.length),
+    solution:!list || problems.some(p=>p.solution)
+  };
   $('title').textContent = list?.name || catalogs.get(active).name;
   $('source').hidden = !hasDaily();
   $('lingSource').hidden = !hasTea;
@@ -115,7 +121,9 @@ function openList(index) {
   }
   $('calendarModes').hidden = !hasDaily();
   $('customTitle').hidden = hasDaily();
-  $('tag').hidden=$('ratingRange').hidden=!!list;
+  $('tag').hidden=$('tagHeader').hidden=!columns.tags;
+  $('ratingRange').hidden=!columns.rating;
+  $('solutionHeader').hidden=!columns.solution;
   $('type').hidden=active===TEA;
   $('month').hidden=!hasDaily();
   $('section').hidden=!hasTea;
@@ -131,16 +139,17 @@ function openList(index) {
       el.add(new Option((rating?'CF'+rating:'热门')+' · 第 '+part+' 册',(rating?'':'hot-')+id));
     }
   }
-  for (const id of ['sortDate','sortRating']) {
-    $(id).disabled=!!list;
-    $(id).parentElement.hidden=!!list;
-  }
+  $('sortDate').parentElement.hidden=!!list;
+  $('sortRating').parentElement.hidden=!columns.rating;
   const classes=document.querySelector('.problems').classList;
   classes.toggle('custom',!!list);
+  classes.toggle('noRating',!columns.rating);
+  classes.toggle('codesOnly',!columns.rating && !columns.solution);
+  classes.toggle('plain',!columns.rating && !columns.solution && !columns.tags);
   classes.toggle('merged',active===MERGED);
   select('tag','全部标签',[...new Set(problems.flatMap(p=>p.tags))].sort((a,b)=>a.localeCompare(b,'zh-CN')));
   select('month','全部月份',[...new Set(problems.flatMap(p=>p.dates.map(d=>d.slice(0,7))))].sort().reverse());
-  sort='day'; ascending=active===TEA;
+  sort='day'; ascending=active===TEA || !!list;
   clearFilters();
   update();
 }
@@ -317,14 +326,20 @@ function filter() {
     const date=day || (month ? p.dates.find(d=>d.startsWith(month)) : p.day);
     if (month && !date) return false;
     p.visibleDate=date;
-    p.visibleRating=p.section?p.rating:p.entries?.[date]?.rating;
+    p.visibleRating=p.section || active>0 ? p.rating : p.entries?.[date]?.rating;
     return (min===null || p.visibleRating>=min) && (max===null || p.visibleRating<=max) &&
-      (!q || [p.code,p.key,...p.tags].some(t=>t.toLowerCase().includes(q)));
+      (!q || [p.code,p.key,...p.tags].some(t=>t.toLowerCase().replace(/\s/g,'').includes(q)));
   });
-  if (active<=0) {
+  if (active>0 && sort==='day') {
+    if (!ascending) filtered.reverse();
+  } else {
     const dir=ascending?1:-1;
     filtered.sort((a,b)=>{
-      if (sort==='rating') return dir*(a.visibleRating-b.visibleRating);
+      if (sort==='rating') {
+        if (a.visibleRating==null || b.visibleRating==null)
+          return Number(a.visibleRating==null)-Number(b.visibleRating==null);
+        return dir*(a.visibleRating-b.visibleRating);
+      }
       if (bySection) return dir*(hot?a.hot.rank-b.hot.rank:a.section.rank-b.section.rank);
       // Keep undated problems after the dated list in Luogu order in either direction.
       if (!a.visibleDate || !b.visibleDate) return Number(!a.visibleDate)-Number(!b.visibleDate);
@@ -337,8 +352,8 @@ function filter() {
   if(day) $('grid').querySelector('[data-day="'+day+'"]')?.classList.add('active');
   $('result').textContent=count(filtered.length);
   $('random').disabled=!filtered.length;
-  $('orderDesc').textContent=bySection?'分册倒序':'日期从新到旧';
-  $('orderAsc').textContent=bySection?'分册正序':'日期从旧到新';
+  $('orderDesc').textContent=active>0?'导入倒序':bySection?'分册倒序':'日期从新到旧';
+  $('orderAsc').textContent=active>0?'导入顺序':bySection?'分册正序':'日期从旧到新';
   const orderLabel=bySection?'分册顺序':active===MERGED?'日期 / 分册':'出题日期';
   for (const [name,field,label] of [['sortRating','rating','难度'],['sortDate','day',orderLabel]]) {
     $(name).innerHTML=label+' '+(field===sort?(ascending?'↑':'↓'):icon('sort'));
@@ -353,12 +368,12 @@ function problemMarkup(p,index) {
   const entry=p.entries?.[p.visibleDate];
   const code=anchor(p.url,'code',p.code+(compact?'':icon('external')));
   const badge=p.visibleRating?'<span class="badge" style="--tone:'+band(p.visibleRating)[2]+'">'+p.visibleRating+'</span>':'';
-  const url=entry?.solution || p.luogu;
+  const url=active>0?p.solution:entry?.solution || p.luogu;
   let solution=url?anchor(url,'solution',(compact?'':icon('book'))+'题解'):'<span class="noSolution" title="暂无题解">—</span>';
   const state=progressState(p), label=labels[p.state];
   if (compact) {
     return '<li data-state="'+state+'" title="'+label+'" aria-label="'+p.code+' '+label+'">'+
-      code+(badge?badge+solution:'')+'</li>';
+      code+badge+(url || active<=0 ? solution : '')+'</li>';
   }
   let source=p.visibleDate||'';
   if (p.section) {
@@ -368,9 +383,10 @@ function problemMarkup(p,index) {
     if (entry?.solution) solution=anchor(entry.solution,'solution','小羊')+' · '+anchor(p.luogu,'solution','洛谷');
   }
   const action=p.state==='manual'?'撤销手动通过':p.state==='ac'?'已由 Codeforces 确认':'手动标为已通过';
-  const details=active>0?'':'<td>'+badge+'</td>'+
-    '<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>'+
-    '<td class="date" title="'+p.dates.join(' / ')+'">'+source+'</td><td>'+solution+'</td>';
+  const details=(columns.rating?'<td class="ratingCol">'+(badge || '—')+'</td>':'')+
+    (columns.tags?'<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>':'')+
+    (active>0?'':'<td class="date" title="'+p.dates.join(' / ')+'">'+source+'</td>')+
+    (columns.solution?'<td class="solutionCol">'+solution+'</td>':'');
   return '<tr data-state="'+state+'"><td><button class="state" data-i="'+index+'" title="'+action+'" aria-label="'+p.code+' '+label+'，'+action+'">'+icon(done(p)?'ac':p.state)+label+'</button></td><td>'+code+'</td>'+details+'</tr>';
 }
 function table(){
@@ -378,8 +394,8 @@ function table(){
   const page=Math.floor(pageAnchor/size)+1, offset=(page-1)*size;
   $('compactMode').setAttribute('aria-pressed',compact);
   $('compactMode').title=compact?'切回详细列表':'每页显示 100 题';
-  $('showTags').hidden=active>0 || compact;
-  $('compactSort').hidden=active>0 || !compact;
+  $('showTags').hidden=!columns.tags || compact;
+  $('compactSort').hidden=!columns.rating || !compact;
   $('compactSort').value=sort+(ascending?'-asc':'-desc');
   $('detailList').hidden=compact;
   $('compactList').hidden=!compact || !n;
@@ -502,9 +518,9 @@ $('import').onclick=()=>{
   function refresh() {
     const hasText=!!paste.value.trim();
     parsed=Trace.parseList(paste.value);
-    const {items,duplicates,errors}=parsed;
+    const {items,duplicates,errors,hint}=parsed;
     preview.textContent=hasText ? items.length+' 道题 · '+duplicates+' 行重复'+
-      (errors.length?' · 请修正第 '+errors.slice(0,8).join('、')+(errors.length>8?' 等':'')+' 行':'') :
+      (errors.length?' · 请修正第 '+errors.slice(0,8).join('、')+(errors.length>8?' 等':'')+' 行'+(hint?'（'+hint+'）':''):'') :
       '可直接粘贴题目，重复题会自动合并。';
     preview.classList.toggle('error',!!errors.length);
     paste.setAttribute('aria-invalid',!!errors.length);
@@ -545,7 +561,7 @@ $('import').onclick=()=>{
     }
   };
   create.onclick=()=>{
-    const list={name:name.value.trim(),keys:parsed.items.map(p=>p.key)};
+    const list=Trace.customList(name.value.trim(),parsed.items);
     if(!save('lists',[...lists,list])) {
       error.textContent='题单保存失败，请检查浏览器存储空间。';
       error.hidden=false;

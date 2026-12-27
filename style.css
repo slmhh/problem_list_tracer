@@ -135,7 +135,7 @@ th:nth-child(2){width:21%}
 th:nth-child(3){width:14%}
 th:nth-child(5){width:18%}
 th:last-child{width:10%;text-align:center;padding-inline:10px}
-td:last-child{text-align:center;padding-inline:10px}
+td.solutionCol{text-align:center;padding-inline:10px}
 .problems [data-state="done"]{background:#e1f7e9;--row-hover:#cef0db;--status-text:#11633c}
 .problems [data-state="tried"]{background:#ffe8e8;--row-hover:#ffd9d9;--status-text:#a51e31}
 .problems [data-state]:hover{background:var(--row-hover,#fafaff)}
@@ -145,7 +145,7 @@ td a{display:inline-flex;align-items:center;gap:7px}
 .state{font-size:13px;color:var(--status-text,#7e889d);gap:7px}
 .state .ico{width:16px}
 .badge{padding:4px 9px;font-size:13px;font-weight:600;border-radius:6px;color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,white)}
-.tag{color:#59657a;font-size:12px;border-radius:5px;padding:4px 8px;background:#f1f3f8;margin:2px 5px 2px 0}
+.tag{color:#59657a;font-size:12px;border-radius:5px;padding:4px 8px;background:#f1f3f8;margin:2px 5px 2px 0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .tagCol{white-space:normal}
 .hideTags .tagCol{display:none}
 .date{color:#68738b;font-size:13px}
@@ -160,8 +160,9 @@ td a{display:inline-flex;align-items:center;gap:7px}
 #compactList .code,#compactList .solution{padding:9px 0;line-height:1.3;overflow-wrap:anywhere}
 #compactList .badge{justify-self:start;min-width:42px;text-align:center;padding:3px 6px;font-size:12px}
 #compactList .solution{text-align:center}
-.custom #compactList{grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr))}
-.custom #compactList li{grid-template-columns:1fr;text-align:center}
+.codesOnly #compactList{grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr))}
+.codesOnly #compactList li{grid-template-columns:1fr;text-align:center}
+.custom #compactList .solution{grid-column:-2}
 .pages{padding:18px 24px;gap:10px}
 #pagination{gap:5px}
 #pagination button{min-width:31px;height:31px;border-radius:6px;font-size:13px}
@@ -184,16 +185,17 @@ textarea{height:135px;padding:10px;resize:vertical}
 .importLine a:hover,.importLine .link:not(:disabled):hover{text-decoration:underline}
 .importLine div{gap:14px}
 #content .templateGuide p{font-size:13px;margin:6px 0 0;line-height:1.65}
+.listFormat{margin-top:9px;font-size:13px;font-weight:600;line-height:1.6}
 #content label[for="name"],.importLine label{font-size:13px;font-weight:600}
 #content #name{margin:7px 0 15px}
-#content #paste{height:135px;margin-top:7px;line-height:1.6;font-size:13px;white-space:pre;overflow:auto}
+#content #paste{height:145px;margin-top:7px;line-height:1.6;font-size:13px;overflow-wrap:anywhere}
 #content #preview,#content #listFileError{font-size:13px;margin:8px 0 0}
 #content .importNote{font-size:12px;text-align:center;line-height:1.5;margin:10px 0 0}
 .busy svg{animation:rotate 1s linear infinite}
 @keyframes rotate{to{transform:rotate(360deg)}}
-.custom .tagCol,.custom th:last-child{display:none}
-.custom table td{width:50%;text-align:left;padding-left:24px}
+.plain table td{width:50%;text-align:left;padding-left:24px}
 .custom .filters{display:flex;flex-wrap:wrap}
+.custom .filters select{min-width:110px}
 @media(max-width:1090px){
   .summary{grid-template-columns:310px minmax(0,1fr);gap:14px}
   .overview,.calendar{padding:18px}
@@ -258,20 +260,22 @@ textarea{height:135px;padding:10px;resize:vertical}
   th,th:first-child,th:nth-child(2),th:last-child{display:none}
   th:nth-child(3),th:nth-child(5){display:block;width:auto;height:auto;padding:0;border:0}
   tbody tr{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:9px 13px;border-top:1px solid var(--line);padding:16px}
-  td,td:last-child{display:block;border:none;height:auto;padding:0}
+  td,td.solutionCol{display:block;border:none;height:auto;padding:0}
   td:first-child{grid-area:1/3}
   td:nth-child(2){grid-area:1/1}
-  td:nth-child(3){grid-area:1/2}
-  td:nth-child(4){grid-area:2/1/3/4}
-  td:nth-child(5){grid-area:3/1}
-  td:nth-child(6){grid-area:3/3;text-align:right}
+  td.ratingCol{grid-area:1/2}
+  td.tagCol{grid-area:2/1/3/4}
+  td.date{grid-area:3/1}
+  td.solutionCol{grid-area:3/3;text-align:right}
+  .custom td.tagCol{grid-column-end:3}
+  .custom td.solutionCol{grid-area:2/3}
   .pages{flex-direction:column;padding:15px}
   #pagination{gap:2px}
   #pagination button{min-width:29px}
   .sub{font-size:11px}
   #ring strong{font-size:23px}
-  .custom thead{display:none}
-  .custom table td{padding:0;width:auto}
+  .noRating thead{display:none}
+  .plain table td{padding:0;width:auto}
   .custom .filters .input{flex-basis:100%}
 }
 @media(max-width:510px){
@@ -279,5 +283,5 @@ textarea{height:135px;padding:10px;resize:vertical}
   #compactList li{grid-template-columns:minmax(0,1fr) auto;gap:0 6px;padding:0 10px 3px}
   #compactList .code{grid-column:1/-1;padding:9px 0 3px}
   #compactList .solution{padding:6px 0}
-  .custom #compactList .code{padding:9px 0}
+  .codesOnly #compactList .code{padding:9px 0}
 }

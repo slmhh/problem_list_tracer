@@ -23,7 +23,7 @@ function load(storage=new Map(),request) {
   get('listImport').innerHTML=html.match(/<template id="listImport">([\s\S]*?)<\/template>/)[1];
   get('paste').placeholder=get('listImport').innerHTML.match(/<textarea[^>]*placeholder="([^"]+)"/)[1];
   const context=vm.createContext({
-    window:{addEventListener(){}},setTimeout,clearTimeout,innerWidth:800,
+    window:{addEventListener(){}},URL,setTimeout,clearTimeout,innerWidth:800,
     document:{getElementById:get,createElement:element,querySelectorAll(){return [];},querySelector:element,addEventListener(){}},
     Option:class{constructor(label,value){this.label=label;this.value=String(value);}},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}
@@ -56,6 +56,53 @@ test('a template file previews before saving, then restores its name, order and 
   assert.equal(saved.get('title').textContent,'周末练习');
   assert.equal(saved.run('problems.map(p=>p.key).join()'),'4/A,1195/D2,105712/E,687/A,105712/L,662/B');
   assert.equal(saved.run("problems.filter(done).length"),1);
+  assert.match(saved.get('rows').innerHTML,/CF4A.*>800<\/span>.*data-tag="数学".*solution\/CF4A/);
+  assert.equal(saved.get('ratingRange').hidden,false);
+  assert.equal(saved.get('tag').hidden,false);
+  assert.equal(saved.get('solutionHeader').hidden,false);
+  saved.get('minRating').value='1200';saved.get('minRating').oninput();
+  assert.equal(saved.run('filtered.map(p=>p.code).join()'),'GYM105712E,GYM105712L');
+  saved.get('reset').onclick();
+  saved.get('tag').value='图论';saved.get('tag').onchange();
+  assert.equal(saved.run('filtered.map(p=>p.code).join()'),'CF687A');
+  saved.get('reset').onclick();
+  saved.get('sortRating').onclick();
+  assert.equal(saved.run('filtered.map(p=>p.code).join()'),'CF4A,GYM105712L,GYM105712E,CF1195D2,CF687A,CF662B');
+  saved.get('compactMode').onclick();
+  const compact=saved.get('compactList').innerHTML;
+  assert.match(compact,/CF662B<\/a><a href="https:\/\/www\.luogu\.com\.cn\/problem\/solution\/CF662B"/);
+  assert.match(compact,/CF1195D2<\/a><\/li>/);
+  assert.match(compact,/GYM105712E<\/a><span class="badge"[^>]+>1600<\/span><\/li>/);
+  saved.get('compactSort').value='rating-desc';saved.get('compactSort').onchange();
+  assert.equal(saved.run('filtered.map(p=>p.code).join()'),'GYM105712E,GYM105712L,CF4A,CF1195D2,CF687A,CF662B');
+  saved.get('compactSort').value='day-asc';saved.get('compactSort').onchange();
+  assert.equal(saved.run('filtered[1].code'),'CF1195D2');
+});
+test('optional columns appear independently and unsafe links cannot be saved',()=>{
+  const {get,run}=load();
+  get('import').onclick();
+  get('name').value='标签测试';
+  const paste=get('paste');
+  paste.value='CF4A | | | javascript:alert(1)';paste.oninput();
+  assert.match(get('preview').textContent,/第 1 行.*题解/);
+  assert.equal(get('create').disabled,true);
+  paste.value='CF4A | 1.5';paste.oninput();
+  assert.match(get('preview').textContent,/第 1 行.*难度/);
+  paste.value='CF4A | | <img src=x>,Binary Search\nCF4B';paste.oninput();
+  get('create').onclick();
+  assert.equal(get('showTags').hidden,false);
+  assert.equal(get('solutionHeader').hidden,true);
+  assert.equal(get('ratingRange').hidden,true);
+  assert.doesNotMatch(get('rows').innerHTML,/<img/);
+  assert.match(get('rows').innerHTML,/&lt;img src=x&gt;/);
+  get('query').value='binary search';get('query').oninput();
+  assert.equal(get('result').textContent,'1');
+  run("lists.push(Trace.customList('题解',Trace.parseList('CF4A ||| https://example.com/post').items));openList(2)");
+  assert.equal(get('tag').hidden,true);
+  assert.equal(get('ratingRange').hidden,true);
+  assert.equal(get('solutionHeader').hidden,false);
+  get('compactMode').onclick();
+  assert.match(get('compactList').innerHTML,/href="https:\/\/example\.com\/post"[^>]*class="solution">题解<\/a>/);
 });
 test('the inline example is editable and appending files preserves existing work and validates lines',async()=>{
   const {get}=load();

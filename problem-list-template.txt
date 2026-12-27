@@ -1,20 +1,29 @@
 # Codeforces 题单导入模板
-# 1. 用你的题目替换下面的示例，每行只写一道题。普通题和 Gym 可以混用。
-# 2. 空行和以 # 开头的说明行会被忽略。同一道题重复出现时只保留第一次。
-# 3. 保存为 UTF-8 编码的 .txt 文件，文件名可用作题单名称。
-# 4. 点击「导入题单」→「选择 TXT 文件」，也可以直接粘贴全文。
-#    核对题单名称和题数，修正提示的错误行后，点击「创建题单」。
+# 每行一题，普通题和 Gym 可混用。用自己的题目替换示例。
+# 题号或原题链接 | 难度 | 算法标签 | 题解链接
+#
+# 只需填写第一列。末尾的空列可省略，跳过中间一列时保留两侧的竖线。
+# 难度填正整数。多个标签用英文逗号、中文逗号或顿号分隔。
+# 题解填完整的 HTTP 或 HTTPS 链接。链接中的竖线请写成 %7C。
+# 空行和以 # 开头的说明行会被忽略。重复题只保留第一次出现的内容。
+#
+# 保存为 UTF-8 编码的 .txt 文件，点击「导入题单」→「选择 TXT 文件」。
+# 也可直接粘贴全文。核对名称和题数，修正错误行后点击「创建题单」。
 
-# 普通题号，带数字后缀的题号也可以
-CF4A
+# 填写全部四列
+CF4A | 800 | 数学, 暴力枚举 | https://www.luogu.com.cn/problem/solution/CF4A
+
+# 只填题号
 CF1195D2
 
-# Gym 题号
-GYM105712E
+# 只加难度
+GYM105712E | 1600
 
-# Codeforces 原题链接
-https://codeforces.com/contest/687/problem/A
-https://codeforces.com/gym/105712/problem/L
+# 只加标签
+https://codeforces.com/contest/687/problem/A | | 构造，图论
 
-# Markdown 链接，只读取原题地址
-[CF662B](https://codeforces.com/problemset/problem/662/B)
+# 填写难度和标签
+https://codeforces.com/gym/105712/problem/L | 1200 | 计数
+
+# 原题也可用 Markdown 链接，这里只加题解
+[CF662B](https://codeforces.com/problemset/problem/662/B) | | | https://www.luogu.com.cn/problem/solution/CF662B

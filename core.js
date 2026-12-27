@@ -64,25 +64,72 @@ const Trace = (() => {
     }
     return [...result.values()];
   }
+  function solutionUrl(value) {
+    if (typeof value!=='string' || !/^https?:\/\/[^/\\?#]/i.test(value) || /[\s\\\x00-\x1f]/.test(value)) return;
+    try {
+      const url=new URL(value);
+      if (!url.username && !url.password) return url.href;
+    } catch { return; }
+  }
   function parseList(str) {
     const items = new Map(), errors = [];
-    let duplicates = 0;
+    let duplicates = 0, hint = '';
     str.split(/\r\n?|\n/).forEach((raw,i) => {
       const line = raw.trim();
       if (!line || line.startsWith('#')) return;
-      if (/https?:\/\/.*https?:\/\//i.test(line)) { errors.push(i+1); return; }
-      const link = line.match(/https?:\/\/(?:www\.)?codeforces\.com\/(?:problemset\/problem\/(\d+)\/|(?:contest|gym)\/(\d+)\/problem\/)([a-z0-9.]+)(?=$|[?#/)\s])/i);
-      const code = line.match(/^(?:cf|gym)?\s*(\d+)\s*[-/]?\s*([a-z]+\d*)$/i);
+      function reject(reason='') {
+        if (!errors.length) hint=reason;
+        errors.push(i+1);
+      }
+      const fields=line.split(/[|｜]/).map(s=>s.trim());
+      if (fields.length>4) return reject('每行最多四列');
+      const [ref,rating,tags,solution]=fields;
+      if (/https?:\/\/.*https?:\/\//i.test(ref)) return reject('每行只填一道题');
+      const link = ref.match(/https?:\/\/(?:www\.)?codeforces\.com\/(?:problemset\/problem\/(\d+)\/|(?:contest|gym)\/(\d+)\/problem\/)([a-z0-9.]+)(?=$|[?#/)\s])/i);
+      const code = ref.match(/^(?:cf|gym)?\s*(\d+)\s*[-/]?\s*([a-z]+\d*)$/i);
       const id = Number(link ? link[1] || link[2] : code?.[1]);
       const idx = (link?.[3] || code?.[2] || '').toUpperCase();
       if (!Number.isSafeInteger(id) || id<=0 || !/^[A-Z0-9]+(?:\.[A-Z0-9]+)*$/.test(idx)) {
-        errors.push(i+1); return;
+        return reject();
       }
       const p = problem(id,idx);
+      if (rating) {
+        if (!/^\d+$/.test(rating) || !Number.isSafeInteger(Number(rating)) || Number(rating)<=0)
+          return reject('难度请填正整数');
+        p.rating=Number(rating);
+      }
+      if (tags) p.tags=[...new Set(tags.split(/[,，、]/).map(t=>t.trim()).filter(Boolean))];
+      if (solution) {
+        p.solution=solutionUrl(solution);
+        if (!p.solution) return reject('题解请填完整的 HTTP 或 HTTPS 链接');
+      }
       if (items.has(p.key)) duplicates++;
-      items.set(p.key,p);
+      else items.set(p.key,p);
     });
-    return {items:[...items.values()],errors,duplicates};
+    return {items:[...items.values()],errors,duplicates,hint};
+  }
+  // Keep the original keys-only format when no optional fields were supplied.
+  function customList(name,items) {
+    const list={name,keys:items.map(p=>p.key)};
+    for (const {key,rating,tags,solution} of items) {
+      if (!rating && !tags.length && !solution) continue;
+      const details={};
+      if (rating) details.rating=rating;
+      if (tags.length) details.tags=tags;
+      if (solution) details.solution=solution;
+      (list.details??={})[key]=details;
+    }
+    return list;
+  }
+  function customProblems(list) {
+    return list.keys.map(key=>{
+      const p=problem(...key.split('/'));
+      const meta=list.details?.[key];
+      if (Number.isSafeInteger(meta?.rating) && meta.rating>0) p.rating=meta.rating;
+      if (Array.isArray(meta?.tags)) p.tags=meta.tags.filter(t=>typeof t==='string');
+      if (meta?.solution) p.solution=solutionUrl(meta.solution);
+      return p;
+    });
   }
   const emptyHistory = () => ({passed:[],attempted:[],pending:[],solves:[],synced:0});
   function summarize(submissions, base=emptyHistory()) {
@@ -233,6 +280,6 @@ const Trace = (() => {
       from+=limit;
     }
   }
-  return {repository,number,problem,preset,lingcha,mergePresets,parseList,emptyHistory,summarize,beijingDate,acceptedByDay,classifier,api,unpack,historyFor};
+  return {repository,number,problem,preset,lingcha,mergePresets,parseList,customList,customProblems,emptyHistory,summarize,beijingDate,acceptedByDay,classifier,api,unpack,historyFor};
 })();
 if (typeof module !== 'undefined') module.exports = Trace;

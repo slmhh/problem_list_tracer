@@ -58,6 +58,35 @@ test('custom list normalizes, deduplicates and rejects unrelated links',()=>{
   assert.deepEqual(r.errors,[6,7]);
   assert.deepEqual(r.items.map(p=>p.key),['4/A','105712/E','687/B']);
 });
+test('optional fields are independent and bare imports keep the original storage format',()=>{
+  const plain=Trace.customList('练习',Trace.parseList('CF4A\nGYM105712E | | |').items);
+  assert.deepEqual(plain,{name:'练习',keys:['4/A','105712/E']});
+  const parsed=Trace.parseList([
+    'CF4A | 800 | 数学, 枚举，数学、暴力 | https://example.org/4?lang=cn#A',
+    '4a | 900',
+    'GYM105712E｜1600',
+    'CF4B || 树',
+    'https://codeforces.com/contest/687/problem/A ||| http://example.org/687',
+    'CF1195D2'
+  ].join('\n'));
+  assert.deepEqual(parsed.errors,[]);
+  assert.equal(parsed.duplicates,1);
+  const saved=Trace.customList('可选字段',parsed.items);
+  assert.deepEqual(saved.details,{
+    '4/A':{rating:800,tags:['数学','枚举','暴力'],solution:'https://example.org/4?lang=cn#A'},
+    '105712/E':{rating:1600},'4/B':{tags:['树']},'687/A':{solution:'http://example.org/687'}
+  });
+  assert.deepEqual(Trace.customProblems(JSON.parse(JSON.stringify(saved))),parsed.items);
+  saved.details['4/A'].solution='javascript:alert(1)';
+  assert.equal(Trace.customProblems(saved)[0].solution,undefined);
+});
+test('invalid optional values report their original lines without importing their rows',()=>{
+  const input=['# 题单','CF4A | -800','CF4B | 2e3','CF4C ||| data:text/plain,hello',
+    'CF4D ||| //example.org','CF4E ||| https://','CF4F |||| extra','CF4G ||| https://a:b@example.org','CF4H'];
+  const parsed=Trace.parseList(input.join('\n'));
+  assert.deepEqual(parsed.errors,[2,3,4,5,6,7,8]);
+  assert.deepEqual(parsed.items.map(p=>p.code),['CF4H']);
+});
 test('the annotated TXT template works unchanged in the website and offline download',()=>{
   const template=fs.readFileSync(require.resolve('../problem-list-template.txt'),'utf8');
   const parsed=Trace.parseList(template);

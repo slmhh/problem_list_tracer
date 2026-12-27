@@ -142,7 +142,7 @@ th:nth-child(2){width:21%}
 th:nth-child(3){width:14%}
 th:nth-child(5){width:18%}
 th:last-child{width:10%;text-align:center;padding-inline:10px}
-td:last-child{text-align:center;padding-inline:10px}
+td.solutionCol{text-align:center;padding-inline:10px}
 .problems [data-state="done"]{background:#e1f7e9;--row-hover:#cef0db;--status-text:#11633c}
 .problems [data-state="tried"]{background:#ffe8e8;--row-hover:#ffd9d9;--status-text:#a51e31}
 .problems [data-state]:hover{background:var(--row-hover,#fafaff)}
@@ -152,7 +152,7 @@ td a{display:inline-flex;align-items:center;gap:7px}
 .state{font-size:13px;color:var(--status-text,#7e889d);gap:7px}
 .state .ico{width:16px}
 .badge{padding:4px 9px;font-size:13px;font-weight:600;border-radius:6px;color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,white)}
-.tag{color:#59657a;font-size:12px;border-radius:5px;padding:4px 8px;background:#f1f3f8;margin:2px 5px 2px 0}
+.tag{color:#59657a;font-size:12px;border-radius:5px;padding:4px 8px;background:#f1f3f8;margin:2px 5px 2px 0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .tagCol{white-space:normal}
 .hideTags .tagCol{display:none}
 .date{color:#68738b;font-size:13px}
@@ -167,8 +167,9 @@ td a{display:inline-flex;align-items:center;gap:7px}
 #compactList .code,#compactList .solution{padding:9px 0;line-height:1.3;overflow-wrap:anywhere}
 #compactList .badge{justify-self:start;min-width:42px;text-align:center;padding:3px 6px;font-size:12px}
 #compactList .solution{text-align:center}
-.custom #compactList{grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr))}
-.custom #compactList li{grid-template-columns:1fr;text-align:center}
+.codesOnly #compactList{grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr))}
+.codesOnly #compactList li{grid-template-columns:1fr;text-align:center}
+.custom #compactList .solution{grid-column:-2}
 .pages{padding:18px 24px;gap:10px}
 #pagination{gap:5px}
 #pagination button{min-width:31px;height:31px;border-radius:6px;font-size:13px}
@@ -191,16 +192,17 @@ textarea{height:135px;padding:10px;resize:vertical}
 .importLine a:hover,.importLine .link:not(:disabled):hover{text-decoration:underline}
 .importLine div{gap:14px}
 #content .templateGuide p{font-size:13px;margin:6px 0 0;line-height:1.65}
+.listFormat{margin-top:9px;font-size:13px;font-weight:600;line-height:1.6}
 #content label[for="name"],.importLine label{font-size:13px;font-weight:600}
 #content #name{margin:7px 0 15px}
-#content #paste{height:135px;margin-top:7px;line-height:1.6;font-size:13px;white-space:pre;overflow:auto}
+#content #paste{height:145px;margin-top:7px;line-height:1.6;font-size:13px;overflow-wrap:anywhere}
 #content #preview,#content #listFileError{font-size:13px;margin:8px 0 0}
 #content .importNote{font-size:12px;text-align:center;line-height:1.5;margin:10px 0 0}
 .busy svg{animation:rotate 1s linear infinite}
 @keyframes rotate{to{transform:rotate(360deg)}}
-.custom .tagCol,.custom th:last-child{display:none}
-.custom table td{width:50%;text-align:left;padding-left:24px}
+.plain table td{width:50%;text-align:left;padding-left:24px}
 .custom .filters{display:flex;flex-wrap:wrap}
+.custom .filters select{min-width:110px}
 @media(max-width:1090px){
   .summary{grid-template-columns:310px minmax(0,1fr);gap:14px}
   .overview,.calendar{padding:18px}
@@ -265,20 +267,22 @@ textarea{height:135px;padding:10px;resize:vertical}
   th,th:first-child,th:nth-child(2),th:last-child{display:none}
   th:nth-child(3),th:nth-child(5){display:block;width:auto;height:auto;padding:0;border:0}
   tbody tr{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:9px 13px;border-top:1px solid var(--line);padding:16px}
-  td,td:last-child{display:block;border:none;height:auto;padding:0}
+  td,td.solutionCol{display:block;border:none;height:auto;padding:0}
   td:first-child{grid-area:1/3}
   td:nth-child(2){grid-area:1/1}
-  td:nth-child(3){grid-area:1/2}
-  td:nth-child(4){grid-area:2/1/3/4}
-  td:nth-child(5){grid-area:3/1}
-  td:nth-child(6){grid-area:3/3;text-align:right}
+  td.ratingCol{grid-area:1/2}
+  td.tagCol{grid-area:2/1/3/4}
+  td.date{grid-area:3/1}
+  td.solutionCol{grid-area:3/3;text-align:right}
+  .custom td.tagCol{grid-column-end:3}
+  .custom td.solutionCol{grid-area:2/3}
   .pages{flex-direction:column;padding:15px}
   #pagination{gap:2px}
   #pagination button{min-width:29px}
   .sub{font-size:11px}
   #ring strong{font-size:23px}
-  .custom thead{display:none}
-  .custom table td{padding:0;width:auto}
+  .noRating thead{display:none}
+  .plain table td{padding:0;width:auto}
   .custom .filters .input{flex-basis:100%}
 }
 @media(max-width:510px){
@@ -286,7 +290,7 @@ textarea{height:135px;padding:10px;resize:vertical}
   #compactList li{grid-template-columns:minmax(0,1fr) auto;gap:0 6px;padding:0 10px 3px}
   #compactList .code{grid-column:1/-1;padding:9px 0 3px}
   #compactList .solution{padding:6px 0}
-  .custom #compactList .code{padding:9px 0}
+  .codesOnly #compactList .code{padding:9px 0}
 }
 
 </style>
@@ -368,7 +372,7 @@ textarea{height:135px;padding:10px;resize:vertical}
       </div>
       <div id="selection" hidden><button id="clearDay"></button></div>
       <div class="tableWrap" id="detailList">
-        <table><thead><tr><th>状态</th><th>题目</th><th><button id="sortRating">难度 <i data-icon="sort"></i></button></th><th class="tagCol">算法标签</th><th><button id="sortDate">出题日期 <i data-icon="sort"></i></button></th><th>题解</th></tr></thead>
+        <table><thead><tr><th>状态</th><th>题目</th><th><button id="sortRating">难度 <i data-icon="sort"></i></button></th><th class="tagCol" id="tagHeader">算法标签</th><th><button id="sortDate">出题日期 <i data-icon="sort"></i></button></th><th id="solutionHeader">题解</th></tr></thead>
         <tbody id="rows"></tbody></table>
       </div>
       <ul id="compactList" aria-label="缩略题目列表" hidden></ul>
@@ -381,9 +385,10 @@ textarea{height:135px;padding:10px;resize:vertical}
     <div class="templateGuide">
       <div class="importLine">
         <strong>标准模板</strong>
-        <a href="data:text/plain;charset=utf-8,%23%20Codeforces%20%E9%A2%98%E5%8D%95%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF%0A%23%201.%20%E7%94%A8%E4%BD%A0%E7%9A%84%E9%A2%98%E7%9B%AE%E6%9B%BF%E6%8D%A2%E4%B8%8B%E9%9D%A2%E7%9A%84%E7%A4%BA%E4%BE%8B%EF%BC%8C%E6%AF%8F%E8%A1%8C%E5%8F%AA%E5%86%99%E4%B8%80%E9%81%93%E9%A2%98%E3%80%82%E6%99%AE%E9%80%9A%E9%A2%98%E5%92%8C%20Gym%20%E5%8F%AF%E4%BB%A5%E6%B7%B7%E7%94%A8%E3%80%82%0A%23%202.%20%E7%A9%BA%E8%A1%8C%E5%92%8C%E4%BB%A5%20%23%20%E5%BC%80%E5%A4%B4%E7%9A%84%E8%AF%B4%E6%98%8E%E8%A1%8C%E4%BC%9A%E8%A2%AB%E5%BF%BD%E7%95%A5%E3%80%82%E5%90%8C%E4%B8%80%E9%81%93%E9%A2%98%E9%87%8D%E5%A4%8D%E5%87%BA%E7%8E%B0%E6%97%B6%E5%8F%AA%E4%BF%9D%E7%95%99%E7%AC%AC%E4%B8%80%E6%AC%A1%E3%80%82%0A%23%203.%20%E4%BF%9D%E5%AD%98%E4%B8%BA%20UTF-8%20%E7%BC%96%E7%A0%81%E7%9A%84%20.txt%20%E6%96%87%E4%BB%B6%EF%BC%8C%E6%96%87%E4%BB%B6%E5%90%8D%E5%8F%AF%E7%94%A8%E4%BD%9C%E9%A2%98%E5%8D%95%E5%90%8D%E7%A7%B0%E3%80%82%0A%23%204.%20%E7%82%B9%E5%87%BB%E3%80%8C%E5%AF%BC%E5%85%A5%E9%A2%98%E5%8D%95%E3%80%8D%E2%86%92%E3%80%8C%E9%80%89%E6%8B%A9%20TXT%20%E6%96%87%E4%BB%B6%E3%80%8D%EF%BC%8C%E4%B9%9F%E5%8F%AF%E4%BB%A5%E7%9B%B4%E6%8E%A5%E7%B2%98%E8%B4%B4%E5%85%A8%E6%96%87%E3%80%82%0A%23%20%20%20%20%E6%A0%B8%E5%AF%B9%E9%A2%98%E5%8D%95%E5%90%8D%E7%A7%B0%E5%92%8C%E9%A2%98%E6%95%B0%EF%BC%8C%E4%BF%AE%E6%AD%A3%E6%8F%90%E7%A4%BA%E7%9A%84%E9%94%99%E8%AF%AF%E8%A1%8C%E5%90%8E%EF%BC%8C%E7%82%B9%E5%87%BB%E3%80%8C%E5%88%9B%E5%BB%BA%E9%A2%98%E5%8D%95%E3%80%8D%E3%80%82%0A%0A%23%20%E6%99%AE%E9%80%9A%E9%A2%98%E5%8F%B7%EF%BC%8C%E5%B8%A6%E6%95%B0%E5%AD%97%E5%90%8E%E7%BC%80%E7%9A%84%E9%A2%98%E5%8F%B7%E4%B9%9F%E5%8F%AF%E4%BB%A5%0ACF4A%0ACF1195D2%0A%0A%23%20Gym%20%E9%A2%98%E5%8F%B7%0AGYM105712E%0A%0A%23%20Codeforces%20%E5%8E%9F%E9%A2%98%E9%93%BE%E6%8E%A5%0Ahttps%3A%2F%2Fcodeforces.com%2Fcontest%2F687%2Fproblem%2FA%0Ahttps%3A%2F%2Fcodeforces.com%2Fgym%2F105712%2Fproblem%2FL%0A%0A%23%20Markdown%20%E9%93%BE%E6%8E%A5%EF%BC%8C%E5%8F%AA%E8%AF%BB%E5%8F%96%E5%8E%9F%E9%A2%98%E5%9C%B0%E5%9D%80%0A%5BCF662B%5D(https%3A%2F%2Fcodeforces.com%2Fproblemset%2Fproblem%2F662%2FB)%0A" download="problem-list-template.txt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 TXT 模板</a>
+        <a href="data:text/plain;charset=utf-8,%23%20Codeforces%20%E9%A2%98%E5%8D%95%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF%0A%23%20%E6%AF%8F%E8%A1%8C%E4%B8%80%E9%A2%98%EF%BC%8C%E6%99%AE%E9%80%9A%E9%A2%98%E5%92%8C%20Gym%20%E5%8F%AF%E6%B7%B7%E7%94%A8%E3%80%82%E7%94%A8%E8%87%AA%E5%B7%B1%E7%9A%84%E9%A2%98%E7%9B%AE%E6%9B%BF%E6%8D%A2%E7%A4%BA%E4%BE%8B%E3%80%82%0A%23%20%E9%A2%98%E5%8F%B7%E6%88%96%E5%8E%9F%E9%A2%98%E9%93%BE%E6%8E%A5%20%7C%20%E9%9A%BE%E5%BA%A6%20%7C%20%E7%AE%97%E6%B3%95%E6%A0%87%E7%AD%BE%20%7C%20%E9%A2%98%E8%A7%A3%E9%93%BE%E6%8E%A5%0A%23%0A%23%20%E5%8F%AA%E9%9C%80%E5%A1%AB%E5%86%99%E7%AC%AC%E4%B8%80%E5%88%97%E3%80%82%E6%9C%AB%E5%B0%BE%E7%9A%84%E7%A9%BA%E5%88%97%E5%8F%AF%E7%9C%81%E7%95%A5%EF%BC%8C%E8%B7%B3%E8%BF%87%E4%B8%AD%E9%97%B4%E4%B8%80%E5%88%97%E6%97%B6%E4%BF%9D%E7%95%99%E4%B8%A4%E4%BE%A7%E7%9A%84%E7%AB%96%E7%BA%BF%E3%80%82%0A%23%20%E9%9A%BE%E5%BA%A6%E5%A1%AB%E6%AD%A3%E6%95%B4%E6%95%B0%E3%80%82%E5%A4%9A%E4%B8%AA%E6%A0%87%E7%AD%BE%E7%94%A8%E8%8B%B1%E6%96%87%E9%80%97%E5%8F%B7%E3%80%81%E4%B8%AD%E6%96%87%E9%80%97%E5%8F%B7%E6%88%96%E9%A1%BF%E5%8F%B7%E5%88%86%E9%9A%94%E3%80%82%0A%23%20%E9%A2%98%E8%A7%A3%E5%A1%AB%E5%AE%8C%E6%95%B4%E7%9A%84%20HTTP%20%E6%88%96%20HTTPS%20%E9%93%BE%E6%8E%A5%E3%80%82%E9%93%BE%E6%8E%A5%E4%B8%AD%E7%9A%84%E7%AB%96%E7%BA%BF%E8%AF%B7%E5%86%99%E6%88%90%20%257C%E3%80%82%0A%23%20%E7%A9%BA%E8%A1%8C%E5%92%8C%E4%BB%A5%20%23%20%E5%BC%80%E5%A4%B4%E7%9A%84%E8%AF%B4%E6%98%8E%E8%A1%8C%E4%BC%9A%E8%A2%AB%E5%BF%BD%E7%95%A5%E3%80%82%E9%87%8D%E5%A4%8D%E9%A2%98%E5%8F%AA%E4%BF%9D%E7%95%99%E7%AC%AC%E4%B8%80%E6%AC%A1%E5%87%BA%E7%8E%B0%E7%9A%84%E5%86%85%E5%AE%B9%E3%80%82%0A%23%0A%23%20%E4%BF%9D%E5%AD%98%E4%B8%BA%20UTF-8%20%E7%BC%96%E7%A0%81%E7%9A%84%20.txt%20%E6%96%87%E4%BB%B6%EF%BC%8C%E7%82%B9%E5%87%BB%E3%80%8C%E5%AF%BC%E5%85%A5%E9%A2%98%E5%8D%95%E3%80%8D%E2%86%92%E3%80%8C%E9%80%89%E6%8B%A9%20TXT%20%E6%96%87%E4%BB%B6%E3%80%8D%E3%80%82%0A%23%20%E4%B9%9F%E5%8F%AF%E7%9B%B4%E6%8E%A5%E7%B2%98%E8%B4%B4%E5%85%A8%E6%96%87%E3%80%82%E6%A0%B8%E5%AF%B9%E5%90%8D%E7%A7%B0%E5%92%8C%E9%A2%98%E6%95%B0%EF%BC%8C%E4%BF%AE%E6%AD%A3%E9%94%99%E8%AF%AF%E8%A1%8C%E5%90%8E%E7%82%B9%E5%87%BB%E3%80%8C%E5%88%9B%E5%BB%BA%E9%A2%98%E5%8D%95%E3%80%8D%E3%80%82%0A%0A%23%20%E5%A1%AB%E5%86%99%E5%85%A8%E9%83%A8%E5%9B%9B%E5%88%97%0ACF4A%20%7C%20800%20%7C%20%E6%95%B0%E5%AD%A6%2C%20%E6%9A%B4%E5%8A%9B%E6%9E%9A%E4%B8%BE%20%7C%20https%3A%2F%2Fwww.luogu.com.cn%2Fproblem%2Fsolution%2FCF4A%0A%0A%23%20%E5%8F%AA%E5%A1%AB%E9%A2%98%E5%8F%B7%0ACF1195D2%0A%0A%23%20%E5%8F%AA%E5%8A%A0%E9%9A%BE%E5%BA%A6%0AGYM105712E%20%7C%201600%0A%0A%23%20%E5%8F%AA%E5%8A%A0%E6%A0%87%E7%AD%BE%0Ahttps%3A%2F%2Fcodeforces.com%2Fcontest%2F687%2Fproblem%2FA%20%7C%20%7C%20%E6%9E%84%E9%80%A0%EF%BC%8C%E5%9B%BE%E8%AE%BA%0A%0A%23%20%E5%A1%AB%E5%86%99%E9%9A%BE%E5%BA%A6%E5%92%8C%E6%A0%87%E7%AD%BE%0Ahttps%3A%2F%2Fcodeforces.com%2Fgym%2F105712%2Fproblem%2FL%20%7C%201200%20%7C%20%E8%AE%A1%E6%95%B0%0A%0A%23%20%E5%8E%9F%E9%A2%98%E4%B9%9F%E5%8F%AF%E7%94%A8%20Markdown%20%E9%93%BE%E6%8E%A5%EF%BC%8C%E8%BF%99%E9%87%8C%E5%8F%AA%E5%8A%A0%E9%A2%98%E8%A7%A3%0A%5BCF662B%5D(https%3A%2F%2Fcodeforces.com%2Fproblemset%2Fproblem%2F662%2FB)%20%7C%20%7C%20%7C%20https%3A%2F%2Fwww.luogu.com.cn%2Fproblem%2Fsolution%2FCF662B%0A" download="problem-list-template.txt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 TXT 模板</a>
       </div>
-      <p>每行一个题号或链接，支持普通题和 Gym。替换示例后保存为 UTF-8 文本。空行和 <code>#</code> 开头的行会跳过。</p>
+      <div class="listFormat">题号或原题链接 | 难度 | 算法标签 | 题解链接</div>
+      <p>每行一题，只填题号也可以。后三项选填，中间缺项保留竖线，多个标签用逗号分隔。题解填写完整的 HTTP 或 HTTPS 链接。</p>
     </div>
     <label for="name">题单名称</label>
     <input id="name" class="field" placeholder="给题单起个名字" maxlength="50" required>
@@ -392,9 +397,9 @@ textarea{height:135px;padding:10px;resize:vertical}
       <div><button id="fillExample" class="link">填入示例</button><button id="chooseListFile" class="link">选择 TXT 文件</button></div>
     </div>
     <input type="file" id="listFile" accept=".txt,text/plain" aria-label="题单 TXT 文件" hidden>
-    <textarea id="paste" spellcheck="false" aria-describedby="preview" placeholder="CF4A
-GYM105712E
-https://codeforces.com/contest/687/problem/A"></textarea>
+    <textarea id="paste" spellcheck="false" aria-describedby="preview" placeholder="CF4A | 800 | 数学,暴力枚举 | https://www.luogu.com.cn/problem/solution/CF4A
+GYM105712E | | 构造
+CF687A"></textarea>
     <p id="listFileError" class="error" role="alert" hidden></p>
     <p id="preview" role="status"></p>
     <button id="create" class="primary" disabled>创建题单</button>
@@ -2462,25 +2467,72 @@ const Trace = (() => {
     }
     return [...result.values()];
   }
+  function solutionUrl(value) {
+    if (typeof value!=='string' || !/^https?:\/\/[^/\\?#]/i.test(value) || /[\s\\\x00-\x1f]/.test(value)) return;
+    try {
+      const url=new URL(value);
+      if (!url.username && !url.password) return url.href;
+    } catch { return; }
+  }
   function parseList(str) {
     const items = new Map(), errors = [];
-    let duplicates = 0;
+    let duplicates = 0, hint = '';
     str.split(/\r\n?|\n/).forEach((raw,i) => {
       const line = raw.trim();
       if (!line || line.startsWith('#')) return;
-      if (/https?:\/\/.*https?:\/\//i.test(line)) { errors.push(i+1); return; }
-      const link = line.match(/https?:\/\/(?:www\.)?codeforces\.com\/(?:problemset\/problem\/(\d+)\/|(?:contest|gym)\/(\d+)\/problem\/)([a-z0-9.]+)(?=$|[?#/)\s])/i);
-      const code = line.match(/^(?:cf|gym)?\s*(\d+)\s*[-/]?\s*([a-z]+\d*)$/i);
+      function reject(reason='') {
+        if (!errors.length) hint=reason;
+        errors.push(i+1);
+      }
+      const fields=line.split(/[|｜]/).map(s=>s.trim());
+      if (fields.length>4) return reject('每行最多四列');
+      const [ref,rating,tags,solution]=fields;
+      if (/https?:\/\/.*https?:\/\//i.test(ref)) return reject('每行只填一道题');
+      const link = ref.match(/https?:\/\/(?:www\.)?codeforces\.com\/(?:problemset\/problem\/(\d+)\/|(?:contest|gym)\/(\d+)\/problem\/)([a-z0-9.]+)(?=$|[?#/)\s])/i);
+      const code = ref.match(/^(?:cf|gym)?\s*(\d+)\s*[-/]?\s*([a-z]+\d*)$/i);
       const id = Number(link ? link[1] || link[2] : code?.[1]);
       const idx = (link?.[3] || code?.[2] || '').toUpperCase();
       if (!Number.isSafeInteger(id) || id<=0 || !/^[A-Z0-9]+(?:\.[A-Z0-9]+)*$/.test(idx)) {
-        errors.push(i+1); return;
+        return reject();
       }
       const p = problem(id,idx);
+      if (rating) {
+        if (!/^\d+$/.test(rating) || !Number.isSafeInteger(Number(rating)) || Number(rating)<=0)
+          return reject('难度请填正整数');
+        p.rating=Number(rating);
+      }
+      if (tags) p.tags=[...new Set(tags.split(/[,，、]/).map(t=>t.trim()).filter(Boolean))];
+      if (solution) {
+        p.solution=solutionUrl(solution);
+        if (!p.solution) return reject('题解请填完整的 HTTP 或 HTTPS 链接');
+      }
       if (items.has(p.key)) duplicates++;
-      items.set(p.key,p);
+      else items.set(p.key,p);
     });
-    return {items:[...items.values()],errors,duplicates};
+    return {items:[...items.values()],errors,duplicates,hint};
+  }
+  // Keep the original keys-only format when no optional fields were supplied.
+  function customList(name,items) {
+    const list={name,keys:items.map(p=>p.key)};
+    for (const {key,rating,tags,solution} of items) {
+      if (!rating && !tags.length && !solution) continue;
+      const details={};
+      if (rating) details.rating=rating;
+      if (tags.length) details.tags=tags;
+      if (solution) details.solution=solution;
+      (list.details??={})[key]=details;
+    }
+    return list;
+  }
+  function customProblems(list) {
+    return list.keys.map(key=>{
+      const p=problem(...key.split('/'));
+      const meta=list.details?.[key];
+      if (Number.isSafeInteger(meta?.rating) && meta.rating>0) p.rating=meta.rating;
+      if (Array.isArray(meta?.tags)) p.tags=meta.tags.filter(t=>typeof t==='string');
+      if (meta?.solution) p.solution=solutionUrl(meta.solution);
+      return p;
+    });
   }
   const emptyHistory = () => ({passed:[],attempted:[],pending:[],solves:[],synced:0});
   function summarize(submissions, base=emptyHistory()) {
@@ -2631,7 +2683,7 @@ const Trace = (() => {
       from+=limit;
     }
   }
-  return {repository,number,problem,preset,lingcha,mergePresets,parseList,emptyHistory,summarize,beijingDate,acceptedByDay,classifier,api,unpack,historyFor};
+  return {repository,number,problem,preset,lingcha,mergePresets,parseList,customList,customProblems,emptyHistory,summarize,beijingDate,acceptedByDay,classifier,api,unpack,historyFor};
 })();
 if (typeof module !== 'undefined') module.exports = Trace;
 
@@ -2683,6 +2735,7 @@ const hasDaily=()=>active===DAILY || active===MERGED;
 const gymEstimates = new Map(preset.filter(p=>p.gym).map(p=>[p.key,p.rating]));
 const solveRating = p => p.rating ?? gymEstimates.get(p.key);
 let day = '', sort = 'day', ascending = false, filtered = [], problems = [];
+let columns;
 const calendarDays = new Map();
 let solvesByDay = new Map(), busy = false, nextRequest = 0;
 const storageKey = 'problem-list-trace:1:';
@@ -2733,7 +2786,12 @@ function openList(index) {
   save('active',active);
   const list = lists[active-1];
   const hasTea=active===TEA || active===MERGED;
-  problems = list ? list.keys.map(k=>Trace.problem(...k.split('/'))) : catalogs.get(active).items;
+  problems = list ? Trace.customProblems(list) : catalogs.get(active).items;
+  columns={
+    rating:!list || problems.some(p=>p.rating),
+    tags:!list || problems.some(p=>p.tags.length),
+    solution:!list || problems.some(p=>p.solution)
+  };
   $('title').textContent = list?.name || catalogs.get(active).name;
   $('source').hidden = !hasDaily();
   $('lingSource').hidden = !hasTea;
@@ -2754,7 +2812,9 @@ function openList(index) {
   }
   $('calendarModes').hidden = !hasDaily();
   $('customTitle').hidden = hasDaily();
-  $('tag').hidden=$('ratingRange').hidden=!!list;
+  $('tag').hidden=$('tagHeader').hidden=!columns.tags;
+  $('ratingRange').hidden=!columns.rating;
+  $('solutionHeader').hidden=!columns.solution;
   $('type').hidden=active===TEA;
   $('month').hidden=!hasDaily();
   $('section').hidden=!hasTea;
@@ -2770,16 +2830,17 @@ function openList(index) {
       el.add(new Option((rating?'CF'+rating:'热门')+' · 第 '+part+' 册',(rating?'':'hot-')+id));
     }
   }
-  for (const id of ['sortDate','sortRating']) {
-    $(id).disabled=!!list;
-    $(id).parentElement.hidden=!!list;
-  }
+  $('sortDate').parentElement.hidden=!!list;
+  $('sortRating').parentElement.hidden=!columns.rating;
   const classes=document.querySelector('.problems').classList;
   classes.toggle('custom',!!list);
+  classes.toggle('noRating',!columns.rating);
+  classes.toggle('codesOnly',!columns.rating && !columns.solution);
+  classes.toggle('plain',!columns.rating && !columns.solution && !columns.tags);
   classes.toggle('merged',active===MERGED);
   select('tag','全部标签',[...new Set(problems.flatMap(p=>p.tags))].sort((a,b)=>a.localeCompare(b,'zh-CN')));
   select('month','全部月份',[...new Set(problems.flatMap(p=>p.dates.map(d=>d.slice(0,7))))].sort().reverse());
-  sort='day'; ascending=active===TEA;
+  sort='day'; ascending=active===TEA || !!list;
   clearFilters();
   update();
 }
@@ -2956,14 +3017,20 @@ function filter() {
     const date=day || (month ? p.dates.find(d=>d.startsWith(month)) : p.day);
     if (month && !date) return false;
     p.visibleDate=date;
-    p.visibleRating=p.section?p.rating:p.entries?.[date]?.rating;
+    p.visibleRating=p.section || active>0 ? p.rating : p.entries?.[date]?.rating;
     return (min===null || p.visibleRating>=min) && (max===null || p.visibleRating<=max) &&
-      (!q || [p.code,p.key,...p.tags].some(t=>t.toLowerCase().includes(q)));
+      (!q || [p.code,p.key,...p.tags].some(t=>t.toLowerCase().replace(/\s/g,'').includes(q)));
   });
-  if (active<=0) {
+  if (active>0 && sort==='day') {
+    if (!ascending) filtered.reverse();
+  } else {
     const dir=ascending?1:-1;
     filtered.sort((a,b)=>{
-      if (sort==='rating') return dir*(a.visibleRating-b.visibleRating);
+      if (sort==='rating') {
+        if (a.visibleRating==null || b.visibleRating==null)
+          return Number(a.visibleRating==null)-Number(b.visibleRating==null);
+        return dir*(a.visibleRating-b.visibleRating);
+      }
       if (bySection) return dir*(hot?a.hot.rank-b.hot.rank:a.section.rank-b.section.rank);
       // Keep undated problems after the dated list in Luogu order in either direction.
       if (!a.visibleDate || !b.visibleDate) return Number(!a.visibleDate)-Number(!b.visibleDate);
@@ -2976,8 +3043,8 @@ function filter() {
   if(day) $('grid').querySelector('[data-day="'+day+'"]')?.classList.add('active');
   $('result').textContent=count(filtered.length);
   $('random').disabled=!filtered.length;
-  $('orderDesc').textContent=bySection?'分册倒序':'日期从新到旧';
-  $('orderAsc').textContent=bySection?'分册正序':'日期从旧到新';
+  $('orderDesc').textContent=active>0?'导入倒序':bySection?'分册倒序':'日期从新到旧';
+  $('orderAsc').textContent=active>0?'导入顺序':bySection?'分册正序':'日期从旧到新';
   const orderLabel=bySection?'分册顺序':active===MERGED?'日期 / 分册':'出题日期';
   for (const [name,field,label] of [['sortRating','rating','难度'],['sortDate','day',orderLabel]]) {
     $(name).innerHTML=label+' '+(field===sort?(ascending?'↑':'↓'):icon('sort'));
@@ -2992,12 +3059,12 @@ function problemMarkup(p,index) {
   const entry=p.entries?.[p.visibleDate];
   const code=anchor(p.url,'code',p.code+(compact?'':icon('external')));
   const badge=p.visibleRating?'<span class="badge" style="--tone:'+band(p.visibleRating)[2]+'">'+p.visibleRating+'</span>':'';
-  const url=entry?.solution || p.luogu;
+  const url=active>0?p.solution:entry?.solution || p.luogu;
   let solution=url?anchor(url,'solution',(compact?'':icon('book'))+'题解'):'<span class="noSolution" title="暂无题解">—</span>';
   const state=progressState(p), label=labels[p.state];
   if (compact) {
     return '<li data-state="'+state+'" title="'+label+'" aria-label="'+p.code+' '+label+'">'+
-      code+(badge?badge+solution:'')+'</li>';
+      code+badge+(url || active<=0 ? solution : '')+'</li>';
   }
   let source=p.visibleDate||'';
   if (p.section) {
@@ -3007,9 +3074,10 @@ function problemMarkup(p,index) {
     if (entry?.solution) solution=anchor(entry.solution,'solution','小羊')+' · '+anchor(p.luogu,'solution','洛谷');
   }
   const action=p.state==='manual'?'撤销手动通过':p.state==='ac'?'已由 Codeforces 确认':'手动标为已通过';
-  const details=active>0?'':'<td>'+badge+'</td>'+
-    '<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>'+
-    '<td class="date" title="'+p.dates.join(' / ')+'">'+source+'</td><td>'+solution+'</td>';
+  const details=(columns.rating?'<td class="ratingCol">'+(badge || '—')+'</td>':'')+
+    (columns.tags?'<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>':'')+
+    (active>0?'':'<td class="date" title="'+p.dates.join(' / ')+'">'+source+'</td>')+
+    (columns.solution?'<td class="solutionCol">'+solution+'</td>':'');
   return '<tr data-state="'+state+'"><td><button class="state" data-i="'+index+'" title="'+action+'" aria-label="'+p.code+' '+label+'，'+action+'">'+icon(done(p)?'ac':p.state)+label+'</button></td><td>'+code+'</td>'+details+'</tr>';
 }
 function table(){
@@ -3017,8 +3085,8 @@ function table(){
   const page=Math.floor(pageAnchor/size)+1, offset=(page-1)*size;
   $('compactMode').setAttribute('aria-pressed',compact);
   $('compactMode').title=compact?'切回详细列表':'每页显示 100 题';
-  $('showTags').hidden=active>0 || compact;
-  $('compactSort').hidden=active>0 || !compact;
+  $('showTags').hidden=!columns.tags || compact;
+  $('compactSort').hidden=!columns.rating || !compact;
   $('compactSort').value=sort+(ascending?'-asc':'-desc');
   $('detailList').hidden=compact;
   $('compactList').hidden=!compact || !n;
@@ -3141,9 +3209,9 @@ $('import').onclick=()=>{
   function refresh() {
     const hasText=!!paste.value.trim();
     parsed=Trace.parseList(paste.value);
-    const {items,duplicates,errors}=parsed;
+    const {items,duplicates,errors,hint}=parsed;
     preview.textContent=hasText ? items.length+' 道题 · '+duplicates+' 行重复'+
-      (errors.length?' · 请修正第 '+errors.slice(0,8).join('、')+(errors.length>8?' 等':'')+' 行':'') :
+      (errors.length?' · 请修正第 '+errors.slice(0,8).join('、')+(errors.length>8?' 等':'')+' 行'+(hint?'（'+hint+'）':''):'') :
       '可直接粘贴题目，重复题会自动合并。';
     preview.classList.toggle('error',!!errors.length);
     paste.setAttribute('aria-invalid',!!errors.length);
@@ -3184,7 +3252,7 @@ $('import').onclick=()=>{
     }
   };
   create.onclick=()=>{
-    const list={name:name.value.trim(),keys:parsed.items.map(p=>p.key)};
+    const list=Trace.customList(name.value.trim(),parsed.items);
     if(!save('lists',[...lists,list])) {
       error.textContent='题单保存失败，请检查浏览器存储空间。';
       error.hidden=false;

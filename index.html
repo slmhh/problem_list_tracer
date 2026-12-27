@@ -87,7 +87,7 @@
       </div>
       <div id="selection" hidden><button id="clearDay"></button></div>
       <div class="tableWrap" id="detailList">
-        <table><thead><tr><th>状态</th><th>题目</th><th><button id="sortRating">难度 <i data-icon="sort"></i></button></th><th class="tagCol">算法标签</th><th><button id="sortDate">出题日期 <i data-icon="sort"></i></button></th><th>题解</th></tr></thead>
+        <table><thead><tr><th>状态</th><th>题目</th><th><button id="sortRating">难度 <i data-icon="sort"></i></button></th><th class="tagCol" id="tagHeader">算法标签</th><th><button id="sortDate">出题日期 <i data-icon="sort"></i></button></th><th id="solutionHeader">题解</th></tr></thead>
         <tbody id="rows"></tbody></table>
       </div>
       <ul id="compactList" aria-label="缩略题目列表" hidden></ul>
@@ -102,7 +102,8 @@
         <strong>标准模板</strong>
         <a href="problem-list-template.txt" download="problem-list-template.txt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 TXT 模板</a>
       </div>
-      <p>每行一个题号或链接，支持普通题和 Gym。替换示例后保存为 UTF-8 文本。空行和 <code>#</code> 开头的行会跳过。</p>
+      <div class="listFormat">题号或原题链接 | 难度 | 算法标签 | 题解链接</div>
+      <p>每行一题，只填题号也可以。后三项选填，中间缺项保留竖线，多个标签用逗号分隔。题解填写完整的 HTTP 或 HTTPS 链接。</p>
     </div>
     <label for="name">题单名称</label>
     <input id="name" class="field" placeholder="给题单起个名字" maxlength="50" required>
@@ -111,9 +112,9 @@
       <div><button id="fillExample" class="link">填入示例</button><button id="chooseListFile" class="link">选择 TXT 文件</button></div>
     </div>
     <input type="file" id="listFile" accept=".txt,text/plain" aria-label="题单 TXT 文件" hidden>
-    <textarea id="paste" spellcheck="false" aria-describedby="preview" placeholder="CF4A
-GYM105712E
-https://codeforces.com/contest/687/problem/A"></textarea>
+    <textarea id="paste" spellcheck="false" aria-describedby="preview" placeholder="CF4A | 800 | 数学,暴力枚举 | https://www.luogu.com.cn/problem/solution/CF4A
+GYM105712E | | 构造
+CF687A"></textarea>
     <p id="listFileError" class="error" role="alert" hidden></p>
     <p id="preview" role="status"></p>
     <button id="create" class="primary" disabled>创建题单</button>
