@@ -54,7 +54,7 @@ form{display:flex;gap:10px}
 .input input{min-width:0;width:100%;background:transparent;border:none;outline:0;color:var(--ink);padding:0}
 input::placeholder,textarea::placeholder{color:#9099ac}
 .sub{margin-top:8px;color:var(--muted);font-size:12px;gap:9px}
-.sub button,#content a,#content .link,#empty button,#notice button{color:var(--accent)}
+.sub button,#content a:not(.primary),#content .link,#empty button,#notice button{color:var(--accent)}
 #notice{border-radius:9px;background:#edeaff;color:#5346b7;padding:12px 16px;margin:-8px 0 20px;line-height:1.7;overflow-wrap:anywhere}
 #notice.error{background:#fff3df;color:#945518}
 .summary{display:grid;grid-template-columns:33% minmax(0,1fr);gap:20px}
@@ -175,7 +175,7 @@ dialog::backdrop{background:#111b344d;backdrop-filter:blur(3px)}
 #content p{font-size:14px;color:#636d82;line-height:1.8;margin:12px 0}
 #content input,#content textarea{display:block;width:100%;margin-top:10px}
 textarea{height:135px;padding:10px;resize:vertical}
-#content .primary{width:100%;margin-top:10px}
+#content .primary{width:100%;margin-top:10px;justify-content:center}
 #content .error{color:#b34d26}
 #content h3{font-size:25px;margin:0}
 .templateGuide{background:#f6f6ff;border:1px solid #e5e2ff;border-radius:11px;padding:13px 15px;margin-bottom:17px}
