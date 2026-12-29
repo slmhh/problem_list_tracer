@@ -88,6 +88,38 @@ function loadProfile() {
 function saveProfile() {
   return save(profileKey(),{history:historyData,manual:[...manual]}) && save('handle',handle);
 }
+const drawLimit=500;
+const unsavedDraws=new Map();
+function drawHistory() {
+  const list=lists[active-1];
+  // Custom list indices shift when an earlier list is deleted.
+  if (list && !list.drawId) {
+    list.drawId=crypto.getRandomValues(new Uint32Array(4)).join('-');
+    save('lists',lists);
+  }
+  const key='draws:'+(list?.drawId ?? active), account=profileKey();
+  const records=unsavedDraws.get(key) ?? read(key,{});
+  const saved=records[account];
+  const keys=Array.isArray(saved?.keys)?saved.keys.slice(-drawLimit):[];
+  // Resolve only keys that still exist, using the current list's links and progress.
+  const byKey=new Map(problems.map(p=>[p.key,p]));
+  const draws=[];
+  for (const key of keys) {
+    const p=byKey.get(key);
+    if (p && p!==draws.at(-1)) draws.push(p);
+  }
+  const intact=draws.length===keys.length;
+  const index=intact && Number.isInteger(saved?.index) && draws[saved.index] ? saved.index : draws.length-1;
+  const roundSize=intact && Number.isInteger(saved?.roundSize) && saved.roundSize>0 ? saved.roundSize : draws.length;
+  function remember(position,size) {
+    const start=Math.max(0,draws.length-drawLimit);
+    const entry={keys:draws.slice(start).map(p=>p.key),index:Math.max(0,position-start),roundSize:Math.min(size,drawLimit)};
+    const updated={...records,[account]:entry};
+    if (save(key,updated)) unsavedDraws.delete(key);
+    else unsavedDraws.set(key,updated);
+  }
+  return {draws,index,roundSize,remember};
+}
 const inputs = ['status','type','tag','month','section'];
 const minRating=$('minRating'), maxRating=$('maxRating');
 function select(id,label,values) {
@@ -581,6 +613,7 @@ $('import').onclick=()=>{
 };
 $('info').onclick=()=>{
   dialog('使用说明','<p>输入 Codeforces 用户名，点击同步进度。本站只向 Codeforces 查询公开提交，账号之间的手动记录相互独立。点击题目状态可标记或撤销手动通过。</p>'+
+  '<p>「随机一题」按账号和题单在本机保留最近 '+drawLimit+' 次抽题。关闭再打开或刷新后，仍可用「上一题」回看。「换一题」先沿历史前进，再按当前筛选条件抽题。</p>'+
   '<p>「缩略模式」每页展示 100 题。浅绿表示已通过，浅红表示尝试未过，白色表示未尝试或待确认。悬停可查看状态。再次点击「缩略模式」返回详细列表，可手动标记通过。</p>'+
   '<p>每个账号首次全量同步，之后只获取新增提交并复查近期评测。若较早的提交被重测或公开范围变化，可重新全量同步，手动标记会保留。'+
   (handle?'<br><button class="link" id="resync">重新全量同步 '+escaped(handle)+'</button>':'')+'</p>'+
@@ -601,7 +634,13 @@ $('info').onclick=()=>{
   };
   if($('remove'))$('remove').onclick=()=>{
     if(!confirm('删除该自定义题单？已通过记录仍会保留。'))return;
-    lists.splice(active-1,1);save('lists',lists);openList(0);closeDialog();
+    const [removed]=lists.splice(active-1,1);
+    if (save('lists',lists) && removed.drawId) {
+      const key='draws:'+removed.drawId;
+      unsavedDraws.delete(key);
+      save(key,{});
+    }
+    openList(0);closeDialog();
   };
 };
 $('random').onclick=()=>{
@@ -610,28 +649,40 @@ $('random').onclick=()=>{
   if(!choices.length)return;
   dialog('随机一题',$('randomProblem').innerHTML);
   const previous=$('previousRandom'), reroll=$('reroll');
-  reroll.disabled=choices.length===1;
-  const hint=filtered.length===1?' · 仅此一题':reroll.disabled?' · 只剩一道未通过':'';
-  const draws=[];
-  let remaining=[], index=-1;
+  const hint=filtered.length===1?' · 仅此一题':choices.length===1?' · 只剩一道未通过':'';
+  const history=drawHistory();
+  const {draws,remember}=history;
+  let {index,roundSize}=history;
+  const seen=new Set(roundSize?draws.slice(-roundSize):[]);
+  let remaining=choices.filter(p=>!seen.has(p));
+  // A new filter constrains the next pick, but previous draws remain accessible.
+  if (index+1<draws.length && !choices.includes(draws[index+1])) index=draws.length-1;
   function show(i) {
     index=i;
     const p=draws[i];
+    const latest=i===draws.length-1;
+    const rating=p.visibleRating ?? p.rating;
     previous.disabled=i===0;
+    reroll.disabled=latest && choices.length===1;
     $('randomCode').textContent=p.code;
-    $('randomDetails').textContent=labels[p.state]+(p.visibleRating?' · 难度 '+p.visibleRating:'')+hint;
+    $('randomDetails').textContent=labels[p.state]+(rating?' · 难度 '+rating:'')+(latest?hint:'');
     $('randomLink').href=p.url;
+    remember(index,roundSize);
   }
   function draw() {
     if (index+1<draws.length) return show(index+1);
     // Hold the previous round's last problem back until the first draw is over.
     const current=draws[index];
     const newRound=!remaining.length;
-    if (newRound) remaining=choices.filter(p=>p!==current);
-    if (!remaining.length) return;
+    if (newRound) {
+      remaining=choices.filter(p=>p!==current);
+      if (!remaining.length) return show(index);
+      roundSize=0;
+    }
     const [p]=remaining.splice(Math.floor(Math.random()*remaining.length),1);
-    if (newRound && current) remaining.push(current);
+    if (newRound && current && choices.includes(current)) remaining.push(current);
     draws.push(p);
+    roundSize++;
     show(index+1);
   }
   previous.onclick=()=>{if (index>0) show(index-1);};

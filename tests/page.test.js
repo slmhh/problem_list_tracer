@@ -23,7 +23,7 @@ function load(storage=new Map(),request) {
   for(const [,id,body] of html.matchAll(/<template id="([^"]+)">([\s\S]*?)<\/template>/g))get(id).innerHTML=body;
   get('paste').placeholder=get('listImport').innerHTML.match(/<textarea[^>]*placeholder="([^"]+)"/)[1];
   const context=vm.createContext({
-    window:{addEventListener(){}},URL,setTimeout,clearTimeout,innerWidth:800,
+    window:{addEventListener(){}},URL,crypto:require('node:crypto').webcrypto,setTimeout,clearTimeout,innerWidth:800,
     document:{getElementById:get,createElement:element,querySelectorAll(){return [];},querySelector:element,addEventListener(){}},
     Option:class{constructor(label,value){this.label=label;this.value=String(value);}},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}
@@ -380,7 +380,79 @@ test('previous problem navigates the open dialog without consuming draws or chan
   assert.equal(get('minRating').value,'1200');
   get('close').onclick();
   get('random').onclick();
-  assert.equal(previous.disabled,true);
+  assert.equal(code(),'GYM105712E');
+  assert.equal(previous.disabled,false);
+  previous.onclick();
+  assert.equal(code(),'CF4D');
+});
+test('random history survives closing, a reload and filter changes, with up-to-date progress',()=>{
+  const storage=new Map(), {get,run}=load(storage);
+  run(`lists.push({name:'Practice',keys:['4/A','105712/E','4/C']});openList(1);Math.random=()=>0`);
+  get('random').onclick();
+  assert.equal(get('randomCode').textContent,'CF4A');
+  get('close').onclick();
+  get('random').onclick();
+  assert.equal(get('randomCode').textContent,'GYM105712E');
+  get('previousRandom').onclick();
+  assert.equal(get('randomCode').textContent,'CF4A');
+  get('reroll').onclick();
+  assert.equal(get('randomCode').textContent,'GYM105712E');
+  get('close').onclick();
+  run("manual.add('105712/E');saveProfile();update()");
+  const page=load(storage), el=page.get;
+  el('query').value='CF4C';el('query').oninput();
+  el('random').onclick();
+  assert.equal(el('randomCode').textContent,'CF4C');
+  assert.equal(el('reroll').disabled,true);
+  el('previousRandom').onclick();
+  assert.equal(el('randomDetails').textContent,'手动通过');
+  assert.equal(el('randomLink').href,'https://codeforces.com/gym/105712/problem/E');
+  assert.equal(el('reroll').disabled,false);
+  el('previousRandom').onclick();
+  assert.equal(el('randomCode').textContent,'CF4A');
+  assert.equal(el('previousRandom').disabled,true);
+  el('reroll').onclick();el('reroll').onclick();
+  assert.equal(el('randomCode').textContent,'CF4C');
+  el('close').onclick();el('random').onclick();
+  el('previousRandom').onclick();
+  assert.equal(el('randomCode').textContent,'GYM105712E');
+});
+test('draws are isolated by account and list even when custom list positions change',()=>{
+  const storage=new Map(), {get,run}=load(storage);
+  run(`lists.push({name:'Same',keys:['4/A','4/B']},{name:'Same',keys:['4/A','4/B']});
+    openList(2);Math.random=()=>0`);
+  get('random').onclick();get('close').onclick();
+  run('openList(1)');
+  get('random').onclick();
+  assert.equal(get('previousRandom').disabled,true);
+  get('close').onclick();
+  run("openList(2);acceptProfile('alice',Trace.summarize([]))");
+  get('random').onclick();
+  assert.equal(get('previousRandom').disabled,true);
+  get('close').onclick();
+  run("lists.shift();save('lists',lists);openList(1)");
+  const saved=load(storage);
+  saved.get('random').onclick();
+  assert.equal(saved.get('randomCode').textContent,'CF4B');
+  saved.get('previousRandom').onclick();
+  assert.equal(saved.get('randomCode').textContent,'CF4A');
+});
+test('missing problems are skipped and unavailable storage preserves draws within the page',()=>{
+  const storage=new Map(), {get,run}=load(storage);
+  run(`lists.push({name:'Practice',keys:['4/A','4/B','4/C','4/D']});openList(1);Math.random=()=>0`);
+  get('random').onclick();get('reroll').onclick();get('reroll').onclick();
+  run("lists[0].keys.splice(1,1);save('lists',lists)");
+  const page=load(storage);
+  page.run("Math.random=()=>0;localStorage.setItem=()=>{throw Error('quota')}");
+  page.get('random').onclick();
+  assert.equal(page.get('randomCode').textContent,'CF4D');
+  page.get('close').onclick();page.get('random').onclick();
+  for(const code of ['CF4D','CF4C','CF4A']){
+    page.get('previousRandom').onclick();
+    assert.equal(page.get('randomCode').textContent,code);
+  }
+  assert.equal(page.get('previousRandom').disabled,true);
+  assert.match(page.get('notice').textContent,/暂未保存/);
 });
 test('reroll handles a single candidate and resets when reopening on passed problems',()=>{
   const {get,run}=load();
