@@ -48,9 +48,9 @@ jobs:
             exit 1
           fi
           node tools/import.mjs upstream --update
-          node --test tests/*.test.js
           node tools/bundle.mjs
-          git diff --check -- daily.js CF-Tracker.html
+          node --test tests/*.test.js
+          git diff --check -- daily.js index.html CF-Tracker.html
 
       - name: Publish changes to main
         id: publish
@@ -61,7 +61,7 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- daily.js CF-Tracker.html
+          git add -- daily.js index.html CF-Tracker.html
           git commit -m "chore: sync Daily CF Problems"
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"

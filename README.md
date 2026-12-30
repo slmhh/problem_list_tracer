@@ -84,17 +84,17 @@ https://codeforces.com/gym/105712/problem/L | 1200 | 计数
 
 [Sync Daily CF Problems](https://github.com/slmhh/problem_list_tracer/actions/workflows/sync-daily-cf.yml) 计划于每天北京时间 07:17 检查上游 `main`，也可在 Actions 中选择 `Run workflow` 手动运行。更新会加入新题，补充标签和缺失的题解链接，保留已有难度、标签和题解链接。若已有题目消失、同日题目重复或测试失败，工作流会停止并保留原版本。
 
-仅当题单内容变化时，工作流才会将 `daily.js` 和 `CF-Tracker.html` 提交到 `main`。随后检查 GitHub Pages 构建状态，必要时补发构建请求。工作流使用仓库自带的 `GITHUB_TOKEN`，需要 `contents: write` 和 `pages: write`。上游仅有个人提交时不会生成新版本。
+仅当题单内容变化时，工作流才会将 `daily.js`、`index.html` 和 `CF-Tracker.html` 提交到 `main`。随后检查 GitHub Pages 构建状态，必要时补发构建请求。工作流使用仓库自带的 `GITHUB_TOKEN`，需要 `contents: write` 和 `pages: write`。上游仅有个人提交时不会生成新版本。
 
-在线版刷新即可加载已发布的题单。下载到本机的单文件版需要重新下载。自动更新只同步小羊肖恩题单，合并视图会随之更新。个人提交记录仍需点击「同步进度」更新。
+在线版的脚本、题单和样式使用按内容生成的版本号。发布后若浏览器仍显示旧首页，Windows 下可按 `Ctrl + F5` 强制刷新。无需清除网站数据，清除后会丢失本机进度和自定义题单。下载到本机的单文件版需要重新下载。自动更新只同步小羊肖恩题单，合并视图会随之更新。个人提交记录仍需点击「同步进度」更新。
 
 维护者也可以在项目根目录用 Node.js 22 手动更新。
 
 ```sh
 git clone --depth=1 https://github.com/Yawn-Sean/Daily_CF_Problems.git ../Daily_CF_Problems
 node tools/import.mjs ../Daily_CF_Problems --update
-node --test tests/*.test.js
 node tools/bundle.mjs
+node --test tests/*.test.js
 ```
 
 已有上游仓库时，先更新该仓库再从第二行开始。若上游确实修订了历史记录，可省略 `--update` 从头重建，核对差异后再发布。

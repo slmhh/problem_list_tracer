@@ -3,7 +3,22 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
+const {createHash}=require('node:crypto');
 const source=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
+const pageScripts=html=>Array.from(html.matchAll(/<script defer src="([\w.-]+\.js)(?:\?v=[a-f0-9]+)?"><\/script>/g),m=>m[1]);
+
+test('Pages references the current assets and the offline edition inlines the same scripts and styles',()=>{
+  const index=source('index.html'),offline=source('CF-Tracker.html');
+  const scripts=pageScripts(index);
+  assert.deepEqual(scripts,['daily.js','lingcha.js','house.js','core.js','app.js']);
+  for (const name of ['style.css',...scripts]) {
+    const body=source(name).replaceAll('\r\n','\n');
+    const version=createHash('sha256').update(body).digest('hex').slice(0,12);
+    assert.ok(index.includes('"'+name+'?v='+version+'"'),'Rebuild '+name+' with node tools/bundle.mjs');
+    assert.ok(offline.replaceAll('\r\n','\n').includes(body.replace(/<\/script/gi,'<\\/script')),name);
+  }
+  assert.doesNotMatch(offline,/<script [^>]*src=|<link rel="stylesheet"/);
+});
 
 // Lightweight document double for exercising data flow. It does not test layout.
 function load(storage=new Map(),request) {
@@ -29,7 +44,7 @@ function load(storage=new Map(),request) {
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['daily.js','lingcha.js','house.js','core.js','app.js'])run(source(file));
+  for(const file of pageScripts(html))run(source(file));
   if (request) {
     get('sync').querySelector=()=>get('sync');
     context.request=request;
