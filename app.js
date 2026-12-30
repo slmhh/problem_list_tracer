@@ -49,12 +49,14 @@ const catalogs = new Map([
 ]);
 const overlap=preset.length+lingcha.length+house.length-merged.length;
 const hasDaily=()=>active===DAILY || active===MERGED;
+const usesFirstPass=()=>active===TEA || active===HOUSE;
 // Resolve estimates from the latest catalog, keeping saved CF ratings untouched.
 const gymEstimates = new Map(preset.filter(p=>p.gym).map(p=>[p.key,p.rating]));
 const solveRating = p => p.rating ?? gymEstimates.get(p.key);
 let day = '', sort = 'day', ascending = false, filtered = [], problems = [];
 let columns;
 const calendarDays = new Map();
+const firstPasses = new Map();
 let solvesByDay = new Map(), busy = false, nextRequest = 0;
 const storageKey = 'problem-list-trace:1:';
 function notice(message='',error=false) {
@@ -76,16 +78,27 @@ const pageSize = () => compact ? 100 : 20;
 // Track a problem index so switching page sizes keeps the same problem in view.
 let pageAnchor = 0;
 let calendarMode = read('calendarMode','list');
-const calendarYears = {};
+let calendarYears = {};
 let active = read('active',0);
 let handle = read('handle','');
 let historyData, manual;
 function profileKey(name=handle) { return 'profile:'+name.toLowerCase(); }
+function setHistory(data) {
+  historyData=data;
+  solvesByDay=Trace.acceptedByDay(data.solves,groupProblems);
+  firstPasses.clear();
+  // acceptedByDay orders solves chronologically and resolves group aliases.
+  for (const [date,solves] of solvesByDay) {
+    for (const {key,name} of solves) {
+      if (!firstPasses.has(key)) firstPasses.set(key,{date,name});
+    }
+  }
+}
 function loadProfile() {
   const profile = read(profileKey(),{});
-  historyData = profile.history || Trace.emptyHistory();
-  solvesByDay = Trace.acceptedByDay(historyData.solves,groupProblems);
-  delete calendarYears.cf;
+  setHistory(profile.history || Trace.emptyHistory());
+  calendarYears={};
+  day='';
   manual = new Set((profile.manual || []).map(canonical));
   $('handle').value = handle;
 }
@@ -167,8 +180,8 @@ function openList(index) {
     custom.value=list?String(active):'';
     custom.classList.toggle('selected',!!list);
   }
-  $('calendarModes').hidden = !hasDaily();
-  $('customTitle').hidden = hasDaily();
+  $('calendarModes').hidden = !!list;
+  $('customTitle').hidden = !list;
   $('tag').hidden=$('tagHeader').hidden=!columns.tags;
   $('ratingRange').hidden=!columns.rating;
   $('solutionHeader').hidden=!columns.solution;
@@ -221,13 +234,18 @@ function update() {
   const classify = Trace.classifier(historyData,manual,canonical);
   const stats = {done:0,tried:0,new:0,unknown:0};
   calendarDays.clear();
+  const byPass=usesFirstPass();
+  function addDay(date,p) {
+    if (!calendarDays.has(date)) calendarDays.set(date,[]);
+    calendarDays.get(date).push(p);
+  }
   for (const p of problems) {
     p.state = classify(p);
     stats[progressState(p)]++;
-    for (const date of p.dates) {
-      if (!calendarDays.has(date)) calendarDays.set(date,[]);
-      calendarDays.get(date).push(p);
-    }
+    if (byPass) {
+      const pass=firstPasses.get(p.key);
+      if (pass) addDay(pass.date,p);
+    } else for (const date of p.dates) addDay(date,p);
   }
   updateCatalogProgress(classify,stats.done);
   const percent = 100*stats.done/problems.length;
@@ -267,8 +285,15 @@ function ratingCell(iso) {
   return {color:max?band(max)[1]:unrated, label:'通过 '+solves.length+' 题 · '+difficulty};
 }
 const palette = ['#e5e9f1','#dcd9ff','#b7affb','#8b7df4','#5848df'];
+function progressLegend() {
+  return '0 题'+palette.map((color,n)=>swatch(color,n===4?'4 题及以上':n+' 题')).join('')+'4+ 题';
+}
 function listCell(iso,synced) {
   const arr=calendarDays.get(iso);
+  if (usesFirstPass()) {
+    const n=arr?.length || 0;
+    return {color:palette[Math.min(n,4)],label:n?'首次通过 '+n+' 题':''};
+  }
   if (!arr) return {color:'#f6f7fb'};
   if (synced) {
     const ac=arr.filter(done).length;
@@ -278,26 +303,30 @@ function listCell(iso,synced) {
   const avg=ratings.reduce((v,r)=>v+r,0)/arr.length;
   return {color:palette[avg<1650?1:avg<1800?2:avg<1950?3:4],label:ratings.join(' / ')+' 分'};
 }
-const currentMode = () => hasDaily() ? calendarMode : 'cf';
+// Remember the selected year independently for each undated catalog.
+const calendarKey = () => active>0 || calendarMode==='cf' ? 'cf' : usesFirstPass() ? 'progress'+active : 'list';
 function drawCalendar() {
   hideTip();
-  const mode=currentMode(), cf=mode==='cf';
+  const mode=calendarKey(), cf=mode==='cf', byPass=!cf && usesFirstPass();
   const synced = !!historyData.synced || manual.size>0;
-  $('calendarTitle').textContent = synced?'题单进度':'题单难度';
+  $('calendarTitle').textContent = synced || usesFirstPass() ? '题单进度':'题单难度';
   $('calendarTitle').setAttribute('aria-pressed',!cf);
   $('ratingView').setAttribute('aria-pressed',cf);
-  const prompt=cf && (!historyData.synced || !Array.isArray(historyData.solves));
+  const prompt=(cf || byPass) && (!historyData.synced || !Array.isArray(historyData.solves));
   $('calendarPrompt').hidden=!prompt;
   $('calScroll').hidden=$('year').hidden=$('legend').hidden=prompt;
   $('calendarNote').textContent=cf?'按通过日最高难度 · 北京时间':synced?'按出题日统计 · 点击查看':'按出题日平均难度 · 点击查看';
+  if (byPass) $('calendarNote').textContent='按首次通过日统计 · 北京时间 · 点击筛选';
   if (!cf && active===MERGED) $('calendarNote').textContent='仅统计小羊肖恩题单的出题日 · 点击查看';
   if (prompt) {
     $('grid').innerHTML='';
-    $('promptText').textContent=historyData.synced?'旧记录缺少通过时间，完整同步一次即可补齐。':'同步 Codeforces 账号后可查看每天通过的题目。';
+    $('promptText').textContent=historyData.synced?'旧记录缺少通过时间，完整同步一次即可补齐。':
+      byPass?'同步 Codeforces 账号后可查看这份题单每天首次通过的题目。':'同步 Codeforces 账号后可查看每天通过的题目。';
     $('fillCalendar').textContent=handle?'同步 '+handle:'填写用户名';
     return;
   }
   if (cf && !solvesByDay.size) $('calendarNote').textContent='暂无带日期的通过记录';
+  if (byPass && !calendarDays.size) $('calendarNote').textContent='本题单暂无带日期的通过记录';
   const days=cf?solvesByDay:calendarDays;
   const years=[...new Set(Array.from(days.keys(),d=>d.slice(0,4)))].sort().reverse();
   if (!years.length) years.push(Trace.beijingDate(Date.now()/1000).slice(0,4));
@@ -305,7 +334,7 @@ function drawCalendar() {
   for (const y of years) $('year').add(new Option(y+' 年',y));
   if (years.includes(calendarYears[mode])) $('year').value=calendarYears[mode];
   const year=Number($('year').value);
-  $('legend').innerHTML=cf?ratingLegend():(synced?'未完成':'低难度')+
+  $('legend').innerHTML=cf?ratingLegend():byPass?progressLegend():(synced?'未完成':'低难度')+
     palette.slice(synced?0:1).map(c=>'<i style="--cell:'+c+'"></i>').join('')+(synced?'全通过':'高难度');
   const start = Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
   const shift=(new Date(start).getUTCDay()+6)%7;
@@ -379,13 +408,15 @@ function filter() {
   const contestId=Number(section.match(/^house-(\d+)$/)?.[1]);
   const rank=p=>byHouse ? p.visibleHouse[0].rank : hot ? p.hot.rank : p.section.rank;
   const matchesQuery=text=>text.toLowerCase().replace(/\s/g,'').includes(q);
+  const selectedDay=day && new Set(calendarDays.get(day));
+  const publicationDay=hasDaily() && day;
   inputs.forEach(id=>$(id).classList.toggle('used',!!$(id).value));
   filtered=error ? [] : problems.filter(p=>{
     if (p.house) p.visibleHouse=contestId ? p.house.filter(slot=>slot.id===contestId) : p.house;
-    if ((day && !p.dates.includes(day)) || !matchesSection(p,section)) return false;
+    if ((selectedDay && !selectedDay.has(p)) || !matchesSection(p,section)) return false;
     if (state && !(state==='done'?done(p):state==='todo'?!done(p):p.state===state)) return false;
     if ((type && (p.gym?'gym':'cf')!==type) || (tag && !p.tags.includes(tag))) return false;
-    const date=day || (month ? p.dates.find(d=>d.startsWith(month)) : p.day);
+    const date=publicationDay || (month ? p.dates.find(d=>d.startsWith(month)) : p.day);
     if (month && !date) return false;
     p.visibleDate=date;
     p.visibleRating=p.section || !p.day ? p.rating : p.entries?.[date]?.rating;
@@ -496,8 +527,7 @@ function acceptProfile(name,data) {
     handle=name;
     loadProfile();
   }
-  historyData=data;
-  solvesByDay=Trace.acceptedByDay(data.solves,groupProblems);
+  setHistory(data);
   notice();
   const saved=saveProfile();
   clearFilters();
@@ -648,7 +678,8 @@ $('info').onclick=()=>{
   '<p>每个账号首次全量同步，之后只获取新增提交并复查近期评测。若较早的提交被重测或公开范围变化，可重新全量同步，手动标记会保留。'+
   (handle?'<br><button class="link" id="resync">重新全量同步 '+escaped(handle)+'</button>':'')+'</p>'+
   '<p>普通题和 Gym 使用相同规则。同步或导入成功后，没有匹配到提交记录的题目显示为「未尝试」。公开记录可能不完整，已通过的题目可手动补记。尚未同步或评测结果未确定时，未标记通过的题目显示为「待确认」。</p>'+
-  '<p>题单进度按唯一题号计算。按出题日查看时，颜色在记录进度前表示平均难度，之后表示通过比例。点击格子筛选当天的题目。</p>'+
+  '<p>「题单进度」在小羊肖恩和合并题单中按小羊肖恩的出题日统计。颜色在记录进度前表示平均难度，之后表示通过比例。点击格子筛选当天的题目。</p>'+
+  '<p>灵茶山艾府和算法小屋按北京时间统计本题单每天首次通过的题数，紫色越深表示完成越多。悬停查看题目，点击日期筛选。重复提交不重复计数，跨场出现的题按各场题位统计。手动标记没有通过时间，只计入总进度。</p>'+
   '<p>「CF 通过难度」按北京时间统计整个账号每天公开通过的题目。同日同题只计一次，手动标记不计入。颜色表示当天最高难度。每题优先使用官方评分，缺少官方评分的 Gym 题采用 Daily CF Problems 最近一次收录时的估分。当天所有题都没有可用评分时显示斜纹。悬停或点击可查看评分和原题链接。</p>'+
   '<p>点击页面顶部的题单按钮即可切换，已导入的题单可在下方的「自定义题单」中选择。小羊肖恩题单来自 '+anchor(Trace.repository+'/tree/'+DAILY_CF.revision,'','Daily CF Problems ↗')+'，Gym 难度为估计值。灵茶山艾府题单来自 '+anchor('https://www.luogu.com.cn/training/465300','','洛谷 465300 ↗')+'，保留原分册顺序，热门题可在分册中筛选。</p>'+
   '<p>算法小屋题单来自 '+anchor(Trace.houseGroup+'/contests','','Codeforces 群组 ↗')+'。在「全部分册」中按中文专题筛选，点击分册名和字母可直接打开群组赛题。跨场重复的原题在各场分别列出，共享通过状态。没有对应 CF 原题的题目按群组比赛编号和题号统计。</p>'+
@@ -784,9 +815,17 @@ function solveLinks(iso) {
     return anchor(p.url,'solve','<i style="--cell:'+color+'"></i><span>'+escaped(p.name)+' ('+label+')</span>');
   }).join('')+'</div>';
 }
+function progressLinks(iso) {
+  return '<div class="solveList">'+calendarDays.get(iso).map(p=>{
+    const name=p.title || firstPasses.get(p.key).name;
+    const slot=p.house?.[0];
+    const title=p.code+(name && name!==p.code?' · '+name:'')+(slot?'（'+slot.name+' · '+slot.index+'）':'');
+    return anchor(p.url,'solve',escaped(title));
+  }).join('')+'</div>';
+}
 $('grid').onclick=e=>{
   const {day:date,solved}=e.target.dataset;
-  if(date){const old=day;clearFilters();day=old===date?'':date;filter();}
+  if(date){hideTip();const old=day;clearFilters();day=old===date?'':date;filter();}
   if(solved) {
     hideTip();
     dialog(solved+' · '+ratingCell(solved).label,solveLinks(solved));
@@ -807,8 +846,9 @@ function tip(e) {
   if(!day && !solved)return;
   clearTimeout(tipTimer);
   const panel=$('tip');
-  panel.classList.toggle('interactive',!!solved);
+  panel.classList.toggle('interactive',!!solved || usesFirstPass());
   if (solved) panel.innerHTML='<strong>'+solved+' · '+ratingCell(solved).label+'</strong>'+solveLinks(solved);
+  else if (usesFirstPass()) panel.innerHTML='<strong>'+escaped(el.getAttribute('aria-label'))+'</strong>'+progressLinks(day);
   else panel.textContent=el.getAttribute('aria-label');
   panel.hidden=false;
   panel.scrollTop=0;
@@ -824,7 +864,7 @@ $('tip').onmouseenter=$('tip').onfocusin=()=>clearTimeout(tipTimer);
 document.addEventListener('scroll',e=>{if(e.target!==$('tip'))hideTip();},true);
 window.addEventListener('resize',hideTip);
 $('year').onchange=()=>{
-  calendarYears[currentMode()]=$('year').value;
+  calendarYears[calendarKey()]=$('year').value;
   drawCalendar();
   if (day) {day='';filter();}
 };

@@ -170,7 +170,7 @@ test('算法小屋 and merged view filter each Chinese section in the original p
   assert.equal(get('source').hidden,true);
   assert.equal(get('month').hidden,true);
   assert.equal(get('section').hidden,false);
-  assert.equal(get('calendarModes').hidden,true);
+  assert.equal(get('calendarModes').hidden,false);
   assert.equal(get('section').children.length,20);
   assert.equal(get('section').children[1].label,'异或哈希 · 18 题');
   assert.match(get('rows').innerHTML,/CF154C.*Double Profiles.*2300.*contest\/745054\/problem\/A.*异或哈希 · A/);
@@ -259,7 +259,7 @@ test('catalogs share progress, preserve custom IDs and show their source links',
   tea.onclick();
   assert.equal(get('title').textContent,'灵茶山艾府题单');
   assert.equal(get('result').textContent,'8,715');
-  assert.equal(get('calendarModes').hidden,true);
+  assert.equal(get('calendarModes').hidden,false);
   assert.equal(get('month').hidden,true);
   assert.match(get('rows').innerHTML,/CF4A.*800.*training\/465316#problems.*solution\/CF4A/);
   assert.doesNotMatch(get('rows').innerHTML,/undefined|NaN/);
@@ -302,6 +302,8 @@ test('catalogs share progress, preserve custom IDs and show their source links',
   assert.equal(custom.children[0].disabled,true);
   assert.equal(custom.children[1].label,'Practice · 1 题');
   custom.value='1';custom.onchange();
+  assert.equal(get('calendarModes').hidden,true);
+  assert.equal(get('customTitle').hidden,false);
   assert.ok(get('lists').children.every(b=>b['aria-pressed']==='false'));
   assert.equal(load(storage).get('title').textContent,'Practice');
   assert.match(get('rows').innerHTML,/手动通过/);
@@ -624,6 +626,103 @@ test('compact items share state, filters, sorting and date-specific problem and 
   assert.equal(get('compactSort').hidden,true);
   assert.match(html(),/CF4A.*GYM105712E/);
   assert.doesNotMatch(html(),/undefined|class="badge"|class="solution"/);
+});
+test('Lingcha progress uses the first Beijing AC date per catalog problem and leaves source metadata intact',()=>{
+  const storage=new Map(),{get,run}=load(storage);
+  const rows=[
+    [Date.parse('2026-01-02T12:00Z')/1000,'4/A','Watermelon',800],
+    [Date.parse('2025-12-31T16:00Z')/1000,'4/A','<Watermelon>',800],
+    [Date.parse('2025-12-31T16:15Z')/1000,'9/A','Die Roll',800],
+    [Date.parse('2025-12-31T15:59Z')/1000,'12/A','Super Agent',800],
+    [Date.parse('2026-01-03T12:00Z')/1000,'999999/A','Outside',2400]
+  ];
+  run("acceptProfile('test',{...Trace.emptyHistory(),synced:1,passed:['4/A','9/A','12/A','999999/A'],solves:"+JSON.stringify(rows)+"});openList(TEA)");
+  assert.equal(get('calendarTitle').textContent,'题单进度');
+  assert.equal(get('calendarTitle')['aria-pressed'],'true');
+  assert.equal(get('customTitle').hidden,true);
+  assert.equal(get('calendarPrompt').hidden,true);
+  assert.match(get('calendarNote').textContent,/首次通过日.*北京时间/);
+  assert.match(get('legend').innerHTML,/0 题.*4\+ 题/);
+  assert.match(get('grid').innerHTML,/--cell:#b7affb" data-day="2026-01-01"[^>]*首次通过 2 题/);
+  assert.doesNotMatch(get('grid').innerHTML,/data-day="2026-01-0[23]"|data-solved=/);
+  const target={dataset:{day:'2026-01-01'},getAttribute:()=>'2026-01-01 · 首次通过 2 题',
+    getBoundingClientRect:()=>({left:40,top:180,width:12})};
+  get('grid').onmouseover({target});
+  assert.match(get('tip').innerHTML,/CF4A · &lt;Watermelon&gt;.*CF9A · Die Roll/);
+  assert.doesNotMatch(get('tip').innerHTML,/Outside|<Watermelon>/);
+  get('grid').onclick({target});
+  assert.equal(get('selection').hidden,false);
+  assert.equal(get('result').textContent,'2');
+  assert.match(get('rows').innerHTML,/CF4A.*CF800 · 第 1 册.*CF9A/);
+  assert.doesNotMatch(get('rows').innerHTML,/2026-01-01/);
+  assert.ok(run('filtered.every(p=>!p.dates.length)'));
+  get('year').value='2025';get('year').onchange();
+  assert.equal(get('selection').hidden,true);
+  assert.match(get('grid').innerHTML,/data-day="2025-12-31"[^>]*首次通过 1 题/);
+  get('grid').onclick({target:{dataset:{day:'2025-12-31'}}});
+  assert.equal(run('filtered[0].code'),'CF12A');
+  get('ratingView').onclick();
+  assert.equal(get('selection').hidden,true);
+  assert.equal(get('year').value,'2026');
+  assert.match(get('grid').innerHTML,/data-solved="2026-01-02".*data-solved="2026-01-03"/);
+  get('calendarTitle').onclick();
+  assert.equal(get('year').value,'2025');
+  const again=load(storage);
+  assert.match(again.get('grid').innerHTML,/首次通过 2 题/);
+  again.run('openList(MERGED)');
+  assert.match(again.get('calendarNote').textContent,/小羊肖恩题单的出题日/);
+  assert.ok(again.run('calendarDays.size>100 && [...calendarDays.values()].flat().every(p=>p.day)'));
+});
+test('house progress counts each matching contest slot once and filters group aliases and group-only tasks',()=>{
+  const {get,run}=load();
+  run(`const ac=(day,id,index)=>({verdict:'OK',problem:{contestId:id,index},creationTimeSeconds:Date.UTC(2026,4,day)/1000});
+    acceptProfile('test',Trace.summarize([ac(3,786,'B'),ac(1,735125,'ZG'),ac(1,694306,'N'),
+      ac(1,735125,'A'),ac(1,154,'C'),ac(1,4,'A')]));
+    manual.add('1225/D');openList(HOUSE)`);
+  assert.equal(get('calendarTitle')['aria-pressed'],'true');
+  assert.equal(get('lists').children[2].children[0].textContent,'5/457');
+  assert.match(get('grid').innerHTML,/--cell:#5848df" data-day="2026-05-01"[^>]*首次通过 4 题/);
+  assert.doesNotMatch(get('grid').innerHTML,/data-day="2026-05-03"/);
+  const target={dataset:{day:'2026-05-01'},getAttribute:()=>'2026-05-01 · 首次通过 4 题',
+    getBoundingClientRect:()=>({left:12,top:150,width:12})};
+  get('grid').onmouseover({target});
+  assert.match(get('tip').innerHTML,/Double Profiles.*contest\/735125\/problem\/A.*Snowfall Statistics.*线段树 · ZG.*最短路（Dijkstra） · N/);
+  assert.doesNotMatch(get('tip').innerHTML,/CF4A|CF1225D/);
+  get('grid').onclick({target});
+  assert.equal(get('result').textContent,'4');
+  assert.equal(run("filtered.filter(p=>p.code==='CF786B').length"),2);
+  get('section').value='house-694306';get('section').onchange();
+  assert.equal(get('result').textContent,'1');
+  assert.match(get('rows').innerHTML,/CF786B.*最短路（Dijkstra） · N/);
+  get('grid').onclick({target});
+  assert.equal(get('result').textContent,'457');
+  get('ratingView').onclick();
+  assert.match(get('grid').innerHTML,/data-solved="2026-05-03"/);
+  run('openList(TEA)');
+  assert.equal(get('ratingView')['aria-pressed'],'true');
+  get('calendarTitle').onclick();
+  assert.equal(run("calendarDays.get('2026-05-01').filter(p=>p.key==='4/A').length"),1);
+  run("acceptProfile('another',Trace.summarize([]))");
+  assert.doesNotMatch(get('grid').innerHTML,/data-day=/);
+  assert.match(get('calendarNote').textContent,/本题单暂无/);
+});
+test('both undated preset calendars offer sync before any record and request missing timestamps on old profiles',()=>{
+  const {get,run}=load();
+  for (const id of ['TEA','HOUSE']) {
+    run('openList('+id+')');
+    assert.equal(get('calendarModes').hidden,false);
+    assert.equal(get('calendarTitle').textContent,'题单进度');
+    assert.equal(get('calendarPrompt').hidden,false);
+    assert.match(get('promptText').textContent,/同步 Codeforces/);
+    get('ratingView').onclick();
+    assert.equal(get('ratingView')['aria-pressed'],'true');
+    get('calendarTitle').onclick();
+  }
+  run("acceptProfile('old',{passed:['4/A'],attempted:[],pending:[],synced:1})");
+  assert.match(get('promptText').textContent,/旧记录/);
+  run("acceptProfile('old',Trace.summarize([]))");
+  assert.equal(get('calendarPrompt').hidden,true);
+  assert.match(get('calendarNote').textContent,/暂无/);
 });
 test('rating heatmap shows daily maximum and clickable ACs from the whole account, independently of list filters',()=>{
   const storage=new Map(),{get,run}=load(storage);
