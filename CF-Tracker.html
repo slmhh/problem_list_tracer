@@ -39,17 +39,20 @@ nav,.line{gap:13px}
 .headline{width:100%;min-width:0;container-type:inline-size}
 #title{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #lists{display:flex;width:fit-content;gap:4px;padding:4px;background:white;border:1px solid #dfe3ec;border-radius:14px;box-shadow:0 2px 5px #283f7106}
-#lists button{padding:0 16px;min-height:44px;gap:9px;border-radius:10px;font-size:16px;font-weight:650}
-#lists span{border-radius:20px;padding:2px 8px;background:#f0f2f8;color:#58647b;font-size:12px;font-weight:500}
+#lists button{padding:0 9px;min-height:44px;gap:6px;border-radius:10px;font-size:15px;font-weight:650}
+#lists span{border-radius:20px;padding:2px 6px;background:#f0f2f8;color:#58647b;font-size:12px;font-weight:500}
 #lists button:hover{background:var(--soft)}
 #lists button[aria-pressed=true]{background:var(--accent);color:white;box-shadow:0 2px 4px #382abe24}
 #lists button[aria-pressed=true] span{background:#ffffff30;color:white}
 #customLists{max-width:min(100%,300px);height:34px;color:var(--ink);text-overflow:ellipsis}
 #customLists.selected{color:var(--accent);background-color:var(--soft);border-color:#c7c3ff;font-weight:600}
-@container (max-width:680px){
-  #lists{display:grid;width:100%;grid-template-columns:1.08fr 1.18fr .94fr}
+@container (max-width:750px){
+  #lists{display:grid;width:100%;grid-template-columns:repeat(4,1fr)}
   #lists button{flex-direction:column;gap:3px;padding:6px 0;font-size:clamp(12px,4cqw,15px)}
   #lists span{font-size:clamp(10px,3.3cqw,12px);padding:2px clamp(4px,1.6cqw,8px)}
+}
+@container (max-width:460px){
+  #lists{grid-template-columns:repeat(2,1fr)}
 }
 .source{gap:13px;font-size:13px;color:var(--muted);margin-top:11px;flex-wrap:wrap;row-gap:6px}
 .source a{gap:6px}
@@ -122,6 +125,7 @@ button.cell:hover,.cell.active,.cell:focus-visible{outline:2px solid var(--accen
 .filters{padding:0 24px 18px;display:flex;align-items:center;gap:10px}
 .filters select{flex:1;max-width:145px;font-size:13px}
 #section{flex:1.35;max-width:165px;text-overflow:ellipsis}
+.house #section{flex:2;max-width:255px}
 .filters .input{flex:2;min-width:170px;font-size:13px}
 .filters .input,.filters select{height:37px}
 #ratingRange{display:flex;align-items:center;gap:4px;flex:1.4;min-width:160px;max-width:200px;height:37px;padding:0 6px 0 11px;font-size:13px;white-space:nowrap;border:1px solid #dfe3ec;border-radius:8px}
@@ -156,6 +160,8 @@ td a{display:inline-flex;align-items:center;gap:7px}
 .tagCol{white-space:normal}
 .hideTags .tagCol{display:none}
 .date{color:#68738b;font-size:13px}
+.problemTitle{display:block;white-space:normal;overflow-wrap:anywhere;font-size:12px;color:#637089;margin-top:2px}
+.houseLinks{display:grid;white-space:normal;gap:2px}
 .sectionLink{color:var(--accent)}
 .sectionLink:hover{text-decoration:underline}
 .solution{font-size:13px;color:var(--accent);gap:5px}
@@ -278,7 +284,7 @@ textarea{height:135px;padding:10px;resize:vertical}
   td:nth-child(2){grid-area:1/1}
   td.ratingCol{grid-area:1/2}
   td.tagCol{grid-area:2/1/3/4}
-  td.date{grid-area:3/1}
+  td.date{grid-area:3/1/4/3}
   td.solutionCol{grid-area:3/3;text-align:right}
   .custom td.tagCol{grid-column-end:3}
   .custom td.solutionCol{grid-area:2/3}
@@ -315,7 +321,9 @@ textarea{height:135px;padding:10px;resize:vertical}
           <select id="customLists" aria-label="自定义题单" hidden></select>
           <a id="source" href="https://github.com/Yawn-Sean/Daily_CF_Problems" target="_blank" rel="noopener noreferrer"><i data-icon="github"></i> Daily CF Problems <i data-icon="external"></i></a>
           <a id="lingSource" href="https://www.luogu.com.cn/training/465300" target="_blank" rel="noopener noreferrer" hidden>洛谷题单 465300 <i data-icon="external"></i></a>
+          <a id="houseSource" href="https://codeforces.com/group/5YbeUSYxuA/contests" target="_blank" rel="noopener noreferrer" hidden>算法小屋群组 <i data-icon="external"></i></a>
           <span id="range"></span>
+          <a id="housePending" href="https://codeforces.com/group/5YbeUSYxuA/contest/745056" target="_blank" rel="noopener noreferrer" hidden>其他哈希（非异或、非字符串）待收录 <i data-icon="external"></i></a>
         </div>
       </div>
       <div class="account">
@@ -2424,6 +2432,508 @@ const LINGCHA = {tags:["特殊题","2-SAT","二分","位运算","暴力枚举","
 
 </script>
 <script>
+// https://codeforces.com/group/5YbeUSYxuA/contests · 2026-12-30
+// Rows: group index, title, optional original CF code and rating.
+const HOUSE_CF = [
+  {id:745054,name:"异或哈希",title:"Mashup Xor Hashing Contest",rows:[
+    ["A","Double Profiles","154C",2300],
+    ["B","Power Products","1225D",1800],
+    ["C","Tea Blend","2275F",1800],
+    ["D","Strange Definition","1470B",1900],
+    ["E","BinCoin","1773B",2200],
+    ["F","Instant Noodles","1322C",2300],
+    ["G","Labelling Cities","794D",2400],
+    ["H","Subsegment Inversion","2293E",2200],
+    ["I","XORificator","1977D",2300],
+    ["J","Robin Hood Archery","2014H",1900],
+    ["K","Hyperregular Bracket Strings","1830C",2400],
+    ["L","The Number of Subpermutations","1175F",2500],
+    ["M","The Untended Antiquity","869E",2400],
+    ["N","Kazaee","1746F",2800],
+    ["O","Three Occurrences","1418G",2500],
+    ["P","Quadratic Set","1622F",2900],
+    ["Q","Boboniu Walks on Graph","1394B",2300],
+    ["R","Card Pairing","1969F",3000],
+  ]},
+  {id:735986,name:"猫树",title:"Mashup Cat Tree Contest",rows:[
+    ["A","Ivan and Burgers","1100F",2500],
+    ["B","Quick Tortoise","232E",3000],
+    ["C","Empty Rectangles","364E",3000],
+    ["D","Sonya and Bitwise OR","1004F",2600],
+    ["E","Destiny","840D",2500],
+    ["F","Bitwise Paradox","1936D",3100],
+  ]},
+  {id:735134,name:"懒标记线段树",title:"Mashup Lazy Segment Tree Contest",rows:[
+    ["A","Danil and a Part-time Job","877E",2000],
+    ["B","New Year Tree","620E",2100],
+    ["C","Propagating tree","383C",2000],
+    ["D","Water Tree","343D",2100],
+    ["E","Sakurako and Chefir","2033G",2200],
+    ["F","Predicting Popularity","2145E",2100],
+    ["G","Physical Education Lessons","915E",2300],
+    ["H","TorCoder","240F",2600],
+    ["I","Alyona and towers","739C",2500],
+    ["J","XOR on Segment","242E",2000],
+    ["K","MEX Queries","817F",2300],
+    ["L","Periodic RMQ Problem","803G",2300],
+    ["M","Looking at Towers (difficult version)","2144E2",2500],
+    ["N","K-Coverage"],
+    ["O","Remove at the lowest cost","2176E",2400],
+    ["P","Money Buys Less Happiness Now","1974G",2000],
+    ["Q","Hot Start Up (hard version)","1799D2",2100],
+    ["R","Sasha and Array","718C",2300],
+    ["S","Please, another Queries on Array?","1114F",2400],
+    ["T","The Bakery","833B",2200],
+    ["U","Nastya and King-Shamans","992E",2500],
+    ["V","Persistent Bookcase","707D",2200],
+    ["W","Drazil and Park","515E",2300],
+    ["X","A Simple Task","558E",2300],
+    ["Y","Yet Another MEX Problem","2146E",2300],
+    ["Z","Query Jungle","2152G",2900],
+    ["ZA","Variance"],
+    ["ZB","DZY Loves Fibonacci Numbers","446C",2400],
+    ["ZC","Tree Generator™","1149C",2700],
+    ["ZD","Big Wins! (hard version)","2126G2",2400],
+    ["ZE","Limited Edition Shop","2150C",2100],
+    ["ZF","k-Maximum Subsequence Sum","280D",2800],
+  ]},
+  {id:735125,name:"线段树",title:"Mashup Segment Tree Contest",rows:[
+    ["A","Snowfall Statistics"],
+    ["B","Two Subarrays","2042F",2600],
+    ["C","Skipping","2023B",1700],
+    ["D","01 (Hard Version)"],
+    ["E","Optimal Partition","1667B",2100],
+    ["F","Chemistry Experiment","431E",2200],
+    ["G","Points","19D",2800],
+    ["H","Antiamuny Wants to Learn Swap","2138B",1900],
+    ["I","The Child and Sequence","438D",2300],
+    ["J","Closest Equals","522D",2000],
+    ["K","Recommendations","2042D",1900],
+    ["L","String Mood Updates"],
+    ["M","Gifts Order","2057D",2000],
+    ["N","Army Creation","813E",2200],
+    ["O","Korney Korneevich and XOR (easy version)","1582F1",1800],
+    ["P","Minimum Influence","2230E",2200],
+    ["Q","Subtree Minimum Query","893F",2300],
+    ["R","Beautiful Mirrors with queries","1264C",2400],
+    ["S","Pillars","474E",2000],
+    ["T","Buses and People","160E",2400],
+    ["U","Bash and a Tough Math Puzzle","914D",1900],
+    ["V","Awards For Contestants","873E",2300],
+    ["W","Ping-Pong","319E",3000],
+    ["X","Discrete Centrifugal Jumps","1407D",2200],
+    ["Y","Memory and Casinos","712E",2500],
+    ["Z","One Occurrence","1000F",2400],
+    ["ZA","Festival Stroll"],
+    ["ZB","Ranges","2272G",2400],
+    ["ZC","Split"],
+    ["ZD","Sharti","494E",3200],
+    ["ZE","Dungeons and Dragons"],
+    ["ZG","Legacy","786B",2300],
+    ["ZH","Periodic RMQ Problem","803G",2300],
+    ["ZI","Mass Change Queries","911G",2500],
+    ["ZJ","Sonya and Bitwise OR","1004F",2600],
+    ["ZK","Simons and Beating Peaks","2205D",1700],
+    ["ZL","Haystacks","2055E",2800],
+    ["ZM","Graph Inclusion","2069F",2800],
+    ["ZN","Boring Queries","1422F",2700],
+    ["ZO","Mycraft Sand Sort","2064E",2400],
+    ["ZP","Buratsuta 3","2149G",2100],
+    ["ZQ","Yura and Deadlines","2244G",1900],
+    ["ZR","Mani and Segments","2101D",2500],
+    ["ZS","Nastiness of Segments","2184G",1900],
+  ]},
+  {id:735071,name:"组合数学",title:"A Collection by Suzuran - Combinatorics",rows:[
+    ["A","Counting Orders","1827A",1100],
+    ["B","Forming Triangles","1922B",1200],
+    ["C","Make it Alternating","1879C",1300],
+    ["D","Expected Median","1999F",1500],
+    ["E","How Does the Rook Move?","1957C",1600],
+    ["F","Decode","1996E",1600],
+    ["G","Sum of XOR Functions","1879D",1700],
+    ["H","Colored Balls","1954D",1800],
+    ["I","Counting Factorizations","1794D",1900],
+    ["J","Good Trip","1925D",1900],
+    ["K","Doremy's Pegging Game","1764D",2000],
+    ["L","Counting Binary Strings","1920E",2100],
+    ["M","Palindrome-less Arrays","1140E",2200],
+    ["N","Playoff Fixing","1837E",2200],
+    ["O","Girl Permutation","1946E",2200],
+    ["P","Card Game","2025E",2200],
+    ["Q","Multiplicative Arrays","2060F",2200],
+    ["R","Partial Sorting","1768E",2300],
+    ["S","Farm Game","1942E",2300],
+    ["T","Sasha and Interesting Fact from Graph Theory","1109D",2400],
+    ["U","Hyperregular Bracket Strings","1830C",2400],
+    ["V","Greg and Caves","295D",2400],
+    ["W","Jzzhu and Numbers","449D",2400],
+    ["X","Expected Destruction","1854C",2500],
+    ["Y","Small Permutation Problem (Hard Version)","1909F2",2500],
+    ["Z","Splittable Permutations","1976E",2500],
+    ["ZA","Prufer Vertex","2190D",2500],
+    ["ZB","Fancy Arrays","1895F",2600],
+    ["ZC","Abnormal Permutation Pairs (hard version)","1542E2",2700],
+    ["ZD","Gellyfish and Eternal Violet","2115C",2700],
+    ["ZE","Counting Cute Arrays","2208E",2700],
+    ["ZF","Tenzing and Random Operations","1842G",2800],
+    ["ZG","Appending Permutations (Hard Version)","2124F2",2800],
+    ["ZH","Hamed and AghaBalaSar","2127F",2800],
+    ["ZI","Club of Young Aircraft Builders (hard version)","2066D2",2900],
+    ["ZJ","Cost of Coloring","2145G",2900],
+    ["ZK","Key of Like (Hard Version)","2089C2",3100],
+    ["ZL","Modular Tetration","2147G",3100],
+    ["ZM","Bombing (Hard Version)","2154F2",3300],
+    ["ZN","Slime and Sequences (Hard Version)","1349F2",3500],
+  ]},
+  {id:711487,name:"概率",title:"Mashup Probability Contest",rows:[
+    ["A","Dreamoon and WiFi","476B",1300],
+    ["B","Archer","312B",1300],
+    ["C","Basketball Team","107B",1600],
+    ["D","Game with String","930B",1600],
+    ["E","Bag of mice","148D",1800],
+    ["F","Dark Assembly","105B",1800],
+    ["G","Andrey and Problem","442B",1800],
+    ["H","Wizards and Huge Prize","167B",1800],
+    ["I","Jerry's Protest","626D",1800],
+    ["J","Bad Luck Island","540D",1900],
+    ["K","Lucky Probability","109B",1900],
+    ["L","Fafa and Ancient Alphabet","935D",1900],
+    ["M","First Digit Law","54C",2000],
+    ["N","Magic Trick","452C",2100],
+    ["O","Jon and Orbs","768D",2200],
+    ["P","Alice's Adventures in the Rabbit Hole","2028E",2300],
+    ["Q","Barrels and boxes","768F",2300],
+    ["R","ZS and The Birthday Paradox","711E",2300],
+    ["S","Gambling Nim","662A",2400],
+    ["T","Little Artem and Random Variable","641D",2400],
+    ["U","Plane of Tanks: Duel","175D",2400],
+    ["V","LRU","698C",2400],
+    ["W","Memory and Casinos","712E",2500],
+    ["X","The Top Scorer","1096E",2500],
+    ["Y","Gifts","229E",2600],
+    ["Z","Museum","113D",2700],
+    ["ZA","A Trance of Nightfall","989E",2700],
+    ["ZB","DZY Loves Games","446D",2800],
+    ["ZC","Bear and Chase","679D",2900],
+    ["ZD","Random Ranking","303E",3000],
+    ["ZE","Don't Exceed","913H",3400],
+  ]},
+  {id:703545,name:"树状数组",title:"Mashup Fenwick Tree Contest",rows:[
+    ["A","Divide OR Conquer","2038D",2400],
+    ["B","Zbazi in Zeydabad","628E",2300],
+    ["C","Nested Segments","652D",1800],
+    ["D","Adventurers","2046C",2100],
+    ["E","Radio stations","762E",2200],
+    ["F","Game with Binary String","2070E",2200],
+    ["G","Gangsta","2121G",1900],
+    ["H","REQ","594D",2500],
+    ["I","Almost Difference","903D",2200],
+    ["J","Inversion Graph Coloring (Hard Version)","2143D2",2200],
+    ["K","Tufurama","961E",1900],
+    ["L","Maximum GCD on Whiteboard","2156C",1400],
+    ["M","Binary Strings and Blocks","2170E",2100],
+    ["N","Probabilistic Card Game","2203E",2200],
+    ["O","BaoBao Loves Reading"],
+    ["P","「I」nan desu"],
+    ["Q","Maximum Crossings (Hard Version)","1676H2",1500],
+    ["R","Distance Learning Courses in MAC","1935E",2400],
+    ["S","The Treasure of The Segments","1462F",1800],
+    ["T","Concatenation with intersection","1313E",2700],
+  ]},
+  {id:703122,name:"博弈论",title:"Mashup Game Theory Contest",rows:[
+    ["A","Cry Me a River","2137G",2200],
+    ["B","Prime Gaming (Hard Version)","2140E2",2500],
+    ["C","Mimo & Yuyu","2155E",2200],
+    ["D","Fragmented Nim","2181F",1600],
+    ["E","These Piles of Stones Again!"],
+    ["F","Divisibility Game","2203D",1700],
+    ["G","Divisive Battle","2200E",1500],
+    ["H","A Lot of Games","455B",1900],
+    ["I","Counterattack"],
+    ["J","Game"],
+    ["K","Geo Game","1903E",2000],
+    ["L","Not a Nim Problem","2004E",2100],
+    ["M","Removing Graph","1823E",2500],
+    ["N","Sagheer and Apple Tree","812E",2300],
+    ["O","Sharti","494E",3200],
+    ["P","Fox and Card Game","388C",2000],
+    ["Q","Game of Stones","768E",2100],
+    ["R","Choosing Carrot","794E",2800],
+    ["S","Arpa and a game with Mojtaba","850C",2200],
+    ["T","A Bit Odd","2241F",1700],
+    ["U","Game on Sum (Hard Version)","1628D2",2400],
+    ["V","Nullify The Matrix","1451F",2700],
+    ["W","Colouring Game","1704F",2600],
+    ["X","Election Promises","1149E",3200],
+    ["Y","Zigzag Game","1147F",3500],
+    ["Z","ACM"],
+    ["ZA","小橘的糖果游戏"],
+  ]},
+  {id:702603,name:"数位 DP",title:"Mashup DP on Digit Contest",rows:[
+    ["A","Magic Numbers","628D",2200],
+    ["B","Really Big Numbers","817C",1600],
+    ["C","Zebra-like Numbers","2086E",2400],
+    ["D","Numbers and Strings","2104F",2600],
+    ["E","Taiga's Carry Chains","2173D",1900],
+    ["F","Christmas Reindeer (easy version)","2182F1",2300],
+    ["G","Minimal Subset Difference","924F",3200],
+    ["H","Interval Game","2217F",2400],
+    ["I","Unlucky Numbers","1808C",1900],
+    ["J","Classy Numbers","1036C",1900],
+    ["K","Sums of Digits","509C",2000],
+    ["L","Random Task","431D",2100],
+    ["M","Salazar Slytherin's Locket","855E",2200],
+    ["N","Daniel and Spring Cleaning","1245F",2300],
+    ["O","Segment Sum","1073E",2300],
+    ["P","Beautiful numbers","55D",2500],
+    ["Q","Zeros and Ones","1734F",2500],
+    ["R","Horse Races","95D",2500],
+    ["S","Find a car","809C",2600],
+    ["T","Another Meme Problem","1194G",2700],
+    ["U","Fox and Perfect Sets","388D",2700],
+    ["V","Making Shapes","1290F",3500],
+  ]},
+  {id:698801,name:"博弈论（小羊肖恩选题）",title:"A Collection by Little_Sheep_Yawn - Games",rows:[
+    ["A","Extreme Grid Game"],
+    ["B","The Very Difficult Exam"],
+    ["C","Do and Tak Game"],
+    ["D","Permutation Game","1033C",1600],
+    ["E","Game with String","930B",1600],
+    ["F","Jenga"],
+    ["G","Yet Another Nim Game (Counting version)"],
+    ["H","Divisibility Game","2203D",1700],
+    ["I","1-2-K Game","1194D",1700],
+    ["J","Pick Heroes","1056C",1700],
+    ["K","The Tag Game","813C",1700],
+    ["L","MADMAX","917B",1700],
+    ["M","DiviDuelo"],
+    ["N","Permutation Game","1772E",1700],
+    ["O","Reverse Game"],
+    ["P","Naming Company","794C",1800],
+    ["Q","Sum and Or"],
+    ["R","Unfair Game"],
+    ["S","Array Game","1600E",1900],
+    ["T","Dexterina’s Lab","717D",1900],
+    ["U","What Has Dirichlet Got to Do with That?","39E",2000],
+    ["V","Berzerk","786A",2000],
+    ["W","Chocolate Game: Love is War"],
+    ["X","Funny Game","731E",2200],
+    ["Y","Furlo and Rublo and Game","255E",2200],
+    ["Z","Dungeons and Dragons"],
+  ]},
+  {id:697386,name:"快速幂（含矩阵快速幂）",title:"Mashup Fast Exponentiation Contest (not necessarily for matrices)",rows:[
+    ["A","Random Mood"],
+    ["B","String Mood"],
+    ["C","Fibonacci"],
+    ["D","Count Paths"],
+    ["E","Knight Paths"],
+    ["F","Min Path"],
+    ["G","Recurrence With Square"],
+    ["H","String Mood Updates"],
+    ["I","Count Paths Queries"],
+    ["J","Destroy the NPS"],
+    ["K","Fancy Arrays","1895F",2600],
+    ["L","Grid Path","2204G",2700],
+    ["M","Iterated Linear Function","678D",1700],
+    ["N","Jeff and Brackets","351C",2500],
+    ["O","Large Tiling With Dominoes"],
+    ["P","Minibuses on Venus (medium version)","1808E2",2500],
+    ["Q","Runner's Problem","954F",2100],
+    ["R","Sasha and Array","718C",2300],
+    ["S","Smile House","147B",2500],
+    ["T","Thief in a Shop","632E",2400],
+    ["U","Wet Shark and Blocks","621E",2000],
+    ["V","Xor-sequences","691E",1900],
+    ["W","Axel and Marston in Bitland","780F",2400],
+    ["X","Multipliers","615D",2000],
+  ]},
+  {id:697267,name:"数学期望",title:"Mashup Expectation Contest",rows:[
+    ["A","Beautiful Mirrors","1265E",2100],
+    ["B","Beautiful Mirrors with queries","1264C",2400],
+    ["C","Beautiful Patterns (Easy Version)","2174C1",2400],
+    ["D","Control of Randomness","2040E",2100],
+    ["E","Fishes","912D",2100],
+    ["F","Game"],
+    ["G","Good Trip","1925D",1900],
+    ["H","I Love Balls","1983E",2300],
+    ["I","Intercity Travelling","1009E",2000],
+    ["J","Jeff and Furik","351B",1900],
+    ["K","Key of Like (Easy Version)","2089C1",2200],
+    ["L","Let's Play Osu!","235B",2000],
+    ["M","Little Pony and Expected Maximum","453A",1600],
+    ["N","Ludo"],
+    ["O","Math Division","2081A",1800],
+    ["P","Maxim and Restaurant","261B",1900],
+    ["Q","New Year Santa Network","500D",1900],
+    ["R","New Year and Arbitrary Arrangement","908D",2200],
+    ["S","Operation Permutation","2200G",2200],
+    ["T","Puzzles","696B",1700],
+    ["U","Random Query","846F",1800],
+    ["V","Tenzing and Random Operations","1842G",2800],
+    ["W","Wish I Knew How to Sort","1753C",2000],
+    ["X","嘟咕噜之王"],
+  ]},
+  {id:696277,name:"Z 函数（扩展 KMP）",title:"Mashup Z Function Contest",rows:[
+    ["A","A Trivial String Problem","2209E",2200],
+    ["B","Abbreviation","1003F",2200],
+    ["C","Anthem of Berland","808G",2300],
+    ["D","C+K+S","2023C",2400],
+    ["E","Compress Words","1200E",2000],
+    ["F","Cornelia Street"],
+    ["G","Cut Substrings","1729G",2100],
+    ["H","Division + LCP (easy version)","1968G1",1900],
+    ["I","Famous Choreographer","2132G",2600],
+    ["J","Kevin and Binary Strings","2048C",1200],
+    ["K","MUH and Cube Walls","471D",1800],
+    ["L","Message Transmission Error (hard version)","2010C2",1700],
+    ["M","Password","126B",1700],
+    ["N","Prefixes and Suffixes","432D",2000],
+    ["O","Shifting String","1690F",1700],
+    ["P","Simons and Dividing the Rhythm","2205E",2100],
+    ["Q","Vasya and Big Integers","1051E",2600],
+    ["R","Concatenation with intersection","1313E",2700],
+    ["S","A simple problem"],
+  ]},
+  {id:695059,name:"字典树",title:"Mashup Trie Contest",rows:[
+    ["A","A Lot of Games","455B",1900],
+    ["B","Beautiful Subarrays","665E",2100],
+    ["C","Choosing The Commander","817E",2000],
+    ["D","Collapsing Strings","1902E",1900],
+    ["E","Fixed Prefix Permutations","1792D",1700],
+    ["F","Short Code","965E",2200],
+    ["G","Shorten the Array","2093G",1900],
+    ["H","Tree and XOR","1055F",2900],
+    ["I","XOR Construction","1895D",1900],
+    ["J","Xor-MST","888G",2300],
+    ["K","Xor-Subsequence (hard version)","1720D2",2400],
+    ["L","Xors on Segments","620F",2800],
+    ["M","Yasya and the Mysterious Tree","1980G",2300],
+    ["N","array-value","1983F",2500],
+    ["O","New but Nostalgic Problem"],
+  ]},
+  {id:694306,name:"最短路（Dijkstra）",title:"Mashup Dijkstra Contest",rows:[
+    ["A","Buy a Ticket","938D",2000],
+    ["B","Call During the Journey","2000G",2100],
+    ["C","D/D/D","2109D",1900],
+    ["D","Elena and Travel Pass"],
+    ["E","K-th Path","1196F",2200],
+    ["F","Kanto To Johto"],
+    ["G","Maximum Distance To Port","2172M",1400],
+    ["H","Moving Both Hands","1725M",1800],
+    ["I","Reducing Delivery Cost","1433G",2100],
+    ["J","Rendez-vous de Marian et Robin","2014E",1800],
+    ["K","Rudolf and CodeVid-23","1846G",1900],
+    ["L","Skipping","2023B",1700],
+    ["M","Time Travel","1887B",1900],
+    ["N","Legacy","786B",2300],
+  ]},
+  {id:690080,name:"逆向思维",title:"Mashup Reverse Thinking Contest",rows:[
+    ["A","Alya and Permutation","2035C",1400],
+    ["B","Array Optimization by Deque","1579E2",1700],
+    ["C","Bessie and MEX","1942B",1100],
+    ["D","Boxes And Balls","884D",2300],
+    ["E","Cake Assignment","2138A",1100],
+    ["F","Call During the Journey","2000G",2100],
+    ["G","Christmas Reindeer (easy version)","2182F1",2300],
+    ["H","Christmas Reindeer (hard version)","2182F2",2500],
+    ["I","Find the Different Ones!","1927D",1300],
+    ["J","Inversion Value of a Permutation","2145D",1800],
+    ["K","Kevin and Numbers","2061D",1600],
+    ["L","LR-remainders","1932C",1400],
+    ["M","Median on Segments (General Case Edition)","1005E2",2400],
+    ["N","Minimal Labels","825E",2300],
+    ["O","Ntarsis' Set","1852A",1800],
+    ["P","Removal of a Sequence (Hard Version)","2169D2",2100],
+    ["Q","Sakura Adachi and Optimal Sequences","2171G",2000],
+    ["R","Stalin Sort","2027B",1100],
+    ["S","Unique Median","2056D",2200],
+    ["T","Xor-MST","888G",2300],
+    ["U","Yet Another Array Queries Problem","863D",1800],
+  ]},
+  {id:689595,name:"函数图（基环树）",title:"Mashup Functional Graph Contest",rows:[
+    ["A","Array Shuffling","1672F1",2000],
+    ["B","Array Stabilization (AND version)","1579F",1700],
+    ["C","Autosynthesis","1876C",2100],
+    ["D","Bertown Subway","884C",1500],
+    ["E","Columns Swaps","1385G",2300],
+    ["F","Disappearing Permutation","2086C",1300],
+    ["G","Lights","1907G",2200],
+    ["H","Lucky Permutation","1768D",1800],
+    ["I","Medium Demon Problem (easy version)","2044G1",1700],
+    ["J","Medium Demon Problem (hard version)","2044G2",1900],
+    ["K","More Gifts","1939C"],
+    ["L","Number of Simple Paths","1454E",2000],
+    ["M","Red Light, Green Light (Hard version)","2118D2",2200],
+    ["N","Roads in the Kingdom","835F",2500],
+    ["O","Robot on the Board 2","1607F",2300],
+    ["P","Robots on a Grid","1335F",2200],
+    ["Q","Sakurako's Hobby","2008D",1100],
+    ["R","Sakurako, Kosuke, and the Permutation","2033E",1400],
+    ["S","Shifting String","1690F",1700],
+    ["T","Square Root of Permutation","612E",2200],
+    ["U","Tokitsukaze and Two Colorful Tapes","1677C",1900],
+    ["V","PolandBall and Gifts","755F",2600],
+  ]},
+  {id:688497,name:"并查集",title:"Mashup Disjoint Set Union Contest",rows:[
+    ["A","Billetes MX (Hard Version)","2022E2",2600],
+    ["B","Binary Matrix","884E",2500],
+    ["C","Counting Graphs","1857G",2000],
+    ["D","Cyclic Components","977E",1500],
+    ["E","Digital Village (Hard Version)","2021E2",2500],
+    ["F","Graph Composition","2060E",1500],
+    ["G","Graph Inclusion","2069F",2800],
+    ["H","Igor In the Museum","598D",1700],
+    ["I","Imbalance Value of a Tree","915F",2400],
+    ["J","Large Graph","1978F",2400],
+    ["K","MST Unification","1108F",2100],
+    ["L","MST in Modulo Graph","2081D",2600],
+    ["M","Maximize the Largest Component (Easy Version)","1985H1",1700],
+    ["N","Maximize the Largest Component (Hard Version)","1985H2",2200],
+    ["O","MinOr Tree","1624G",1900],
+    ["P","Omg Graph","2117G",1900],
+    ["Q","Path Queries","1213G",1800],
+    ["R","Simons and Reconstructing His Roads","2205F",2400],
+    ["S","Spanning Tree with One Fixed Degree","1133F2",1900],
+    ["T","Swap to Rearrange","2192E",2100],
+    ["U","The Labyrinth","616C",1600],
+    ["V","Trader Problem","1618G",2200],
+    ["W","Unusual Minesweeper","1619G",2000],
+    ["X","Vlad and the Mountains","1851G",2000],
+    ["Y","Weak Memory","187C",2000],
+    ["Z","XOR Tree","1709E",2400],
+  ]},
+  {id:669897,name:"动态规划（一）",title:"Mashup Dynamic Programming Contest 1",rows:[
+    ["A","Ant Man","704B",2500],
+    ["B","Binary Table","662C",2600],
+    ["C","Bracket Substring","1015F",2300],
+    ["D","Cards and Joy","999F",2000],
+    ["E","Cats Transport","311B",2400],
+    ["F","Cherry Tree","2184F",1900],
+    ["G","Ciel and Gondolas","321E",2600],
+    ["H","Foreigner","1142D",2800],
+    ["I","Group Projects","626F",2400],
+    ["J","Guards In The Storehouse","845F",2500],
+    ["K","Hot Start Up (hard version)","1799D2",2100],
+    ["L","Jeff and Brackets","351C",2500],
+    ["M","Karen and Supermarket","815C",2400],
+    ["N","LCIS","10D",2800],
+    ["O","Little Pony and Harmony Chest","453B",2000],
+    ["P","Lizards and Basements 2","6D",2600],
+    ["Q","Mr. Kitayuta, the Treasure Hunter","505C",1900],
+    ["R","Research Rover","722E",2900],
+    ["S","Shovels Shop","1154F",2100],
+    ["T","Subsequences (hard version)","1183H",1900],
+    ["U","Tree with Maximum Cost","1092F",1900],
+    ["V","Tree with Small Distances","1029E",2100],
+    ["W","Trucks and Cities","1101F",2400],
+    ["X","Vowels","383E",2700],
+    ["Y","Xor-Paths","1006F",2100],
+    ["Z","Xor-Subsequence (hard version)","1720D2",2400],
+  ]},
+];
+
+</script>
+<script>
 /* The same helpers run in the browser and in the offline test suite. */
 const Trace = (() => {
   const topics = {
@@ -2480,13 +2990,38 @@ const Trace = (() => {
     }
     return [...byKey.values()];
   }
-  function mergePresets(daily,tea) {
+  const houseGroup='https://codeforces.com/group/5YbeUSYxuA';
+  function house(sections) {
+    const items=[];
+    for (const {id,name,rows} of sections) {
+      for (const [index,title,code,rating] of rows) {
+        const url=houseGroup+'/contest/'+id+'/problem/'+index;
+        const slot={key:key(id,index),id,index,name,url,rank:items.length};
+        // A group letter is not a public Gym URL. Keep it as the fallback identity.
+        const p=code ? problem(...code.match(/^(\d+)([A-Z]\d*)$/).slice(1)) : {...problem(id,index),url};
+        p.house=[slot];
+        p.title=title;
+        p.rating=rating;
+        p.tags=[name.split('（')[0]];
+        if (code) p.luogu='https://www.luogu.com.cn/problem/solution/'+p.code;
+        items.push(p);
+      }
+    }
+    return items;
+  }
+  function mergePresets(daily,tea,houseItems=[]) {
     const result=new Map(daily.map(p=>[p.key,p]));
     for (const p of tea) {
       const d=result.get(p.key);
       // Retain all dated editorials and the rating of each original appearance.
       result.set(p.key,d ? {...d,section:p.section,hot:p.hot,luogu:p.luogu,rating:p.rating,
         tags:[...new Set([...d.tags,...p.tags])]} : p);
+    }
+    for (const p of houseItems) {
+      const existing=result.get(p.key);
+      // The same original may belong to several independently ordered mashups.
+      result.set(p.key,existing ? {...p,...existing,house:[...(existing.house || []),...p.house],
+        tags:[...new Set([...existing.tags,...p.tags])]} : p);
     }
     return [...result.values()];
   }
@@ -2581,12 +3116,13 @@ const Trace = (() => {
   const beijingOffset = 8*3600;
   const lastTimestamp = Date.UTC(10000,0,1)/1000-beijingOffset;
   const beijingDate = seconds => new Date((seconds+beijingOffset)*1000).toISOString().slice(0,10);
-  function acceptedByDay(solves=[]) {
+  function acceptedByDay(solves=[],groupProblems=new Map()) {
     const days=new Map();
     const seen=new Map();
     for (const [time,k,name,rating] of [...solves].sort((a,b)=>a[0]-b[0])) {
       const date=beijingDate(time);
-      const entry=date+'/'+k;
+      const original=groupProblems.get(k);
+      const entry=date+'/'+(original?.key || k);
       const earlier=seen.get(entry);
       if (earlier) {
         // A later sync can supply the rating missing from a contest-day AC.
@@ -2594,20 +3130,22 @@ const Trace = (() => {
         continue;
       }
       if (!days.has(date)) days.set(date,[]);
-      const p=problem(...k.split('/'));
-      const solve={key:p.key,code:p.code,url:p.url,name:name||p.code,rating};
+      const p=original || problem(...k.split('/'));
+      const solve={key:p.key,code:p.code,url:p.url,name:name||p.title||p.code,rating:rating ?? original?.rating ?? null};
       seen.set(entry,solve);
       days.get(date).push(solve);
     }
     return days;
   }
-  function classifier(history, manual) {
-    const ac = new Set(history.passed), tried = new Set(history.attempted), pending = new Set(history.pending);
+  function classifier(history, manual,canonical=k=>k) {
+    const keys=(values=[])=>new Set(values.map(canonical));
+    const ac=keys(history.passed), tried=keys(history.attempted), pending=keys(history.pending);
     return p => {
-      if (ac.has(p.key)) return 'ac';
-      if (manual.has(p.key)) return 'manual';
-      if (!history.synced || pending.has(p.key)) return 'unknown';
-      if (tried.has(p.key)) return 'tried';
+      const k=canonical(p.key);
+      if (ac.has(k)) return 'ac';
+      if (manual.has(k)) return 'manual';
+      if (!history.synced || pending.has(k)) return 'unknown';
+      if (tried.has(k)) return 'tried';
       return 'new';
     };
   }
@@ -2706,7 +3244,7 @@ const Trace = (() => {
       from+=limit;
     }
   }
-  return {repository,number,problem,preset,lingcha,mergePresets,parseList,customList,customProblems,emptyHistory,summarize,beijingDate,acceptedByDay,classifier,api,unpack,historyFor};
+  return {repository,number,problem,preset,lingcha,houseGroup,house,mergePresets,parseList,customList,customProblems,emptyHistory,summarize,beijingDate,acceptedByDay,classifier,api,unpack,historyFor};
 })();
 if (typeof module !== 'undefined') module.exports = Trace;
 
@@ -2749,15 +3287,19 @@ const done = p => isPassed(p.state);
 const progressState = p => done(p) ? 'done' : p.state;
 const preset = Trace.preset(DAILY_CF);
 const lingcha = Trace.lingcha(LINGCHA);
-const merged = Trace.mergePresets(preset,lingcha);
+const house = Trace.house(HOUSE_CF);
+const groupProblems = new Map(house.map(p=>[p.house[0].key,p]));
+const canonical = key => groupProblems.get(key)?.key ?? key;
+const merged = Trace.mergePresets(preset,lingcha,house);
 // Keep 0 and positive IDs compatible with previously saved custom lists.
-const DAILY=0, TEA=-1, MERGED=-2;
+const DAILY=0, TEA=-1, MERGED=-2, HOUSE=-3;
 const catalogs = new Map([
   [DAILY,{name:'小羊肖恩题单',items:preset}],
   [TEA,{name:'灵茶山艾府题单',items:lingcha}],
+  [HOUSE,{name:'算法小屋题单',items:house}],
   [MERGED,{name:'合并题单',items:merged}]
 ]);
-const overlap=preset.length+lingcha.length-merged.length;
+const overlap=preset.length+lingcha.length+house.length-merged.length;
 const hasDaily=()=>active===DAILY || active===MERGED;
 // Resolve estimates from the latest catalog, keeping saved CF ratings untouched.
 const gymEstimates = new Map(preset.filter(p=>p.gym).map(p=>[p.key,p.rating]));
@@ -2794,9 +3336,9 @@ function profileKey(name=handle) { return 'profile:'+name.toLowerCase(); }
 function loadProfile() {
   const profile = read(profileKey(),{});
   historyData = profile.history || Trace.emptyHistory();
-  solvesByDay = Trace.acceptedByDay(historyData.solves);
+  solvesByDay = Trace.acceptedByDay(historyData.solves,groupProblems);
   delete calendarYears.cf;
-  manual = new Set(profile.manual || []);
+  manual = new Set((profile.manual || []).map(canonical));
   $('handle').value = handle;
 }
 function saveProfile() {
@@ -2816,7 +3358,8 @@ function drawHistory() {
   const saved=records[account];
   const keys=Array.isArray(saved?.keys)?saved.keys.slice(-drawLimit):[];
   // Resolve only keys that still exist, using the current list's links and progress.
-  const byKey=new Map(problems.map(p=>[p.key,p]));
+  const drawKey=p=>active===HOUSE ? p.house[0].key : p.key;
+  const byKey=new Map(problems.map(p=>[drawKey(p),p]));
   const draws=[];
   for (const key of keys) {
     const p=byKey.get(key);
@@ -2827,7 +3370,7 @@ function drawHistory() {
   const roundSize=intact && Number.isInteger(saved?.roundSize) && saved.roundSize>0 ? saved.roundSize : draws.length;
   function remember(position,size) {
     const start=Math.max(0,draws.length-drawLimit);
-    const entry={keys:draws.slice(start).map(p=>p.key),index:Math.max(0,position-start),roundSize:Math.min(size,drawLimit)};
+    const entry={keys:draws.slice(start).map(drawKey),index:Math.max(0,position-start),roundSize:Math.min(size,drawLimit)};
     const updated={...records,[account]:entry};
     if (save(key,updated)) unsavedDraws.delete(key);
     else unsavedDraws.set(key,updated);
@@ -2846,6 +3389,7 @@ function openList(index) {
   save('active',active);
   const list = lists[active-1];
   const hasTea=active===TEA || active===MERGED;
+  const hasHouse=active===HOUSE || active===MERGED;
   problems = list ? Trace.customProblems(list) : catalogs.get(active).items;
   columns={
     rating:!list || problems.some(p=>p.rating),
@@ -2855,8 +3399,13 @@ function openList(index) {
   $('title').textContent = list?.name || catalogs.get(active).name;
   $('source').hidden = !hasDaily();
   $('lingSource').hidden = !hasTea;
+  $('houseSource').hidden = !hasHouse;
+  $('housePending').hidden = active!==HOUSE;
+  $('query').placeholder=hasHouse?'题号、题名或标签':'搜索题号或算法标签';
+  $('query').setAttribute('aria-label',$('query').placeholder);
   $('range').textContent = list ? '自定义题单 · 保存在本机' :
     active===TEA ? '按难度分册 · 册内按洛谷通过人数排序' :
+    active===HOUSE ? HOUSE_CF.length+' 个分册 · 按比赛题序排列' :
     active===MERGED ? '已合并 '+count(overlap)+' 道重复题' :
     preset[0].day.replaceAll('-','.')+' – '+preset.at(-1).day.replaceAll('-','.');
   for(const [id,catalog] of catalogs) catalog.button.setAttribute('aria-pressed',id===active);
@@ -2875,19 +3424,24 @@ function openList(index) {
   $('tag').hidden=$('tagHeader').hidden=!columns.tags;
   $('ratingRange').hidden=!columns.rating;
   $('solutionHeader').hidden=!columns.solution;
-  $('type').hidden=active===TEA;
+  $('type').hidden=active===TEA || active===HOUSE;
   $('month').hidden=!hasDaily();
-  $('section').hidden=!hasTea;
-  if(hasTea) {
+  $('section').hidden=!hasTea && !hasHouse;
+  if(hasTea || hasHouse) {
     const el=$('section');
     el.replaceChildren(new Option(active===MERGED?'全部来源':'全部分册',''));
     if(active===MERGED) {
-      for(const [value,label] of [['both','两单共有'],['daily','仅小羊肖恩'],['tea','仅灵茶山艾府']])
+      for(const [value,label] of [['shared','多单共有'],['both','小羊与灵茶共有'],['daily','仅小羊肖恩'],['tea','仅灵茶山艾府'],['house','仅算法小屋'],['house-all','算法小屋全部分册']])
         el.add(new Option(label,value));
     }
-    el.add(new Option('2400+ 热门题','hot'));
-    for (const [id,rating,part] of LINGCHA.sections) {
-      el.add(new Option((rating?'CF'+rating:'热门')+' · 第 '+part+' 册',(rating?'':'hot-')+id));
+    if (hasHouse) {
+      for (const {id,name,rows} of HOUSE_CF)
+        el.add(new Option(name+' · '+rows.length+' 题','house-'+id));
+    }
+    if (hasTea) {
+      el.add(new Option('2400+ 热门题','hot'));
+      for (const [id,rating,part] of LINGCHA.sections)
+        el.add(new Option((rating?'CF'+rating:'热门')+' · 第 '+part+' 册',(rating?'':'hot-')+id));
     }
   }
   $('sortDate').parentElement.hidden=!!list;
@@ -2898,9 +3452,10 @@ function openList(index) {
   classes.toggle('codesOnly',!columns.rating && !columns.solution);
   classes.toggle('plain',!columns.rating && !columns.solution && !columns.tags);
   classes.toggle('merged',active===MERGED);
+  classes.toggle('house',active===HOUSE);
   select('tag','全部标签',[...new Set(problems.flatMap(p=>p.tags))].sort((a,b)=>a.localeCompare(b,'zh-CN')));
   select('month','全部月份',[...new Set(problems.flatMap(p=>p.dates.map(d=>d.slice(0,7))))].sort().reverse());
-  sort='day'; ascending=active===TEA || !!list;
+  sort='day'; ascending=active===TEA || active===HOUSE || !!list;
   clearFilters();
   update();
 }
@@ -2915,7 +3470,7 @@ function updateCatalogProgress(classify,activeDone) {
   }
 }
 function update() {
-  const classify = Trace.classifier(historyData,manual);
+  const classify = Trace.classifier(historyData,manual,canonical);
   const stats = {done:0,tried:0,new:0,unknown:0};
   calendarDays.clear();
   for (const p of problems) {
@@ -3040,15 +3595,18 @@ function clearFilters() {
 }
 function matchesSection(p,value) {
   if (!value) return true;
+  if (value==='shared') return !!((p.section && p.day) || (p.house && (p.section || p.day)));
   if (value==='both') return !!(p.section && p.day);
-  if (value==='daily') return !p.section;
-  if (value==='tea') return !p.day;
+  if (value==='daily') return p.day && !p.section && !p.house;
+  if (value==='tea') return p.section && !p.day && !p.house;
+  if (value==='house') return p.house && !p.day && !p.section;
+  if (value.startsWith('house-')) return !!p.visibleHouse?.length;
   if (value==='hot') return !!p.hot;
   return value.startsWith('hot-') ? p.hot?.id===Number(value.slice(4)) : p.section?.id===Number(value);
 }
 function sectionOrder() {
   const source=$('section').value;
-  return active===TEA || (active===MERGED && !!source && source!=='daily');
+  return active===TEA || active===HOUSE || (active===MERGED && !!source && source!=='daily' && source!=='shared');
 }
 function ratingBounds() {
   const min=minRating.value==='' ? null : Number(minRating.value);
@@ -3069,17 +3627,23 @@ function filter() {
   const [state,type,tag,month,section]=inputs.map(id=>$(id).value);
   const {min,max,error}=ratingBounds();
   const bySection=sectionOrder(), hot=section.startsWith('hot');
+  const byHouse=active===HOUSE || section.startsWith('house');
+  const contestId=Number(section.match(/^house-(\d+)$/)?.[1]);
+  const rank=p=>byHouse ? p.visibleHouse[0].rank : hot ? p.hot.rank : p.section.rank;
+  const matchesQuery=text=>text.toLowerCase().replace(/\s/g,'').includes(q);
   inputs.forEach(id=>$(id).classList.toggle('used',!!$(id).value));
   filtered=error ? [] : problems.filter(p=>{
+    if (p.house) p.visibleHouse=contestId ? p.house.filter(slot=>slot.id===contestId) : p.house;
     if ((day && !p.dates.includes(day)) || !matchesSection(p,section)) return false;
     if (state && !(state==='done'?done(p):state==='todo'?!done(p):p.state===state)) return false;
     if ((type && (p.gym?'gym':'cf')!==type) || (tag && !p.tags.includes(tag))) return false;
     const date=day || (month ? p.dates.find(d=>d.startsWith(month)) : p.day);
     if (month && !date) return false;
     p.visibleDate=date;
-    p.visibleRating=p.section || active>0 ? p.rating : p.entries?.[date]?.rating;
+    p.visibleRating=p.section || !p.day ? p.rating : p.entries?.[date]?.rating;
     return (min===null || p.visibleRating>=min) && (max===null || p.visibleRating<=max) &&
-      (!q || [p.code,p.key,...p.tags].some(t=>t.toLowerCase().replace(/\s/g,'').includes(q)));
+      (!q || [p.code,p.key,p.title||'',...p.tags].some(matchesQuery) ||
+        p.visibleHouse?.some(slot=>[slot.key,'GYM'+slot.id+slot.index,slot.name].some(matchesQuery)));
   });
   if (active>0 && sort==='day') {
     if (!ascending) filtered.reverse();
@@ -3091,7 +3655,7 @@ function filter() {
           return Number(a.visibleRating==null)-Number(b.visibleRating==null);
         return dir*(a.visibleRating-b.visibleRating);
       }
-      if (bySection) return dir*(hot?a.hot.rank-b.hot.rank:a.section.rank-b.section.rank);
+      if (bySection) return dir*(rank(a)-rank(b));
       // Keep undated problems after the dated list in Luogu order in either direction.
       if (!a.visibleDate || !b.visibleDate) return Number(!a.visibleDate)-Number(!b.visibleDate);
       return dir*a.visibleDate.localeCompare(b.visibleDate)||a.visibleRating-b.visibleRating;
@@ -3133,12 +3697,16 @@ function problemMarkup(p,index) {
     source+=(source?' · ':'')+anchor('https://www.luogu.com.cn/training/'+part.id+'#problems','sectionLink',name);
     if (entry?.solution) solution=anchor(entry.solution,'solution','小羊')+' · '+anchor(p.luogu,'solution','洛谷');
   }
+  if (p.visibleHouse) {
+    source+='<div class="houseLinks">'+p.visibleHouse.map(slot=>anchor(slot.url,'sectionLink',escaped(slot.name)+' · '+slot.index)).join('')+'</div>';
+  }
+  const title=p.title?'<span class="problemTitle">'+escaped(p.title)+'</span>':'';
   const action=p.state==='manual'?'撤销手动通过':p.state==='ac'?'已由 Codeforces 确认':'手动标为已通过';
   const details=(columns.rating?'<td class="ratingCol">'+(badge || '—')+'</td>':'')+
     (columns.tags?'<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>':'')+
     (active>0?'':'<td class="date" title="'+p.dates.join(' / ')+'">'+source+'</td>')+
     (columns.solution?'<td class="solutionCol">'+solution+'</td>':'');
-  return '<tr data-state="'+state+'"><td><button class="state" data-i="'+index+'" title="'+action+'" aria-label="'+p.code+' '+label+'，'+action+'">'+icon(done(p)?'ac':p.state)+label+'</button></td><td>'+code+'</td>'+details+'</tr>';
+  return '<tr data-state="'+state+'"><td><button class="state" data-i="'+index+'" title="'+action+'" aria-label="'+p.code+' '+label+'，'+action+'">'+icon(done(p)?'ac':p.state)+label+'</button></td><td>'+code+title+'</td>'+details+'</tr>';
 }
 function table(){
   const size=pageSize(), n=filtered.length, pages=Math.ceil(n/size);
@@ -3181,7 +3749,7 @@ function acceptProfile(name,data) {
     loadProfile();
   }
   historyData=data;
-  solvesByDay=Trace.acceptedByDay(data.solves);
+  solvesByDay=Trace.acceptedByDay(data.solves,groupProblems);
   notice();
   const saved=saveProfile();
   clearFilters();
@@ -3335,7 +3903,8 @@ $('info').onclick=()=>{
   '<p>题单进度按唯一题号计算。按出题日查看时，颜色在记录进度前表示平均难度，之后表示通过比例。点击格子筛选当天的题目。</p>'+
   '<p>「CF 通过难度」按北京时间统计整个账号每天公开通过的题目。同日同题只计一次，手动标记不计入。颜色表示当天最高难度。每题优先使用官方评分，缺少官方评分的 Gym 题采用 Daily CF Problems 最近一次收录时的估分。当天所有题都没有可用评分时显示斜纹。悬停或点击可查看评分和原题链接。</p>'+
   '<p>点击页面顶部的题单按钮即可切换，已导入的题单可在下方的「自定义题单」中选择。小羊肖恩题单来自 '+anchor(Trace.repository+'/tree/'+DAILY_CF.revision,'','Daily CF Problems ↗')+'，Gym 难度为估计值。灵茶山艾府题单来自 '+anchor('https://www.luogu.com.cn/training/465300','','洛谷 465300 ↗')+'，保留原分册顺序，热门题可在分册中筛选。</p>'+
-  '<p>合并题单按题号去重，重合题沿用灵茶分册难度，保留小羊出题日期和两边的题解入口。按出题日统计时只计算有日期的题目。洛谷题解入口可能需要登录。</p>'+
+  '<p>算法小屋题单来自 '+anchor(Trace.houseGroup+'/contests','','Codeforces 群组 ↗')+'。在「全部分册」中按中文专题筛选，点击分册名和字母可直接打开群组赛题。跨场重复的原题在各场分别列出，共享通过状态。没有对应 CF 原题的题目按群组比赛编号和题号统计。</p>'+
+  '<p>合并题单按题号去重，重合题沿用灵茶分册难度，保留小羊出题日期、题解入口和算法小屋各场链接。按出题日统计时只计算有日期的题目。洛谷题解入口可能需要登录。</p>'+
   '<p>进度与自定义题单存在本机，清除浏览器数据会丢失。'+(handle?'切回访客可查看未登录时的标记。':'')+'</p>'+
   (handle?'<button class="outline" id="guest">切回访客</button>':'')+
   (active>0?' <button class="outline" id="remove">删除当前自定义题单</button>':''));
@@ -3526,7 +4095,8 @@ $('rows').onclick=e=>{
   if(b.dataset.tag){$('tag').value=b.dataset.tag;filter();return;}
   const p=filtered[+b.dataset.i];
   if(!p || p.state==='ac')return;
-  if(manual.has(p.key))manual.delete(p.key);else manual.add(p.key);
+  const key=canonical(p.key);
+  if(manual.has(key))manual.delete(key);else manual.add(key);
   const previous=pageAnchor;
   saveProfile();
   update();

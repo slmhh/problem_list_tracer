@@ -35,15 +35,19 @@ const done = p => isPassed(p.state);
 const progressState = p => done(p) ? 'done' : p.state;
 const preset = Trace.preset(DAILY_CF);
 const lingcha = Trace.lingcha(LINGCHA);
-const merged = Trace.mergePresets(preset,lingcha);
+const house = Trace.house(HOUSE_CF);
+const groupProblems = new Map(house.map(p=>[p.house[0].key,p]));
+const canonical = key => groupProblems.get(key)?.key ?? key;
+const merged = Trace.mergePresets(preset,lingcha,house);
 // Keep 0 and positive IDs compatible with previously saved custom lists.
-const DAILY=0, TEA=-1, MERGED=-2;
+const DAILY=0, TEA=-1, MERGED=-2, HOUSE=-3;
 const catalogs = new Map([
   [DAILY,{name:'小羊肖恩题单',items:preset}],
   [TEA,{name:'灵茶山艾府题单',items:lingcha}],
+  [HOUSE,{name:'算法小屋题单',items:house}],
   [MERGED,{name:'合并题单',items:merged}]
 ]);
-const overlap=preset.length+lingcha.length-merged.length;
+const overlap=preset.length+lingcha.length+house.length-merged.length;
 const hasDaily=()=>active===DAILY || active===MERGED;
 // Resolve estimates from the latest catalog, keeping saved CF ratings untouched.
 const gymEstimates = new Map(preset.filter(p=>p.gym).map(p=>[p.key,p.rating]));
@@ -80,9 +84,9 @@ function profileKey(name=handle) { return 'profile:'+name.toLowerCase(); }
 function loadProfile() {
   const profile = read(profileKey(),{});
   historyData = profile.history || Trace.emptyHistory();
-  solvesByDay = Trace.acceptedByDay(historyData.solves);
+  solvesByDay = Trace.acceptedByDay(historyData.solves,groupProblems);
   delete calendarYears.cf;
-  manual = new Set(profile.manual || []);
+  manual = new Set((profile.manual || []).map(canonical));
   $('handle').value = handle;
 }
 function saveProfile() {
@@ -102,7 +106,8 @@ function drawHistory() {
   const saved=records[account];
   const keys=Array.isArray(saved?.keys)?saved.keys.slice(-drawLimit):[];
   // Resolve only keys that still exist, using the current list's links and progress.
-  const byKey=new Map(problems.map(p=>[p.key,p]));
+  const drawKey=p=>active===HOUSE ? p.house[0].key : p.key;
+  const byKey=new Map(problems.map(p=>[drawKey(p),p]));
   const draws=[];
   for (const key of keys) {
     const p=byKey.get(key);
@@ -113,7 +118,7 @@ function drawHistory() {
   const roundSize=intact && Number.isInteger(saved?.roundSize) && saved.roundSize>0 ? saved.roundSize : draws.length;
   function remember(position,size) {
     const start=Math.max(0,draws.length-drawLimit);
-    const entry={keys:draws.slice(start).map(p=>p.key),index:Math.max(0,position-start),roundSize:Math.min(size,drawLimit)};
+    const entry={keys:draws.slice(start).map(drawKey),index:Math.max(0,position-start),roundSize:Math.min(size,drawLimit)};
     const updated={...records,[account]:entry};
     if (save(key,updated)) unsavedDraws.delete(key);
     else unsavedDraws.set(key,updated);
@@ -132,6 +137,7 @@ function openList(index) {
   save('active',active);
   const list = lists[active-1];
   const hasTea=active===TEA || active===MERGED;
+  const hasHouse=active===HOUSE || active===MERGED;
   problems = list ? Trace.customProblems(list) : catalogs.get(active).items;
   columns={
     rating:!list || problems.some(p=>p.rating),
@@ -141,8 +147,13 @@ function openList(index) {
   $('title').textContent = list?.name || catalogs.get(active).name;
   $('source').hidden = !hasDaily();
   $('lingSource').hidden = !hasTea;
+  $('houseSource').hidden = !hasHouse;
+  $('housePending').hidden = active!==HOUSE;
+  $('query').placeholder=hasHouse?'题号、题名或标签':'搜索题号或算法标签';
+  $('query').setAttribute('aria-label',$('query').placeholder);
   $('range').textContent = list ? '自定义题单 · 保存在本机' :
     active===TEA ? '按难度分册 · 册内按洛谷通过人数排序' :
+    active===HOUSE ? HOUSE_CF.length+' 个分册 · 按比赛题序排列' :
     active===MERGED ? '已合并 '+count(overlap)+' 道重复题' :
     preset[0].day.replaceAll('-','.')+' – '+preset.at(-1).day.replaceAll('-','.');
   for(const [id,catalog] of catalogs) catalog.button.setAttribute('aria-pressed',id===active);
@@ -161,19 +172,24 @@ function openList(index) {
   $('tag').hidden=$('tagHeader').hidden=!columns.tags;
   $('ratingRange').hidden=!columns.rating;
   $('solutionHeader').hidden=!columns.solution;
-  $('type').hidden=active===TEA;
+  $('type').hidden=active===TEA || active===HOUSE;
   $('month').hidden=!hasDaily();
-  $('section').hidden=!hasTea;
-  if(hasTea) {
+  $('section').hidden=!hasTea && !hasHouse;
+  if(hasTea || hasHouse) {
     const el=$('section');
     el.replaceChildren(new Option(active===MERGED?'全部来源':'全部分册',''));
     if(active===MERGED) {
-      for(const [value,label] of [['both','两单共有'],['daily','仅小羊肖恩'],['tea','仅灵茶山艾府']])
+      for(const [value,label] of [['shared','多单共有'],['both','小羊与灵茶共有'],['daily','仅小羊肖恩'],['tea','仅灵茶山艾府'],['house','仅算法小屋'],['house-all','算法小屋全部分册']])
         el.add(new Option(label,value));
     }
-    el.add(new Option('2400+ 热门题','hot'));
-    for (const [id,rating,part] of LINGCHA.sections) {
-      el.add(new Option((rating?'CF'+rating:'热门')+' · 第 '+part+' 册',(rating?'':'hot-')+id));
+    if (hasHouse) {
+      for (const {id,name,rows} of HOUSE_CF)
+        el.add(new Option(name+' · '+rows.length+' 题','house-'+id));
+    }
+    if (hasTea) {
+      el.add(new Option('2400+ 热门题','hot'));
+      for (const [id,rating,part] of LINGCHA.sections)
+        el.add(new Option((rating?'CF'+rating:'热门')+' · 第 '+part+' 册',(rating?'':'hot-')+id));
     }
   }
   $('sortDate').parentElement.hidden=!!list;
@@ -184,9 +200,10 @@ function openList(index) {
   classes.toggle('codesOnly',!columns.rating && !columns.solution);
   classes.toggle('plain',!columns.rating && !columns.solution && !columns.tags);
   classes.toggle('merged',active===MERGED);
+  classes.toggle('house',active===HOUSE);
   select('tag','全部标签',[...new Set(problems.flatMap(p=>p.tags))].sort((a,b)=>a.localeCompare(b,'zh-CN')));
   select('month','全部月份',[...new Set(problems.flatMap(p=>p.dates.map(d=>d.slice(0,7))))].sort().reverse());
-  sort='day'; ascending=active===TEA || !!list;
+  sort='day'; ascending=active===TEA || active===HOUSE || !!list;
   clearFilters();
   update();
 }
@@ -201,7 +218,7 @@ function updateCatalogProgress(classify,activeDone) {
   }
 }
 function update() {
-  const classify = Trace.classifier(historyData,manual);
+  const classify = Trace.classifier(historyData,manual,canonical);
   const stats = {done:0,tried:0,new:0,unknown:0};
   calendarDays.clear();
   for (const p of problems) {
@@ -326,15 +343,18 @@ function clearFilters() {
 }
 function matchesSection(p,value) {
   if (!value) return true;
+  if (value==='shared') return !!((p.section && p.day) || (p.house && (p.section || p.day)));
   if (value==='both') return !!(p.section && p.day);
-  if (value==='daily') return !p.section;
-  if (value==='tea') return !p.day;
+  if (value==='daily') return p.day && !p.section && !p.house;
+  if (value==='tea') return p.section && !p.day && !p.house;
+  if (value==='house') return p.house && !p.day && !p.section;
+  if (value.startsWith('house-')) return !!p.visibleHouse?.length;
   if (value==='hot') return !!p.hot;
   return value.startsWith('hot-') ? p.hot?.id===Number(value.slice(4)) : p.section?.id===Number(value);
 }
 function sectionOrder() {
   const source=$('section').value;
-  return active===TEA || (active===MERGED && !!source && source!=='daily');
+  return active===TEA || active===HOUSE || (active===MERGED && !!source && source!=='daily' && source!=='shared');
 }
 function ratingBounds() {
   const min=minRating.value==='' ? null : Number(minRating.value);
@@ -355,17 +375,23 @@ function filter() {
   const [state,type,tag,month,section]=inputs.map(id=>$(id).value);
   const {min,max,error}=ratingBounds();
   const bySection=sectionOrder(), hot=section.startsWith('hot');
+  const byHouse=active===HOUSE || section.startsWith('house');
+  const contestId=Number(section.match(/^house-(\d+)$/)?.[1]);
+  const rank=p=>byHouse ? p.visibleHouse[0].rank : hot ? p.hot.rank : p.section.rank;
+  const matchesQuery=text=>text.toLowerCase().replace(/\s/g,'').includes(q);
   inputs.forEach(id=>$(id).classList.toggle('used',!!$(id).value));
   filtered=error ? [] : problems.filter(p=>{
+    if (p.house) p.visibleHouse=contestId ? p.house.filter(slot=>slot.id===contestId) : p.house;
     if ((day && !p.dates.includes(day)) || !matchesSection(p,section)) return false;
     if (state && !(state==='done'?done(p):state==='todo'?!done(p):p.state===state)) return false;
     if ((type && (p.gym?'gym':'cf')!==type) || (tag && !p.tags.includes(tag))) return false;
     const date=day || (month ? p.dates.find(d=>d.startsWith(month)) : p.day);
     if (month && !date) return false;
     p.visibleDate=date;
-    p.visibleRating=p.section || active>0 ? p.rating : p.entries?.[date]?.rating;
+    p.visibleRating=p.section || !p.day ? p.rating : p.entries?.[date]?.rating;
     return (min===null || p.visibleRating>=min) && (max===null || p.visibleRating<=max) &&
-      (!q || [p.code,p.key,...p.tags].some(t=>t.toLowerCase().replace(/\s/g,'').includes(q)));
+      (!q || [p.code,p.key,p.title||'',...p.tags].some(matchesQuery) ||
+        p.visibleHouse?.some(slot=>[slot.key,'GYM'+slot.id+slot.index,slot.name].some(matchesQuery)));
   });
   if (active>0 && sort==='day') {
     if (!ascending) filtered.reverse();
@@ -377,7 +403,7 @@ function filter() {
           return Number(a.visibleRating==null)-Number(b.visibleRating==null);
         return dir*(a.visibleRating-b.visibleRating);
       }
-      if (bySection) return dir*(hot?a.hot.rank-b.hot.rank:a.section.rank-b.section.rank);
+      if (bySection) return dir*(rank(a)-rank(b));
       // Keep undated problems after the dated list in Luogu order in either direction.
       if (!a.visibleDate || !b.visibleDate) return Number(!a.visibleDate)-Number(!b.visibleDate);
       return dir*a.visibleDate.localeCompare(b.visibleDate)||a.visibleRating-b.visibleRating;
@@ -419,12 +445,16 @@ function problemMarkup(p,index) {
     source+=(source?' · ':'')+anchor('https://www.luogu.com.cn/training/'+part.id+'#problems','sectionLink',name);
     if (entry?.solution) solution=anchor(entry.solution,'solution','小羊')+' · '+anchor(p.luogu,'solution','洛谷');
   }
+  if (p.visibleHouse) {
+    source+='<div class="houseLinks">'+p.visibleHouse.map(slot=>anchor(slot.url,'sectionLink',escaped(slot.name)+' · '+slot.index)).join('')+'</div>';
+  }
+  const title=p.title?'<span class="problemTitle">'+escaped(p.title)+'</span>':'';
   const action=p.state==='manual'?'撤销手动通过':p.state==='ac'?'已由 Codeforces 确认':'手动标为已通过';
   const details=(columns.rating?'<td class="ratingCol">'+(badge || '—')+'</td>':'')+
     (columns.tags?'<td class="tagCol">'+(p.tags.map(t=>'<button class="tag" data-tag="'+escaped(t)+'">'+escaped(t)+'</button>').join('')||'—')+'</td>':'')+
     (active>0?'':'<td class="date" title="'+p.dates.join(' / ')+'">'+source+'</td>')+
     (columns.solution?'<td class="solutionCol">'+solution+'</td>':'');
-  return '<tr data-state="'+state+'"><td><button class="state" data-i="'+index+'" title="'+action+'" aria-label="'+p.code+' '+label+'，'+action+'">'+icon(done(p)?'ac':p.state)+label+'</button></td><td>'+code+'</td>'+details+'</tr>';
+  return '<tr data-state="'+state+'"><td><button class="state" data-i="'+index+'" title="'+action+'" aria-label="'+p.code+' '+label+'，'+action+'">'+icon(done(p)?'ac':p.state)+label+'</button></td><td>'+code+title+'</td>'+details+'</tr>';
 }
 function table(){
   const size=pageSize(), n=filtered.length, pages=Math.ceil(n/size);
@@ -467,7 +497,7 @@ function acceptProfile(name,data) {
     loadProfile();
   }
   historyData=data;
-  solvesByDay=Trace.acceptedByDay(data.solves);
+  solvesByDay=Trace.acceptedByDay(data.solves,groupProblems);
   notice();
   const saved=saveProfile();
   clearFilters();
@@ -621,7 +651,8 @@ $('info').onclick=()=>{
   '<p>题单进度按唯一题号计算。按出题日查看时，颜色在记录进度前表示平均难度，之后表示通过比例。点击格子筛选当天的题目。</p>'+
   '<p>「CF 通过难度」按北京时间统计整个账号每天公开通过的题目。同日同题只计一次，手动标记不计入。颜色表示当天最高难度。每题优先使用官方评分，缺少官方评分的 Gym 题采用 Daily CF Problems 最近一次收录时的估分。当天所有题都没有可用评分时显示斜纹。悬停或点击可查看评分和原题链接。</p>'+
   '<p>点击页面顶部的题单按钮即可切换，已导入的题单可在下方的「自定义题单」中选择。小羊肖恩题单来自 '+anchor(Trace.repository+'/tree/'+DAILY_CF.revision,'','Daily CF Problems ↗')+'，Gym 难度为估计值。灵茶山艾府题单来自 '+anchor('https://www.luogu.com.cn/training/465300','','洛谷 465300 ↗')+'，保留原分册顺序，热门题可在分册中筛选。</p>'+
-  '<p>合并题单按题号去重，重合题沿用灵茶分册难度，保留小羊出题日期和两边的题解入口。按出题日统计时只计算有日期的题目。洛谷题解入口可能需要登录。</p>'+
+  '<p>算法小屋题单来自 '+anchor(Trace.houseGroup+'/contests','','Codeforces 群组 ↗')+'。在「全部分册」中按中文专题筛选，点击分册名和字母可直接打开群组赛题。跨场重复的原题在各场分别列出，共享通过状态。没有对应 CF 原题的题目按群组比赛编号和题号统计。</p>'+
+  '<p>合并题单按题号去重，重合题沿用灵茶分册难度，保留小羊出题日期、题解入口和算法小屋各场链接。按出题日统计时只计算有日期的题目。洛谷题解入口可能需要登录。</p>'+
   '<p>进度与自定义题单存在本机，清除浏览器数据会丢失。'+(handle?'切回访客可查看未登录时的标记。':'')+'</p>'+
   (handle?'<button class="outline" id="guest">切回访客</button>':'')+
   (active>0?' <button class="outline" id="remove">删除当前自定义题单</button>':''));
@@ -812,7 +843,8 @@ $('rows').onclick=e=>{
   if(b.dataset.tag){$('tag').value=b.dataset.tag;filter();return;}
   const p=filtered[+b.dataset.i];
   if(!p || p.state==='ac')return;
-  if(manual.has(p.key))manual.delete(p.key);else manual.add(p.key);
+  const key=canonical(p.key);
+  if(manual.has(key))manual.delete(key);else manual.add(key);
   const previous=pageAnchor;
   saveProfile();
   update();

@@ -54,13 +54,38 @@ const Trace = (() => {
     }
     return [...byKey.values()];
   }
-  function mergePresets(daily,tea) {
+  const houseGroup='https://codeforces.com/group/5YbeUSYxuA';
+  function house(sections) {
+    const items=[];
+    for (const {id,name,rows} of sections) {
+      for (const [index,title,code,rating] of rows) {
+        const url=houseGroup+'/contest/'+id+'/problem/'+index;
+        const slot={key:key(id,index),id,index,name,url,rank:items.length};
+        // A group letter is not a public Gym URL. Keep it as the fallback identity.
+        const p=code ? problem(...code.match(/^(\d+)([A-Z]\d*)$/).slice(1)) : {...problem(id,index),url};
+        p.house=[slot];
+        p.title=title;
+        p.rating=rating;
+        p.tags=[name.split('（')[0]];
+        if (code) p.luogu='https://www.luogu.com.cn/problem/solution/'+p.code;
+        items.push(p);
+      }
+    }
+    return items;
+  }
+  function mergePresets(daily,tea,houseItems=[]) {
     const result=new Map(daily.map(p=>[p.key,p]));
     for (const p of tea) {
       const d=result.get(p.key);
       // Retain all dated editorials and the rating of each original appearance.
       result.set(p.key,d ? {...d,section:p.section,hot:p.hot,luogu:p.luogu,rating:p.rating,
         tags:[...new Set([...d.tags,...p.tags])]} : p);
+    }
+    for (const p of houseItems) {
+      const existing=result.get(p.key);
+      // The same original may belong to several independently ordered mashups.
+      result.set(p.key,existing ? {...p,...existing,house:[...(existing.house || []),...p.house],
+        tags:[...new Set([...existing.tags,...p.tags])]} : p);
     }
     return [...result.values()];
   }
@@ -155,12 +180,13 @@ const Trace = (() => {
   const beijingOffset = 8*3600;
   const lastTimestamp = Date.UTC(10000,0,1)/1000-beijingOffset;
   const beijingDate = seconds => new Date((seconds+beijingOffset)*1000).toISOString().slice(0,10);
-  function acceptedByDay(solves=[]) {
+  function acceptedByDay(solves=[],groupProblems=new Map()) {
     const days=new Map();
     const seen=new Map();
     for (const [time,k,name,rating] of [...solves].sort((a,b)=>a[0]-b[0])) {
       const date=beijingDate(time);
-      const entry=date+'/'+k;
+      const original=groupProblems.get(k);
+      const entry=date+'/'+(original?.key || k);
       const earlier=seen.get(entry);
       if (earlier) {
         // A later sync can supply the rating missing from a contest-day AC.
@@ -168,20 +194,22 @@ const Trace = (() => {
         continue;
       }
       if (!days.has(date)) days.set(date,[]);
-      const p=problem(...k.split('/'));
-      const solve={key:p.key,code:p.code,url:p.url,name:name||p.code,rating};
+      const p=original || problem(...k.split('/'));
+      const solve={key:p.key,code:p.code,url:p.url,name:name||p.title||p.code,rating:rating ?? original?.rating ?? null};
       seen.set(entry,solve);
       days.get(date).push(solve);
     }
     return days;
   }
-  function classifier(history, manual) {
-    const ac = new Set(history.passed), tried = new Set(history.attempted), pending = new Set(history.pending);
+  function classifier(history, manual,canonical=k=>k) {
+    const keys=(values=[])=>new Set(values.map(canonical));
+    const ac=keys(history.passed), tried=keys(history.attempted), pending=keys(history.pending);
     return p => {
-      if (ac.has(p.key)) return 'ac';
-      if (manual.has(p.key)) return 'manual';
-      if (!history.synced || pending.has(p.key)) return 'unknown';
-      if (tried.has(p.key)) return 'tried';
+      const k=canonical(p.key);
+      if (ac.has(k)) return 'ac';
+      if (manual.has(k)) return 'manual';
+      if (!history.synced || pending.has(k)) return 'unknown';
+      if (tried.has(k)) return 'tried';
       return 'new';
     };
   }
@@ -280,6 +308,6 @@ const Trace = (() => {
       from+=limit;
     }
   }
-  return {repository,number,problem,preset,lingcha,mergePresets,parseList,customList,customProblems,emptyHistory,summarize,beijingDate,acceptedByDay,classifier,api,unpack,historyFor};
+  return {repository,number,problem,preset,lingcha,houseGroup,house,mergePresets,parseList,customList,customProblems,emptyHistory,summarize,beijingDate,acceptedByDay,classifier,api,unpack,historyFor};
 })();
 if (typeof module !== 'undefined') module.exports = Trace;

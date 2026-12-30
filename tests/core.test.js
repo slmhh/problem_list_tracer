@@ -7,6 +7,43 @@ const data=vm.runInNewContext(fs.readFileSync(require.resolve('../daily.js'),'ut
 const list=Trace.preset(data);
 const catalog=vm.runInNewContext(fs.readFileSync(require.resolve('../lingcha.js'),'utf8')+'\nLINGCHA');
 const tea=Trace.lingcha(catalog);
+const sections=vm.runInNewContext(fs.readFileSync(require.resolve('../house.js'),'utf8')+'\nHOUSE_CF');
+const house=Trace.house(sections);
+test('算法小屋 preserves all published contests and the exact group problem indices',()=>{
+  assert.deepEqual(Array.from(sections,s=>[s.id,s.rows.length]),[
+    [745054,18],[735986,6],[735134,32],[735125,44],[735071,40],[711487,31],[703545,20],
+    [703122,27],[702603,22],[698801,26],[697386,24],[697267,24],[696277,19],[695059,15],
+    [694306,14],[690080,21],[689595,22],[688497,26],[669897,26]
+  ]);
+  assert.ok(sections.every(s=>/[\u4e00-\u9fff]/.test(s.name) && !/\btest\b/i.test(s.title)));
+  assert.equal(new Set(sections.map(s=>s.name)).size,sections.length);
+  const slots=house.map(p=>p.house[0]);
+  assert.equal(house.length,457);
+  assert.equal(new Set(slots.map(s=>s.key)).size,house.length);
+  assert.ok(slots.every((s,i)=>s.rank===i && s.url==='https://codeforces.com/group/5YbeUSYxuA/contest/'+s.id+'/problem/'+s.index));
+  assert.deepEqual(slots.filter(s=>s.id===735125).slice(30,33).map(s=>s.index),['ZE','ZG','ZH']);
+  assert.ok(house.every(p=>p.title && p.tags.length===1 && (p.gym ? p.url===p.house[0].url : /^CF\d+[A-Z]\d*$/.test(p.code))));
+  assert.equal(house[0].code,'CF154C');
+  assert.equal(house[0].rating,2300);
+  assert.equal(house.find(p=>p.title==='Count Paths').key,'697386/D');
+});
+test('merged catalog keeps every group link, shares original IDs, and isolates ambiguous names',()=>{
+  const merged=Trace.mergePresets(list,tea,house);
+  assert.equal(merged.length,new Set([...list,...tea,...house].map(p=>p.key)).size);
+  assert.equal(merged.flatMap(p=>p.house || []).length,house.length);
+  assert.ok(house.every(p=>p.house.length===1));
+  const repeated=merged.find(p=>p.key==='786/B');
+  assert.deepEqual(repeated.house.map(slot=>slot.key),['735125/ZG','694306/N']);
+  assert.ok(repeated.tags.includes('线段树') && repeated.tags.includes('最短路'));
+  assert.equal(merged.filter(p=>p.title==='Game').length,2);
+  const byGroup=new Map(house.map(p=>[p.house[0].key,p]));
+  const days=Trace.acceptedByDay([[1,'735125/ZG','Legacy',null],[2,'786/B','Legacy',2300],[3,'735125/A','',null]],byGroup);
+  const solved=days.get('1970-01-01');
+  assert.equal(solved.length,2);
+  assert.equal(solved[0].key,'786/B');
+  assert.equal(solved[1].name,'Snowfall Statistics');
+  assert.equal(solved[1].url,byGroup.get('735125/A').url);
+});
 test('Luogu catalog preserves numbered sections and the separate popular order without duplicates',()=>{
   assert.equal(new Set(catalog.sections.map(s=>s[0])).size,catalog.sections.length);
   assert.equal(catalog.sections.length,207);

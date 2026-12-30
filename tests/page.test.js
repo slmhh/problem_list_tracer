@@ -29,7 +29,7 @@ function load(storage=new Map(),request) {
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v)}
   });
   const run=code=>vm.runInContext(code,context);
-  for(const file of ['daily.js','lingcha.js','core.js','app.js'])run(source(file));
+  for(const file of ['daily.js','lingcha.js','house.js','core.js','app.js'])run(source(file));
   if (request) {
     get('sync').querySelector=()=>get('sync');
     context.request=request;
@@ -133,51 +133,111 @@ test('catalog buttons expose progress and keep the active choice and its filters
   assert.deepEqual(buttons.map(b=>b['aria-label']),[
     '小羊肖恩题单，已通过 0 题，共 '+run('count(preset.length)')+' 题',
     '灵茶山艾府题单，已通过 0 题，共 8,715 题',
+    '算法小屋题单，已通过 0 题，共 457 题',
     '合并题单，已通过 0 题，共 '+run('count(merged.length)')+' 题'
   ]);
   assert.equal(get('customLists').hidden,true);
   for(const selected of buttons){
     selected.onclick();
     assert.deepEqual(buttons.filter(b=>b['aria-pressed']==='true'),[selected]);
-    get('query').value='CF662B';get('query').oninput();
+    get('query').value='CF1194D';get('query').oninput();
     selected.onclick();
-    assert.equal(get('query').value,'CF662B');
+    assert.equal(get('query').value,'CF1194D');
     assert.equal(get('result').textContent,'1');
   }
+});
+test('算法小屋 and merged view filter each Chinese section in the original problem order',()=>{
+  const storage=new Map(), {get,run}=load(storage);
+  const [daily,,house,merged]=get('lists').children;
+  house.onclick();
+  assert.equal(load(storage).get('title').textContent,'算法小屋题单');
+  assert.equal(get('houseSource').hidden,false);
+  assert.equal(get('source').hidden,true);
+  assert.equal(get('month').hidden,true);
+  assert.equal(get('section').hidden,false);
+  assert.equal(get('calendarModes').hidden,true);
+  assert.equal(get('section').children.length,20);
+  assert.equal(get('section').children[1].label,'异或哈希 · 18 题');
+  assert.match(get('rows').innerHTML,/CF154C.*Double Profiles.*2300.*contest\/745054\/problem\/A.*异或哈希 · A/);
+  const select=value=>{get('section').value=value;get('section').onchange();};
+  for (const button of [house,merged]) {
+    button.onclick();
+    for (const {id,rows} of run('HOUSE_CF')) {
+      select('house-'+id);
+      assert.equal(run('filtered.map(p=>p.visibleHouse[0].index).join()'),rows.map(r=>r[0]).join());
+      assert.ok(run('filtered.every(p=>p.visibleHouse.length===1 && p.visibleHouse[0].id==='+id+')'));
+    }
+    select('house-694306');
+    assert.match(get('rows').innerHTML,/contest\/694306\/problem\/N/);
+    assert.doesNotMatch(get('rows').innerHTML,/contest\/735125\/problem\/ZG|undefined|NaN/);
+    get('sortDate').onclick();
+    assert.equal(run('filtered[0].code'),'CF786B');
+    get('reset').onclick();
+  }
+  house.onclick();
+  select('house-735125');
+  get('query').value='GYM735125ZG';get('query').oninput();
+  assert.equal(get('result').textContent,'1');
+  assert.match(get('rows').innerHTML,/CF786B/);
+  get('query').value='snowfall';get('query').oninput();
+  assert.equal(get('result').textContent,'1');
+  assert.match(get('rows').innerHTML,/group\/5YbeUSYxuA\/contest\/735125\/problem\/A/);
+  get('compactMode').onclick();
+  assert.match(get('compactList').innerHTML,/GYM735125A/);
+  get('random').onclick();
+  assert.match(get('randomLink').href,/contest\/735125\/problem\/A$/);
+  daily.onclick();
+  assert.equal(get('section').hidden,true);
+  assert.equal(get('houseSource').hidden,true);
+});
+test('group and original submissions share progress across sections and manual marks survive reload',()=>{
+  const storage=new Map(), {get,run}=load(storage);
+  run("acceptProfile('Alice',{...Trace.emptyHistory(),synced:1,passed:['735125/ZG','1194/D'],attempted:['745054/A'],pending:['745054/B']});openList(HOUSE)");
+  assert.equal(run("house.filter(p=>p.key==='786/B' && p.state==='ac').length"),2);
+  assert.equal(run("house.find(p=>p.key==='1194/D').state"),'ac');
+  assert.equal(run('house[0].state'),'tried');
+  assert.equal(run('house[1].state'),'unknown');
+  assert.equal(get('lists').children[2].children[0].textContent,'3/457');
+  get('rows').onclick({target:{closest:()=>({dataset:{i:'0'}})}});
+  const next=load(storage);
+  assert.equal(next.run('house[0].state'),'manual');
+  next.run('openList(MERGED)');
+  assert.equal(next.run("merged.find(p=>p.key==='154/C').state"),'manual');
+  assert.equal(next.run("merged.filter(p=>p.state==='ac').length"),2);
 });
 test('all progress badges follow the current profile, deduplicate shared solves and ignore filters',()=>{
   const {get,run}=load();
   const buttons=get('lists').children;
-  const totals=['preset','lingcha','merged'].map(list=>run('count('+list+'.length)'));
+  const totals=['preset','lingcha','house','merged'].map(list=>run('count('+list+'.length)'));
   const check=(...passed)=>assert.deepEqual(buttons.map(b=>b.children[0].textContent),
     passed.map((n,i)=>n+'/'+totals[i]));
-  check(0,0,0);
+  check(0,0,0,0);
   // One Gym problem from Daily, one exclusive to Lingcha, and one shared problem.
   run(`const teaOnly=merged.find(p=>!p.dates.length).key;
     acceptProfile('Alice',{...Trace.emptyHistory(),synced:1,
       passed:['105712/E',teaOnly],attempted:['662/B']})`);
-  check(1,1,2);
+  check(1,1,0,2);
   get('query').value='CF662B';get('query').oninput();
   const toggle=()=>get('rows').onclick({target:{closest:()=>({dataset:{i:'0'}})}});
   toggle();
-  check(2,2,3);
+  check(2,2,0,3);
   toggle();
-  check(1,1,2);
+  check(1,1,0,2);
   toggle();
   run("acceptProfile('Alice',{...historyData,passed:[...historyData.passed,'662/B']})");
-  check(2,2,3);
-  assert.equal(buttons[2]['aria-label'],'合并题单，已通过 3 题，共 '+totals[2]+' 题');
+  check(2,2,0,3);
+  assert.equal(buttons[3]['aria-label'],'合并题单，已通过 3 题，共 '+totals[3]+' 题');
   run("lists.push({name:'Practice',keys:['662/B']});openList(1)");
-  check(2,2,3);
+  check(2,2,0,3);
   run("acceptProfile('Bob',Trace.summarize([]))");
-  check(0,0,0);
+  check(0,0,0,0);
   run("acceptProfile('Alice',Trace.summarize([]))");
-  check(1,1,1);
+  check(1,1,0,1);
 });
-test('the three catalogs share progress, preserve custom IDs and show both source links',()=>{
+test('catalogs share progress, preserve custom IDs and show their source links',()=>{
   const storage=new Map();
   const {get,run}=load(storage);
-  const [daily,tea,merged]=get('lists').children;
+  const [daily,tea,,merged]=get('lists').children;
   assert.equal(get('title').textContent,'小羊肖恩题单');
   get('query').value='CF662B';get('query').oninput();
   get('rows').onclick({target:{closest:()=>({dataset:{i:'0'}})}});
@@ -202,11 +262,14 @@ test('the three catalogs share progress, preserve custom IDs and show both sourc
   merged.onclick();
   assert.equal(get('title').textContent,'合并题单');
   assert.equal(get('calendarModes').hidden,false);
-  assert.equal(get('result').textContent,run('count(preset.length+lingcha.length-overlap)'));
+  assert.equal(get('result').textContent,run('count(preset.length+lingcha.length+house.length-overlap)'));
+  assert.equal(get('houseSource').hidden,false);
   assert.equal(load(storage).get('title').textContent,'合并题单');
-  for (const [part,total] of [['both','overlap'],['daily','preset.length-overlap'],['tea','lingcha.length-overlap']]) {
+  for (const [part,test] of [['both','p.day && p.section'],['daily','p.day && !p.section && !p.house'],
+    ['tea','p.section && !p.day && !p.house'],['house','p.house && !p.day && !p.section'],
+    ['shared','[p.day,p.section,p.house].filter(Boolean).length>=2']]) {
     get('section').value=part;get('section').onchange();
-    assert.equal(get('result').textContent,run('count('+total+')'));
+    assert.equal(get('result').textContent,run('count(merged.filter(p=>'+test+').length)'));
   }
   get('reset').onclick();
   assert.equal(run('filtered[0].visibleDate'),run('preset.at(-1).day'));
@@ -272,7 +335,7 @@ test('difficulty bounds are inclusive, optional, and combine with other filters 
 test('difficulty matches the displayed list rating, resets on list changes and hides for custom lists',()=>{
   const {get,run}=load();
   const min=get('minRating'), max=get('maxRating');
-  const [daily,tea,merged]=get('lists').children;
+  const [daily,tea,,merged]=get('lists').children;
   for (const [button,expected] of [[daily,'0'],[tea,'1'],[merged,'1']]) {
     button.onclick();
     assert.equal(min.value,'');
