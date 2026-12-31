@@ -1,0 +1,16 @@
+{
+  "name": "赛前热身",
+  "problems": [
+    {
+      "id": "CF4A",
+      "rating": 800,
+      "tags": ["数学", "暴力枚举"],
+      "solution": "https://www.luogu.com.cn/problem/solution/CF4A"
+    },
+    "CF1195D2",
+    { "id": "GYM105712E", "rating": 1600 },
+    { "id": "https://codeforces.com/contest/687/problem/A", "tags": ["构造", "图论"] },
+    { "id": "GYM105712L", "rating": 1200, "tags": ["计数"] },
+    { "id": "CF662B", "solution": "https://www.luogu.com.cn/problem/solution/CF662B" }
+  ]
+}

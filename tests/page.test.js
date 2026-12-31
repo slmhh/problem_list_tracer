@@ -93,6 +93,79 @@ test('a template file previews before saving, then restores its name, order and 
   saved.get('compactSort').value='day-asc';saved.get('compactSort').onchange();
   assert.equal(saved.run('filtered[1].code'),'CF1195D2');
 });
+test('a JSON file fills its name, previews metadata and restores existing progress after reload',async()=>{
+  const storage=new Map(),{get,run}=load(storage);
+  run("acceptProfile('Alice',{...Trace.emptyHistory(),synced:1,passed:['105712/E']})");
+  get('import').onclick();
+  assert.match(get('content').innerHTML,/href="problem-list-template.json"/);
+  const picker=get('listFile');
+  assert.match(picker.accept,/\.json/);
+  picker.files=[{name:'热身.JSON',text:async()=>source('problem-list-template.json')}];
+  await picker.onchange();
+  assert.equal(get('name').value,'赛前热身');
+  assert.equal(get('preview').textContent,'JSON · 6 道题 · 0 项重复');
+  assert.equal(get('create').disabled,false);
+  assert.equal(run('lists.length'),0);
+  get('name').value='自选练习';get('name').oninput();
+  get('create').onclick();
+  const saved=load(storage);
+  assert.equal(saved.get('title').textContent,'自选练习');
+  assert.match(saved.get('rows').innerHTML,/CF4A.*数学.*solution\/CF4A/);
+  saved.get('status').value='done';saved.get('status').onchange();
+  assert.equal(saved.get('result').textContent,'1');
+  assert.match(saved.get('rows').innerHTML,/GYM105712E.*1600/);
+});
+test('JSON appends keep the first name and order, report duplicates, and protect drafts on errors',async()=>{
+  const {get,run}=load();
+  get('import').onclick();
+  const picker=get('listFile'),paste=get('paste');
+  const upload=async(name,text)=>{
+    picker.files=[{name,text:async()=>text}];
+    await picker.onchange();
+  };
+  await upload('练习.json','["CF4A","CF4B"]');
+  assert.equal(get('name').value,'练习');
+  assert.equal(get('chooseListFile').textContent,'追加 JSON 文件');
+  await upload('补充.json','{"name":"其他","problems":[{"id":"CF4A","rating":800},"CF4C"]}');
+  assert.equal(get('name').value,'练习');
+  assert.equal(get('preview').textContent,'JSON · 3 道题 · 1 项重复');
+  const draft=paste.value;
+  for (const [name,text] of [['bad.json','{'],['bad.json','[]'],['wrong.txt','CF4D']]) {
+    await upload(name,text);
+    assert.equal(get('listFileError').hidden,false);
+    assert.equal(paste.value,draft);
+  }
+  get('create').onclick();
+  assert.equal(run('lists[0].keys.join()'),'4/A,4/B,4/C');
+  assert.equal(run('lists[0].details'),undefined);
+});
+test('pasted JSON and the editable example validate before creating a list',()=>{
+  const {get,run}=load();
+  get('import').onclick();
+  get('fillJsonExample').onclick();
+  const paste=get('paste'),create=get('create');
+  assert.equal(JSON.parse(paste.value).problems.length,3);
+  assert.equal(create.disabled,false);
+  assert.ok(get('fillExample').disabled && get('fillJsonExample').disabled);
+  const edit=text=>{paste.value=text;paste.oninput({inputType:'insertFromPaste'});};
+  edit('{"name":"新题单","problems":["CF4A",{"id":"CF4B","rating":-1}]}');
+  assert.equal(get('name').value,'新题单');
+  assert.match(get('preview').textContent,/第 2 项.*难度/);
+  assert.equal(create.disabled,true);
+  get('name').value='保留这个名字';get('name').oninput();
+  edit('{"problems":["CF4A",]}');
+  assert.match(get('preview').textContent,/JSON 格式有误/);
+  assert.equal(create.disabled,true);
+  assert.equal(run('lists.length'),0);
+  edit('{"name":"新题单","problems":["CF4A","GYM105712E"]}');
+  assert.equal(get('name').value,'保留这个名字');
+  assert.equal(create.disabled,false);
+  create.onclick();
+  assert.equal(get('title').textContent,'保留这个名字');
+  assert.equal(get('ratingRange').hidden,true);
+  assert.equal(get('tag').hidden,true);
+  assert.equal(get('solutionHeader').hidden,true);
+});
 test('optional columns appear independently and unsafe links cannot be saved',()=>{
   const {get,run}=load();
   get('import').onclick();

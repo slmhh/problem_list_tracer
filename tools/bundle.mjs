@@ -16,8 +16,10 @@ const html=template
     return '';
   })
   .replace('<link rel="stylesheet" href="style.css">',()=>'<style>\n'+read('style.css')+'\n</style>')
-  .replace('href="problem-list-template.txt"',()=>'href="data:text/plain;charset=utf-8,'+
-    encodeURIComponent(read('problem-list-template.txt'))+'"')
+  .replace(/href="(problem-list-template\.(txt|json))"/g,(_,name,ext)=>{
+    const type=ext==='json'?'application/json':'text/plain';
+    return 'href="data:'+type+';charset=utf-8,'+encodeURIComponent(read(name))+'"';
+  })
   .replace('</body>',()=>scripts.join('\n')+'\n</body>');
 if (online!==index) writeFileSync(file('index.html'),online);
 writeFileSync(file('CF-Tracker.html'),html);

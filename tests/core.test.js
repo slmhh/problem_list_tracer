@@ -135,6 +135,49 @@ test('the annotated TXT template works unchanged in the website and offline down
   assert.ok(data);
   assert.equal(decodeURIComponent(data[1]).replaceAll('\r',''),template.replaceAll('\r',''));
 });
+test('JSON and TXT templates create identical lists, including the offline download',()=>{
+  const read=file=>fs.readFileSync(require.resolve('../'+file),'utf8');
+  const template=read('problem-list-template.json');
+  const json=Trace.parseList('\uFEFF'+template);
+  assert.equal(json.format,'json');
+  assert.equal(json.name,'赛前热身');
+  assert.deepEqual(json.errors,[]);
+  assert.deepEqual(json.items,Trace.parseList(read('problem-list-template.txt')).items);
+  const offline=read('CF-Tracker.html');
+  const data=offline.match(/href="data:application\/json;charset=utf-8,([^"]+)" download="problem-list-template.json"/);
+  assert.ok(data);
+  assert.deepEqual(JSON.parse(decodeURIComponent(data[1])),JSON.parse(template));
+});
+test('JSON arrays normalize mixed references and preserve only the first entry of a duplicate',()=>{
+  const markdown='[CF4A](https://codeforces.com/contest/4/problem/A)';
+  assert.equal(Trace.parseList(markdown).format,'txt');
+  const parsed=Trace.parseList(JSON.stringify([markdown,'GYM105712E',{id:'4a',rating:800},
+    {id:'CF662B',tags:['  图论 ','图论','二分'],solution:'https://example.com/post?x=1&y=2'},
+    {id:'CF1195D2',tags:'构造，数学',rating:1600}]));
+  assert.deepEqual(parsed.errors,[]);
+  assert.equal(parsed.duplicates,1);
+  const list=Trace.customList('练习',parsed.items);
+  assert.deepEqual(list.keys,['4/A','105712/E','662/B','1195/D2']);
+  assert.deepEqual(list.details,{
+    '662/B':{tags:['图论','二分'],solution:'https://example.com/post?x=1&y=2'},
+    '1195/D2':{tags:['构造','数学'],rating:1600}
+  });
+  assert.deepEqual(Trace.customList('练习',Trace.parseList('["CF4A","GYM105712E"]').items),
+    {name:'练习',keys:['4/A','105712/E']});
+});
+test('invalid JSON documents and bad fields cannot be mistaken for a valid import',()=>{
+  for (const text of ['{"problems":["CF4A",]}','null','[]','{"problems":{}}','{"status":"OK","result":[]}',
+    '{"name":4,"problems":["CF4A"]}',JSON.stringify({name:'长'.repeat(51),problems:['CF4A']})]) {
+    const parsed=Trace.parseList(text,'json');
+    assert.ok(parsed.error);
+    assert.equal(parsed.items.length,0);
+  }
+  const parsed=Trace.parseList(JSON.stringify(['CF4A',null,42,{},['CF4B'],{id:'CF4C',rating:0},
+    {id:'CF4D',rating:true},{id:'CF4E',tags:[42]},{id:'CF4F',solution:'javascript:alert(1)'},
+    {id:'CF4G',solution:'https://name:password@example.com'},{id:'CF4H',rating:[800]},'not-a-problem']));
+  assert.deepEqual(parsed.errors,[2,3,4,5,6,7,8,9,10,11,12]);
+  assert.deepEqual(parsed.items.map(p=>p.code),['CF4A']);
+});
 test('comment and blank lines preserve error locations, repeated links on one line are flagged',()=>{
   const r=Trace.parseList('\uFEFF# CF4A\r\n  # https://codeforces.com/contest/4/problem/A\r\n\r\nCF4A\r\n4a\r\nbad\r\nhttps://codeforces.com/gym/105712/problem/E https://codeforces.com/contest/4/problem/A');
   assert.deepEqual(r.errors,[6,7]);

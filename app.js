@@ -611,28 +611,53 @@ $('import').onclick=()=>{
   dialog('导入 Codeforces 题单',$('listImport').innerHTML);
   const name=$('name'), paste=$('paste'), preview=$('preview'), create=$('create');
   const picker=$('listFile'), choose=$('chooseListFile'), example=$('fillExample'), error=$('listFileError');
-  let parsed, reading=false;
+  const jsonExample=$('fillJsonExample');
+  let parsed, reading=false, fileFormat, fileName='', suggestedName='';
+  function validateName() {
+    create.disabled=reading || !!parsed.error || !!parsed.errors.length || !parsed.items.length || !name.value.trim();
+  }
   function refresh() {
     const hasText=!!paste.value.trim();
-    parsed=Trace.parseList(paste.value);
+    if (!hasText) {
+      fileFormat=undefined;
+      fileName='';
+    }
+    parsed=Trace.parseList(paste.value,fileFormat);
     const {items,duplicates,errors,hint}=parsed;
-    preview.textContent=hasText ? items.length+' 道题 · '+duplicates+' 行重复'+
-      (errors.length?' · 请修正第 '+errors.slice(0,8).join('、')+(errors.length>8?' 等':'')+' 行'+(hint?'（'+hint+'）':''):'') :
-      '可直接粘贴题目，重复题会自动合并。';
-    preview.classList.toggle('error',!!errors.length);
-    paste.setAttribute('aria-invalid',!!errors.length);
-    example.disabled=reading || hasText;
+    const json=parsed.format==='json', unit=json?'项':'行';
+    const invalid=!!parsed.error || !!errors.length;
+    if (!name.value.trim() || name.value===suggestedName) {
+      suggestedName=parsed.name || fileName;
+      name.value=suggestedName;
+    }
+    preview.textContent=parsed.error || (hasText ? (json?'JSON · ':'')+items.length+' 道题 · '+duplicates+' '+unit+'重复'+
+      (errors.length?' · 请修正第 '+errors.slice(0,8).join('、')+(errors.length>8?' 等':'')+' '+unit+(hint?'（'+hint+'）':''):'') :
+      '可粘贴 TXT 或 JSON，重复题只保留第一项。');
+    preview.classList.toggle('error',invalid);
+    paste.classList.toggle('json',json);
+    paste.setAttribute('aria-invalid',invalid);
+    example.disabled=jsonExample.disabled=reading || hasText;
     choose.disabled=reading;
-    choose.textContent=reading?'读取中…':hasText?'追加 TXT 文件':'选择 TXT 文件';
-    create.disabled=reading || !!errors.length || !items.length || !name.value.trim();
+    choose.textContent=reading?'读取中…':hasText?'追加 '+parsed.format.toUpperCase()+' 文件':'选择文件';
+    picker.accept=hasText ? (json?'.json,application/json':'.txt,text/plain') : '.txt,.json,text/plain,application/json';
+    validateName();
   }
-  paste.oninput=name.oninput=()=>{error.hidden=true;refresh();};
-  example.onclick=()=>{
-    if(!name.value.trim()) name.value='赛前热身';
-    paste.value=paste.placeholder;
+  paste.oninput=e=>{
+    if (e?.inputType==='insertFromPaste') fileFormat=undefined;
+    error.hidden=true;
+    refresh();
+  };
+  name.oninput=validateName;
+  function fill(text) {
+    fileName='赛前热身';
+    paste.value=text;
     paste.oninput();
     paste.focus();
-  };
+  }
+  example.onclick=()=>fill(paste.placeholder);
+  jsonExample.onclick=()=>fill('{\n  "name": "赛前热身",\n  "problems": [\n'+
+    '    "CF1195D2",\n    {"id": "GYM105712E", "rating": 1600},\n'+
+    '    {"id": "CF4A", "rating": 800, "tags": ["数学", "暴力枚举"], "solution": "https://www.luogu.com.cn/problem/solution/CF4A"}\n  ]\n}');
   choose.onclick=()=>picker.click();
   picker.onchange=async()=>{
     const file=picker.files[0];
@@ -642,13 +667,27 @@ $('import').onclick=()=>{
     error.hidden=true;
     refresh();
     try {
-      if(!/\.txt$/i.test(file.name))throw new Error('请选择 .txt 题单文件。');
+      const format=file.name.match(/\.(txt|json)$/i)?.[1].toLowerCase();
+      if(!format)throw new Error('请选择 .txt 或 .json 题单文件。');
       const text=await file.text();
       if(!paste.isConnected)return;
       if(!text.trim())throw new Error('文件为空，请填写题目后再导入。');
       if(/[\u0000\uFFFD]/.test(text))throw new Error('无法识别文件编码，请另存为 UTF-8 文本。');
-      if(!paste.value.trim() && !name.value.trim()) name.value=file.name.slice(0,-4).slice(0,50);
-      paste.value+=(paste.value && !paste.value.endsWith('\n')?'\n':'')+text;
+      if(!paste.value.trim()) {
+        fileName=file.name.replace(/\.[^.]+$/,'').slice(0,50);
+        fileFormat=format;
+        paste.value=text;
+      } else if (format!==parsed.format) {
+        throw new Error('请追加相同格式的文件，或清空题目清单后重新选择。');
+      } else if (format==='json') {
+        if (parsed.error) throw new Error('请先修正当前 JSON 再追加文件。');
+        const extra=Trace.parseList(text,'json');
+        if (extra.error) throw new Error(extra.error);
+        const problems=[...parsed.rows,...extra.rows];
+        paste.value=JSON.stringify(parsed.name?{name:parsed.name,problems}:problems,null,2);
+      } else {
+        paste.value+=(paste.value.endsWith('\n')?'':'\n')+text;
+      }
     } catch(e) {
       error.textContent=e.name==='Error'?e.message:'文件读取失败，请重新选择或直接粘贴题目。';
       error.hidden=false;
@@ -658,6 +697,7 @@ $('import').onclick=()=>{
     }
   };
   create.onclick=()=>{
+    if (create.disabled) return;
     const list=Trace.customList(name.value.trim(),parsed.items);
     if(!save('lists',[...lists,list])) {
       error.textContent='题单保存失败，请检查浏览器存储空间。';

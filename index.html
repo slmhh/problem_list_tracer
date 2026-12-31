@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>题单追踪 · Codeforces</title>
-  <link rel="stylesheet" href="style.css?v=deb4d1e29943">
+  <link rel="stylesheet" href="style.css?v=0467ab32e1ff">
   <script defer src="daily.js?v=9b4f862af1a3"></script>
   <script defer src="lingcha.js?v=ab3ea1bd2862"></script>
   <script defer src="house.js?v=4488983a05f1"></script>
-  <script defer src="core.js?v=69ca56adef34"></script>
-  <script defer src="app.js?v=54315c6bf1c5"></script>
+  <script defer src="core.js?v=884355bf1887"></script>
+  <script defer src="app.js?v=41140a9ae6cf"></script>
 </head>
 <body>
   <header><div class="wrap top">
@@ -114,18 +114,22 @@
     <div class="templateGuide">
       <div class="importLine">
         <strong>标准模板</strong>
-        <a href="problem-list-template.txt" download="problem-list-template.txt"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 TXT 模板</a>
+        <div>
+          <a href="problem-list-template.txt" download="problem-list-template.txt" aria-label="下载 TXT 模板"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>TXT 模板</a>
+          <a href="problem-list-template.json" download="problem-list-template.json" aria-label="下载 JSON 模板"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>JSON 模板</a>
+        </div>
       </div>
-      <div class="listFormat">题号或原题链接 | 难度 | 算法标签 | 题解链接</div>
-      <p>每行一题，只填题号也可以。后三项选填，中间缺项保留竖线，多个标签用逗号分隔。题解填写完整的 HTTP 或 HTTPS 链接。</p>
+      <div class="listFormat"><b>TXT</b><span>题号 | 难度 | 算法标签 | 题解链接</span></div>
+      <div class="listFormat"><b>JSON</b><code>["CF4A", "GYM105712E"]</code></div>
+      <p>只填题号或原题链接即可。TXT 每行一题，跳过中间项保留竖线。JSON 可在 problems 数组中用 id 指定题目，选填 rating、tags 和 solution。</p>
     </div>
     <label for="name">题单名称</label>
     <input id="name" class="field" placeholder="给题单起个名字" maxlength="50" required>
     <div class="importLine">
       <label for="paste">题目清单</label>
-      <div><button id="fillExample" class="link">填入示例</button><button id="chooseListFile" class="link">选择 TXT 文件</button></div>
+      <div><button id="fillExample" class="link">TXT 示例</button><button id="fillJsonExample" class="link">JSON 示例</button><button id="chooseListFile" class="link">选择文件</button></div>
     </div>
-    <input type="file" id="listFile" accept=".txt,text/plain" aria-label="题单 TXT 文件" hidden>
+    <input type="file" id="listFile" accept=".txt,.json,text/plain,application/json" aria-label="题单 TXT 或 JSON 文件" hidden>
     <textarea id="paste" spellcheck="false" aria-describedby="preview" placeholder="CF4A | 800 | 数学,暴力枚举 | https://www.luogu.com.cn/problem/solution/CF4A
 GYM105712E | | 构造
 CF687A"></textarea>

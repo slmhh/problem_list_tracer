@@ -96,42 +96,86 @@ const Trace = (() => {
       if (!url.username && !url.password) return url.href;
     } catch { return; }
   }
-  function parseList(str) {
+  function listFormat(str) {
+    // A Markdown problem link can also start with a square bracket.
+    const start=str.trimStart();
+    if (/^\[[^\[\]\r\n]*\]\(\s*https?:\/\//i.test(start)) return 'txt';
+    return start.startsWith('{') || start.startsWith('[') ? 'json' : 'txt';
+  }
+  function parseList(str,format=listFormat(str)) {
     const items = new Map(), errors = [];
-    let duplicates = 0, hint = '';
-    str.split(/\r\n?|\n/).forEach((raw,i) => {
-      const line = raw.trim();
-      if (!line || line.startsWith('#')) return;
-      function reject(reason='') {
-        if (!errors.length) hint=reason;
-        errors.push(i+1);
-      }
-      const fields=line.split(/[|｜]/).map(s=>s.trim());
-      if (fields.length>4) return reject('每行最多四列');
-      const [ref,rating,tags,solution]=fields;
-      if (/https?:\/\/.*https?:\/\//i.test(ref)) return reject('每行只填一道题');
+    const result={format,items:[],errors,duplicates:0,hint:'',name:''};
+    const json=format==='json';
+    function reject(position,reason='') {
+      if (!errors.length) result.hint=reason;
+      errors.push(position);
+    }
+    function add(position,ref,rating,tags,solution) {
+      const invalid=reason=>reject(position,reason);
+      if (typeof ref!=='string') return invalid('请用 id 填写题号或原题链接');
+      ref=ref.trim();
+      if (/https?:\/\/.*https?:\/\//i.test(ref)) return invalid(json?'每项只填一道题':'每行只填一道题');
       const link = ref.match(/https?:\/\/(?:www\.)?codeforces\.com\/(?:problemset\/problem\/(\d+)\/|(?:contest|gym)\/(\d+)\/problem\/)([a-z0-9.]+)(?=$|[?#/)\s])/i);
       const code = ref.match(/^(?:cf|gym)?\s*(\d+)\s*[-/]?\s*([a-z]+\d*)$/i);
       const id = Number(link ? link[1] || link[2] : code?.[1]);
       const idx = (link?.[3] || code?.[2] || '').toUpperCase();
       if (!Number.isSafeInteger(id) || id<=0 || !/^[A-Z0-9]+(?:\.[A-Z0-9]+)*$/.test(idx)) {
-        return reject();
+        return invalid(json?'请检查题号或原题链接':'');
       }
       const p = problem(id,idx);
-      if (rating) {
-        if (!/^\d+$/.test(rating) || !Number.isSafeInteger(Number(rating)) || Number(rating)<=0)
-          return reject('难度请填正整数');
+      if (rating!=null && rating!=='') {
+        if (!(typeof rating==='number' || (typeof rating==='string' && /^\d+$/.test(rating))) ||
+            !Number.isSafeInteger(Number(rating)) || Number(rating)<=0)
+          return invalid('难度请填正整数');
         p.rating=Number(rating);
       }
-      if (tags) p.tags=[...new Set(tags.split(/[,，、]/).map(t=>t.trim()).filter(Boolean))];
-      if (solution) {
-        p.solution=solutionUrl(solution);
-        if (!p.solution) return reject('题解请填完整的 HTTP 或 HTTPS 链接');
+      if (tags!=null) {
+        if (typeof tags==='string') tags=tags.split(/[,，、]/);
+        if (!Array.isArray(tags) || tags.some(t=>typeof t!=='string')) return invalid('标签请填字符串数组或逗号分隔的文字');
+        p.tags=[...new Set(tags.map(t=>t.trim()).filter(Boolean))];
       }
-      if (items.has(p.key)) duplicates++;
+      if (solution!=null && solution!=='') {
+        p.solution=solutionUrl(typeof solution==='string'?solution.trim():solution);
+        if (!p.solution) return invalid('题解请填完整的 HTTP 或 HTTPS 链接');
+      }
+      if (items.has(p.key)) result.duplicates++;
       else items.set(p.key,p);
-    });
-    return {items:[...items.values()],errors,duplicates,hint};
+    }
+    if (json) {
+      let data;
+      try { data=JSON.parse(str.replace(/^\uFEFF/,'')); }
+      catch (e) {
+        const line=e.message.match(/line (\d+) column (\d+)/);
+        result.error='JSON 格式有误'+(line?'（第 '+line[1]+' 行，第 '+line[2]+' 列）':'')+'，请检查双引号、逗号和括号。';
+        return result;
+      }
+      const rows=Array.isArray(data) ? data : data?.problems;
+      if (!Array.isArray(rows) || !rows.length) {
+        result.error='请填写非空题目数组，或在 problems 中列出题目。';
+        return result;
+      }
+      if (data.name!=null && (typeof data.name!=='string' || data.name.trim().length>50)) {
+        result.error='题单名称 name 请填写不超过 50 个字符的文字。';
+        return result;
+      }
+      result.name=data.name?.trim() || '';
+      // Keep the original entries for appending another JSON file before saving.
+      result.rows=rows;
+      rows.forEach((row,i)=>{
+        if (typeof row==='string') add(i+1,row);
+        else add(i+1,row?.id ?? row?.code ?? row?.url,row?.rating,row?.tags,row?.solution);
+      });
+    } else {
+      str.split(/\r\n?|\n/).forEach((raw,i)=>{
+        const line=raw.trim();
+        if (!line || line.startsWith('#')) return;
+        const fields=line.split(/[|｜]/).map(s=>s.trim());
+        if (fields.length>4) return reject(i+1,'每行最多四列');
+        add(i+1,...fields);
+      });
+    }
+    result.items=[...items.values()];
+    return result;
   }
   // Keep the original keys-only format when no optional fields were supplied.
   function customList(name,items) {
